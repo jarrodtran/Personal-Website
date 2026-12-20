@@ -35,7 +35,7 @@ function BulletList({ items }: { items: string[] }) {
   return (
     <ul
       role="list"
-      className="text-foreground measure space-y-3 text-[length:var(--text-body)] leading-[var(--leading-copy)]"
+      className="text-foreground marker:text-muted-foreground measure list-disc space-y-3 pl-5 text-[length:var(--text-body)] leading-[var(--leading-copy)]"
     >
       {items.map((item) => (
         <li key={item}>{item}</li>

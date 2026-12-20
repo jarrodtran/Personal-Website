@@ -44,7 +44,7 @@ export function Writing({
   const more = posts.length > HOME_ESSAY_LIMIT;
 
   return (
-    <Section id="writing">
+    <Section id="writing" divided>
       <SectionHeading title={site.writing.latestTitle} />
       {latest.length === 0 ? (
         <NoEssays unavailable={unavailable} />

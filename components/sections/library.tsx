@@ -49,7 +49,7 @@ export function Library() {
     .slice(0, SHOW_FROM.length);
 
   return (
-    <Section id="library">
+    <Section id="library" divided>
       <SectionHeading title={site.sections.library.title} />
       <div className="min-w-0">
         <p className="text-foreground measure text-[length:var(--text-body)] leading-[var(--leading-copy)]">

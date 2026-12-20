@@ -20,17 +20,28 @@ export function Section({
   id,
   children,
   className,
+  divided = false,
 }: {
   id: string;
   children: React.ReactNode;
   className?: string;
+  /** 1px top hairline across the container, used on home sections after the hero. */
+  divided?: boolean;
 }) {
   return (
     <section
       id={id}
       className={cn("scroll-mt-24 py-[var(--spacing-section)]", className)}
     >
-      <div className={cn(siteContainer, railGrid)}>{children}</div>
+      <div
+        className={cn(
+          siteContainer,
+          railGrid,
+          divided && "border-border border-t",
+        )}
+      >
+        {children}
+      </div>
     </section>
   );
 }

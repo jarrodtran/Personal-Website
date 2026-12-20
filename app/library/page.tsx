@@ -75,21 +75,18 @@ export default function LibraryPage() {
       className={cn(
         welcomeItalic.variable,
         catalogMono.variable,
-        "bg-muted pt-10 pb-14 sm:pt-14 sm:pb-20",
+        "bg-muted pt-6 pb-14 sm:pt-8 sm:pb-20",
       )}
     >
       <div className={cn(siteContainer, "text-center")}>
         <p className="font-library-mono text-muted-foreground text-[0.6875rem] tracking-[0.3em] uppercase">
           From my shelves at home
         </p>
-        <h1 className="font-library-italic mt-4 text-[clamp(2.75rem,8vw,5.25rem)] leading-[0.95] tracking-[-0.01em] text-balance">
+        <h1 className="font-library-italic mt-2 text-[clamp(2.75rem,5vw,4rem)] leading-[0.95] tracking-[-0.01em] text-balance sm:text-[clamp(3.5rem,5vw,4rem)]">
           Welcome to my library
         </h1>
-        <p className="font-library-mono text-foreground mt-4 text-[0.75rem] tracking-[0.3em] uppercase">
-          {`${books.length} volumes`}
-        </p>
       </div>
-      <div className="mt-8">
+      <div className="mt-4">
         {/* Server HTML is the default: sections, then author surname. */}
         <LibraryBrowser
           books={sortBooks(books, "category", libraryCategories)}

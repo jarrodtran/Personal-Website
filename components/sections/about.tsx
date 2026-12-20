@@ -26,7 +26,7 @@ export function About() {
   const { email } = site.contact;
 
   return (
-    <Section id="about">
+    <Section id="about" divided>
       <span id="contact" className="absolute scroll-mt-24" />
       <SectionHeading title={site.sections.about.title} />
       <div className="space-y-4">
