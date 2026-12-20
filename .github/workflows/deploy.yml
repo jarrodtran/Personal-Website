@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Daily rebuild so new Worth Mulling essays appear without a manual run.
+  # 13:00 UTC is morning US Central (07:00 CST / 08:00 CDT).
+  schedule:
+    - cron: "0 13 * * *"
   workflow_dispatch:
 
 permissions:
