@@ -6,11 +6,28 @@ import { site, siteUrl } from "@/content/site";
 const root = path.resolve(__dirname, "..");
 const out = path.join(root, "out");
 
+const ENTITIES: Record<string, string> = {
+  "&middot;": "·",
+  "&amp;": "&",
+  "&quot;": '"',
+  "&lt;": "<",
+  "&gt;": ">",
+  "&#39;": "'",
+  "&#x27;": "'",
+};
+
+function decode(value: string): string {
+  return value.replace(
+    /&(?:middot|amp|quot|lt|gt|#39|#x27);/gi,
+    (entity) => ENTITIES[entity.toLowerCase()] ?? entity,
+  );
+}
+
 function meta(html: string, key: string): string | undefined {
   for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
     const name = tag.match(/\b(?:name|property)\s*=\s*"([^"]+)"/i)?.[1];
     const content = tag.match(/\bcontent\s*=\s*"([^"]*)"/i)?.[1];
-    if (name === key && content !== undefined) return content;
+    if (name === key && content !== undefined) return decode(content);
   }
 }
 
