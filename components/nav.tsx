@@ -96,7 +96,7 @@ export function Nav({
           </a>
 
           <nav
-            className="col-span-2 row-start-2 -ml-2.5 flex flex-wrap items-center pb-2 @[43rem]:col-span-1 @[43rem]:col-start-2 @[43rem]:row-start-1 @[43rem]:ml-0 @[43rem]:gap-1 @[43rem]:pb-0"
+            className="col-span-2 row-start-2 -ml-2.5 flex flex-wrap items-center pb-1 @[43rem]:col-span-1 @[43rem]:col-start-2 @[43rem]:row-start-1 @[43rem]:ml-0 @[43rem]:gap-1 @[43rem]:pb-0"
             aria-label="Primary"
           >
             {items.map((item) => (

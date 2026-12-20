@@ -9,7 +9,7 @@ import { site } from "@/content/site";
 export function Approach() {
   const { title, principles } = site.approach;
   return (
-    <Section id="approach">
+    <Section id="approach" divided>
       <SectionHeading title={title} />
       <ol
         role="list"

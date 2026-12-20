@@ -140,7 +140,7 @@ export function Shelf({
           }
         }}
         style={{ perspective: "1400px", perspectiveOrigin: "50% 65%" }}
-        className="flex touch-pan-x [scrollbar-width:none] items-end gap-[3px] overflow-x-auto overflow-y-hidden px-[max(1.25rem,calc((100%-72rem)/2+2rem))] pt-24 pb-5 select-none [&::-webkit-scrollbar]:hidden"
+        className="flex touch-pan-x [scrollbar-width:none] items-end gap-[3px] overflow-x-auto overflow-y-hidden px-[max(1.25rem,calc((100%-72rem)/2+2rem))] pt-12 pb-5 select-none [&::-webkit-scrollbar]:hidden"
       >
         {books.map((book, index) => {
           const look = spineLook(book);

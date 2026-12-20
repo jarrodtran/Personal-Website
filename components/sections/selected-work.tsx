@@ -10,7 +10,7 @@ import { withBasePath } from "@/lib/base-path";
  */
 export function SelectedWork() {
   return (
-    <Section id="work">
+    <Section id="work" divided>
       <span id="experience" className="absolute scroll-mt-24" />
       <SectionHeading title={site.sections.work.title} />
       <ul role="list" className="border-border divide-border divide-y border-t">

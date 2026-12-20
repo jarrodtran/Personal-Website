@@ -255,88 +255,93 @@ export function LibraryBrowser({
           />
         </div>
 
-        {/* Phones get one select instead of rows of pills. */}
-        <div className="mt-5 flex max-w-full sm:hidden">
-          <label htmlFor="library-category" className="sr-only">
-            Category
-          </label>
-          <select
-            id="library-category"
-            value={category ?? ""}
-            onChange={(event) => setCategory(event.target.value || null)}
-            className={cn(quietSelect, "max-w-full")}
-          >
-            <option value="">{`All (${books.length})`}</option>
-            {chips.slice(1).map((chip) => (
-              <option key={chip} value={chip ?? ""}>
-                {`${chip} (${counts.get(chip ?? "") ?? 0})`}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div
-          role="group"
-          aria-label="Filter by category"
-          className="mt-5 hidden max-w-5xl flex-wrap justify-center gap-2 sm:flex"
-        >
-          {chips.map((chip) => (
-            <button
-              key={chip ?? "all"}
-              type="button"
-              aria-pressed={category === chip}
-              onClick={() => setCategory(chip)}
-              className={cn(pill, category === chip ? pillOn : pillIdle)}
-            >
-              <span className="min-w-0">{chip ?? "All"}</span>
-              <span className="tabular">
-                {chip ? (counts.get(chip) ?? 0) : books.length}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-4 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-2">
-          <p aria-live="polite" className={cn(label, "text-muted-foreground")}>
-            {summary}
-          </p>
-          <div className="flex max-w-full min-w-0 items-center">
-            <label htmlFor="library-sort" className="sr-only">
-              Sort
+        <div className="mt-3 flex w-full flex-col items-center gap-3">
+          {/* Phones get one select instead of rows of pills. */}
+          <div className="flex max-w-full sm:hidden">
+            <label htmlFor="library-category" className="sr-only">
+              Category
             </label>
             <select
-              id="library-sort"
-              value={sort}
-              onChange={(event) => setSort(event.target.value as LibrarySort)}
+              id="library-category"
+              value={category ?? ""}
+              onChange={(event) => setCategory(event.target.value || null)}
               className={cn(quietSelect, "max-w-full")}
             >
-              <option value="category">Sort: Section</option>
-              <option value="title">Sort: Title</option>
-              <option value="author">Sort: Author</option>
-              <option value="recent">Sort: Recently added</option>
+              <option value="">{`All (${books.length})`}</option>
+              {chips.slice(1).map((chip) => (
+                <option key={chip} value={chip ?? ""}>
+                  {`${chip} (${counts.get(chip ?? "") ?? 0})`}
+                </option>
+              ))}
             </select>
           </div>
+
           <div
             role="group"
-            aria-label="View"
-            className="flex max-w-full flex-wrap justify-center gap-1"
+            aria-label="Filter by category"
+            className="hidden w-full flex-wrap justify-center gap-2 sm:flex"
           >
-            {(
-              [
-                ["shelf", "Shelf"],
-                ["covers", "Covers"],
-              ] as const
-            ).map(([value, text]) => (
+            {chips.map((chip) => (
               <button
-                key={value}
+                key={chip ?? "all"}
                 type="button"
-                aria-pressed={view === value}
-                onClick={() => chooseView(value)}
-                className={cn(pill, view === value ? pillOn : pillIdle)}
+                aria-pressed={category === chip}
+                onClick={() => setCategory(chip)}
+                className={cn(pill, category === chip ? pillOn : pillIdle)}
               >
-                {text}
+                <span className="min-w-0">{chip ?? "All"}</span>
+                <span className="tabular">
+                  {chip ? (counts.get(chip) ?? 0) : books.length}
+                </span>
               </button>
             ))}
+          </div>
+
+          <div className="flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-2">
+            <p
+              aria-live="polite"
+              className={cn(label, "text-muted-foreground")}
+            >
+              {summary}
+            </p>
+            <div className="flex max-w-full min-w-0 items-center">
+              <label htmlFor="library-sort" className="sr-only">
+                Sort
+              </label>
+              <select
+                id="library-sort"
+                value={sort}
+                onChange={(event) => setSort(event.target.value as LibrarySort)}
+                className={cn(quietSelect, "max-w-full")}
+              >
+                <option value="category">Sort: Section</option>
+                <option value="title">Sort: Title</option>
+                <option value="author">Sort: Author</option>
+                <option value="recent">Sort: Recently added</option>
+              </select>
+            </div>
+            <div
+              role="group"
+              aria-label="View"
+              className="flex max-w-full flex-wrap justify-center gap-1"
+            >
+              {(
+                [
+                  ["shelf", "Shelf"],
+                  ["covers", "Covers"],
+                ] as const
+              ).map(([value, text]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={view === value}
+                  onClick={() => chooseView(value)}
+                  className={cn(pill, view === value ? pillOn : pillIdle)}
+                >
+                  {text}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

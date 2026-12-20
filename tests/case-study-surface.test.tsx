@@ -41,9 +41,7 @@ function assertNoTagsOrTeam(html: string, label: string) {
   expect(html, `${label} has a tag row`).not.toMatch(TAG_ROW);
   expect(html, `${label} has a Team heading`).not.toMatch(TEAM_HEADING);
   for (const tag of TAGS) {
-    expect(html, `${label} still shows tag ${tag}`).not.toContain(
-      `>${tag}<`,
-    );
+    expect(html, `${label} still shows tag ${tag}`).not.toContain(`>${tag}<`);
   }
   for (const bullet of TEAM_BULLETS) {
     expect(html, `${label} still shows Team copy`).not.toContain(bullet);
@@ -72,5 +70,15 @@ describe("case study cards and pages drop tags and Team", () => {
         item.slug,
       );
     }
+  });
+
+  it("marks Constraints, Decisions, and My role as disc lists", () => {
+    const html = renderToStaticMarkup(
+      <CaseStudyBody item={site.selectedWork[0]} />,
+    );
+    expect(html).toContain("list-disc");
+    expect(html).toContain("pl-5");
+    expect(html).toContain("marker:text-muted-foreground");
+    expect(html.match(/role="list"/g)?.length).toBeGreaterThanOrEqual(3);
   });
 });

@@ -579,6 +579,12 @@ describe("library teaser", () => {
 describe("about and contact", () => {
   const html = renderToStaticMarkup(<About />);
 
+  it("draws a container hairline on home sections after the hero", () => {
+    expect(html).toContain("border-border");
+    expect(html).toContain("border-t");
+    expect(renderToStaticMarkup(<Hero />)).not.toMatch(/id="top"[^>]*border-t/);
+  });
+
   it("keeps the #about and #contact anchors and renders the bio and invitation once", () => {
     expect(html).toContain('id="about"');
     expect(html).toContain('id="contact"');
