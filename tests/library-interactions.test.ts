@@ -124,6 +124,63 @@ describe("library interactions", () => {
     }
   });
 
+  it("walks the shelf by keyboard, names each step, and returns focus to the last book shown", async () => {
+    for (const width of [390, 1280]) {
+      for (const close of ["Escape", "Close"] as const) {
+        const page = await browser.newPage({
+          viewport: { width, height: 844 },
+          reducedMotion: "reduce",
+        });
+        try {
+          await page.goto(`${origin}/library/`, { waitUntil: "networkidle" });
+          const books = page.locator("ul[data-shelf] a");
+          await books.first().focus();
+          await page.keyboard.press("ArrowRight");
+          await page.keyboard.press("ArrowRight");
+          await page.keyboard.press("Enter");
+          const dialog = page.locator("dialog[open]");
+          await dialog.waitFor();
+          await page.keyboard.press("ArrowRight");
+          const title = (await dialog.locator("h2").textContent()) ?? "";
+          const author = await page.evaluate(
+            () =>
+              document.querySelector("dialog h2")?.nextElementSibling
+                ?.textContent ?? "",
+          );
+          // The step is announced by title, not only by its position.
+          await expect
+            .poll(() =>
+              dialog
+                .locator("[aria-live]")
+                .evaluateAll((nodes) =>
+                  nodes.map((node) => node.textContent ?? "").join(" "),
+                ),
+            )
+            .toContain(title);
+          if (close === "Escape") await page.keyboard.press("Escape");
+          else await dialog.getByRole("button", { name: "Close" }).click();
+          await expect.poll(() => page.locator("dialog[open]").count()).toBe(0);
+          // Focus lands on the book that was showing, on screen.
+          await expect
+            .poll(() =>
+              page.evaluate(() =>
+                document.activeElement?.getAttribute("aria-label"),
+              ),
+            )
+            .toBe(`${title} by ${author}`);
+          const box = await page.evaluate(() => {
+            const r = document.activeElement!.getBoundingClientRect();
+            return { left: r.left, right: r.right, vw: innerWidth };
+          });
+          expect(box.left, `${width} ${close}`).toBeGreaterThanOrEqual(0);
+          expect(box.right, `${width} ${close}`).toBeLessThanOrEqual(box.vw);
+        } finally {
+          await page.close();
+        }
+      }
+    }
+  }, 120_000);
+
   it("filters by search and by category, and remembers the shelf view", async () => {
     const page = await open(390, "light", 100);
     try {
