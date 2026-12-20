@@ -32,6 +32,23 @@ export const metadata: Metadata = {
 const prose =
   "text-foreground measure text-[length:var(--text-body)] leading-[var(--leading-copy)] text-pretty";
 
+/**
+ * A bullet with its figure set in bold, so a thirty-second skim lands on the
+ * numbers. The figure is the bullet's own `metric`, which the metric ledger
+ * already checks appears in its text.
+ */
+function BulletText({ text, metric }: ResumeBullet) {
+  const at = metric ? text.indexOf(metric) : -1;
+  if (!metric || at === -1) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <strong className="text-foreground font-semibold">{metric}</strong>
+      {text.slice(at + metric.length)}
+    </>
+  );
+}
+
 /** Consecutive bullets that share a group label render under that label. */
 function bulletGroups(bullets: ResumeBullet[]) {
   const groups: { label?: string; items: ResumeBullet[] }[] = [];
@@ -149,7 +166,9 @@ export default function ResumePage() {
                     className="text-foreground measure list-disc space-y-3 pl-5 text-[length:var(--text-body)] leading-[var(--leading-copy)]"
                   >
                     {group.items.map((bullet) => (
-                      <li key={bullet.text}>{bullet.text}</li>
+                      <li key={bullet.text}>
+                        <BulletText {...bullet} />
+                      </li>
                     ))}
                   </ul>
                 </div>
