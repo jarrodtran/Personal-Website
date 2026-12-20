@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import axe from "axe-core";
@@ -51,9 +51,33 @@ const viewports = {
   phone: { width: 390, height: 844 },
 };
 
-// Home keeps the full suite below. Case studies get axe + reflow coverage.
+// Every built page gets axe in both themes at both widths. Home keeps the
+// full suite below; a case study also gets reflow coverage.
 const caseStudyPath = "work/tesla-energy-ai-product/";
-const axeRoutes = ["", caseStudyPath, "resume/", "library/"];
+const axeRoutes = (await readdir("out", { recursive: true }))
+  .filter((file) => file === "index.html" || file.endsWith("/index.html"))
+  .map((file) => file.slice(0, -"index.html".length))
+  // Next's internal copy of the 404 page; /404/ is the one served.
+  .filter((route) => route !== "_not-found/")
+  .sort();
+// Meta-refresh stubs leave before axe can run; tests/legacy-redirects covers
+// them.
+const redirects = [];
+for (const route of [...axeRoutes]) {
+  const html = await readFile(join("out", route, "index.html"), "utf8");
+  if (/<meta[^>]+http-equiv="refresh"/i.test(html)) {
+    redirects.push(route);
+    axeRoutes.splice(axeRoutes.indexOf(route), 1);
+  }
+}
+for (const route of ["", caseStudyPath, "resume/", "library/"]) {
+  if (!axeRoutes.includes(route)) {
+    throw new Error(`a11y: out/${route}index.html is missing`);
+  }
+}
+console.log(
+  `a11y: axe on ${axeRoutes.length} pages; skipping redirects: ${redirects.join(", ") || "none"}`,
+);
 
 for (const route of axeRoutes) {
   for (const [device, viewport] of Object.entries(viewports)) {

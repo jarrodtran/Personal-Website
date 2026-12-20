@@ -14,8 +14,9 @@ const action = cn(
 /**
  * Book detail in a native modal dialog, laid out like the book pulled off the
  * shelf: the cover, turned slightly to show its spine, beside its card. Focus
- * moves in and back, Escape and a click outside close it, and the arrow keys
- * step through the books in the current filter and sort order.
+ * moves in, Escape and a click outside close it, and the arrow keys step
+ * through the books in the current filter and sort order. On close, focus
+ * goes to the book last shown, which may not be the one that opened it.
  */
 export function BookDialog({
   book,
@@ -31,12 +32,22 @@ export function BookDialog({
   onStep: (delta: number) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const shown = useRef<string | null>(null);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (book && !dialog.open) dialog.showModal();
-    if (!book && dialog.open) dialog.close();
+    if (book) {
+      shown.current = book.slug;
+      if (!dialog.open) dialog.showModal();
+      return;
+    }
+    // Closing restores focus to the book that opened the dialog. After
+    // Next or Previous, move it on to the book last shown instead.
+    if (dialog.open) dialog.close();
+    const slug = shown.current;
+    shown.current = null;
+    if (slug) returnFocus(slug);
   }, [book]);
 
   const links = book
@@ -141,12 +152,13 @@ export function BookDialog({
             <p className="font-display mt-3 text-[1.375rem] italic">
               {book.author}
             </p>
-            <p
-              className={cn(label, "text-muted-foreground tabular mt-5")}
-              aria-live="polite"
-            >
+            <p className={cn(label, "text-muted-foreground tabular mt-5")}>
               {book.year ? `First published ${book.year} · ` : ""}
               {`${position + 1} of ${total}`}
+            </p>
+            {/* Next and Previous change the book in place, so say which. */}
+            <p className="sr-only" aria-live="polite">
+              {`${book.title} by ${book.author}, ${position + 1} of ${total}`}
             </p>
             <ul role="list" className="mt-3 flex flex-wrap gap-x-6">
               {links.map((link) => (
@@ -200,4 +212,15 @@ export function BookDialog({
       ) : null}
     </dialog>
   );
+}
+
+/** Focus a book's link on the page, bringing it on screen first. */
+function returnFocus(slug: string) {
+  const item = document.getElementById(`book-${slug}`);
+  const link = item?.querySelector<HTMLAnchorElement>("a[href]");
+  if (!item || !link) return;
+  // The shelf hides books scrolled past its edges; show this one again.
+  item.style.visibility = "";
+  link.focus({ preventScroll: true });
+  link.scrollIntoView({ block: "nearest", inline: "center" });
 }
