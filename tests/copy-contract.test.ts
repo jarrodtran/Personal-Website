@@ -76,6 +76,18 @@ describe("visitor-facing copy contract", () => {
     expect(findBannedFraming(outcomes)).toEqual([]);
   });
 
+  it("uses sentence case after the company name in every case-study title", () => {
+    expect(site.selectedWork.map((item) => item.title)).toEqual([
+      "Tesla Energy: From AI pilots to daily use",
+      "Tesla Energy: Choosing what to fund",
+      "Apple: Launching iPhone in India",
+      "Waymo: One plan, six functions",
+    ]);
+    for (const item of site.selectedWork) {
+      expect(item.title, item.slug).toMatch(/^[^:]+: [A-Z0-9]/);
+    }
+  });
+
   it("does not invent recruiter shorthand like Open to Work, Mag7, SF, or NYC", () => {
     const haystack = `${copy}\n${getVisitorFacingCopy()}`;
     expect(haystack).not.toMatch(/Open to Work/);

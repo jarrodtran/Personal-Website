@@ -549,6 +549,31 @@ describe("library teaser", () => {
       }),
     );
   });
+
+  it("prints HBR and Dorje on spine feet instead of REVIEW or (translator)", () => {
+    const foots = [
+      ...html.matchAll(
+        /text-\[7px\] tracking-\[0\.16em\] uppercase">([^<]*)</g,
+      ),
+    ].map(([, label]) => label);
+    expect(foots).toContain("HBR");
+    expect(foots).toContain("Dorje");
+    expect(foots).toContain("Dalai Lama");
+    expect(foots).not.toContain("Review");
+    expect(foots).not.toContain("(translator)");
+    expect(foots).not.toContain("Lama");
+  });
+
+  it("defers home shelf cover images until they are near the viewport", () => {
+    const images = [...html.matchAll(/<img\b([^>]*)>/g)].map(
+      ([, attrs]) => attrs,
+    );
+    expect(images.length).toBeGreaterThan(0);
+    for (const attrs of images) {
+      expect(attribute(attrs, "loading")).toBe("lazy");
+      expect(attrs).toMatch(/fetchpriority="low"/i);
+    }
+  });
 });
 
 describe("about and contact", () => {

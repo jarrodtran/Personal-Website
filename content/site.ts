@@ -336,7 +336,7 @@ export const site: SiteContent = {
     {
       slug: "waymo-engineering-ops",
       preview: "How we gave engineering leaders a shared view of progress.",
-      title: "Waymo: one plan, six functions",
+      title: "Waymo: One plan, six functions",
       problem:
         "Six functions planned separately. When their numbers differed, leadership had to reconcile them before making decisions.",
       contribution:
