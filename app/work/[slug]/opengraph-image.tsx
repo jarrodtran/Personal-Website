@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { getSelectedWorkBySlug, selectedWorkSlugs, site } from "@/content/site";
 import { loadOgFonts, ogColors, ogSize } from "@/lib/og";
 
-export const alt = "Case study";
+export const alt = `${site.positioning.name}'s work case studies`;
 export const size = ogSize;
 export const contentType = "image/png";
 export const dynamic = "force-static";

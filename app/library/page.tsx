@@ -45,6 +45,11 @@ export const metadata: Metadata = {
     siteName: site.positioning.name,
     locale: "en_US",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: `${title} · ${site.positioning.name}`,
+    description,
+  },
 };
 
 export default function LibraryPage() {
