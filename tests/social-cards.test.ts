@@ -6,25 +6,11 @@ import { site, siteUrl } from "@/content/site";
 const root = path.resolve(__dirname, "..");
 const out = path.join(root, "out");
 
-function decode(value: string): string {
-  return value
-    .replace(/&middot;/gi, "·")
-    .replace(/&amp;/gi, "&")
-    .replace(/&apos;|&#39;/gi, "'")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#(\d+);/g, (_, digits: string) =>
-      String.fromCodePoint(Number(digits)),
-    )
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) =>
-      String.fromCodePoint(Number.parseInt(hex, 16)),
-    );
-}
-
 function meta(html: string, key: string): string | undefined {
   for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
     const name = tag.match(/\b(?:name|property)\s*=\s*"([^"]+)"/i)?.[1];
     const content = tag.match(/\bcontent\s*=\s*"([^"]*)"/i)?.[1];
-    if (name === key && content !== undefined) return decode(content);
+    if (name === key && content !== undefined) return content;
   }
 }
 
