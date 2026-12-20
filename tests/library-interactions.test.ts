@@ -18,7 +18,7 @@ requireOutBuild("library interactions test needs a production build in out/");
  * dialog closed. This covers the states they never see: the shelf after a
  * click, the open book panel, the deep link from the home page, and search.
  */
-describe("library interactions", () => {
+describe("library interactions", { timeout: 30_000 }, () => {
   let origin = "";
   let close = async () => {};
   let browser: Browser;
@@ -52,7 +52,7 @@ describe("library interactions", () => {
 
   // rule:tap-targets-44px
   // rule:no-horizontal-overflow
-  it("keeps the shelf view and the open panel inside the viewport with 44px targets", async () => {
+  it("keeps the shelf, the open panel, and the covers grid inside the viewport with 44px targets", async () => {
     const failures: string[] = [];
     for (const width of [320, 390, 1280]) {
       for (const textScale of [100, 200] as const) {
@@ -82,6 +82,25 @@ describe("library interactions", () => {
               failures.push(
                 formatLayoutFailure(
                   "/library/ panel",
+                  width,
+                  textScale,
+                  colorScheme,
+                  violation,
+                ),
+              );
+            }
+            await page.keyboard.press("Escape");
+            await page.waitForSelector("dialog[open]", { state: "detached" });
+            await page.getByRole("button", { name: "Covers" }).click();
+            await expect
+              .poll(() => page.locator("ul[data-shelf]").count())
+              .toBe(0);
+            for (const violation of await page.evaluate(
+              collectLayoutViolations,
+            )) {
+              failures.push(
+                formatLayoutFailure(
+                  "/library/ covers",
                   width,
                   textScale,
                   colorScheme,
@@ -124,7 +143,7 @@ describe("library interactions", () => {
     }
   });
 
-  it("filters by search and by category, and remembers the shelf view", async () => {
+  it("filters by search and by category, and remembers the view choice", async () => {
     const page = await open(390, "light", 100);
     try {
       await page.getByLabel("Search titles and authors").fill("peterson");
@@ -138,9 +157,203 @@ describe("library interactions", () => {
       await expect
         .poll(() => page.locator('p[aria-live="polite"]').first().textContent())
         .toMatch(/books? in Fiction$/);
+      // The shelf is the default, so switch to covers to prove the choice
+      // survives a reload, then switch back.
+      await page.getByRole("button", { name: "Covers" }).click();
+      await expect.poll(() => page.locator("ul[data-shelf]").count()).toBe(0);
+      await page.reload({ waitUntil: "networkidle" });
+      await expect
+        .poll(() =>
+          page
+            .getByRole("button", { name: "Covers" })
+            .getAttribute("aria-pressed"),
+        )
+        .toBe("true");
+      expect(await page.locator("ul[data-shelf]").count()).toBe(0);
       await page.getByRole("button", { name: "Shelf" }).click();
       await page.reload({ waitUntil: "networkidle" });
       await page.waitForSelector("ul[data-shelf]");
+      expect(
+        await page
+          .getByRole("button", { name: "Shelf" })
+          .getAttribute("aria-pressed"),
+      ).toBe("true");
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("opens the right book on /library/ from a home page spine", async () => {
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 844 },
+    });
+    try {
+      await page.goto(`${origin}/`, { waitUntil: "networkidle" });
+      const spine = page
+        .getByRole("list", { name: "Latest additions" })
+        .getByRole("link")
+        .first();
+      const name = (await spine.getAttribute("aria-label")) ?? "";
+      const title = name.slice(0, name.lastIndexOf(" by "));
+      expect(title).not.toBe("");
+      await spine.click();
+      await page.waitForURL(/\/library\/#book-[a-z0-9-]+$/);
+      await expect
+        .poll(() => page.locator("dialog[open] h2").textContent())
+        .toBe(title);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("closes the panel from the Close button and the backdrop, and returns focus to the book", async () => {
+    const page = await open(1280, "light", 100);
+    try {
+      const book = page.locator("ul[data-shelf] a").first();
+      await book.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForSelector("dialog[open]");
+      await page.getByRole("button", { name: "Close" }).click();
+      await expect.poll(() => page.locator("dialog[open]").count()).toBe(0);
+      await expect.poll(() => page.evaluate(() => location.hash)).toBe("");
+      await expect
+        .poll(() => book.evaluate((link) => link === document.activeElement))
+        .toBe(true);
+
+      await book.click();
+      await page.waitForSelector("dialog[open]");
+      // The corner of the dialog is the blurred backdrop, not the card.
+      await page.mouse.click(5, 5);
+      await expect.poll(() => page.locator("dialog[open]").count()).toBe(0);
+      await expect.poll(() => page.evaluate(() => location.hash)).toBe("");
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("steps through only the filtered books and opens a hidden book on its own", async () => {
+    const page = await open(390, "light", 100);
+    try {
+      await page.getByLabel("Search titles and authors").fill("peterson");
+      await expect
+        .poll(() => page.locator('p[aria-live="polite"]').first().textContent())
+        .toMatch(/^4 books/);
+      await page.locator("ul[data-shelf] a").first().click();
+      const dialog = page.locator("dialog[open]");
+      const first = await dialog.locator("h2").textContent();
+      await expect.poll(() => dialog.textContent()).toContain("1 of 4");
+      const seen = new Set([first]);
+      for (let i = 0; i < 4; i++) {
+        await page.getByRole("button", { name: "Next" }).click();
+        seen.add(await dialog.locator("h2").textContent());
+      }
+      // Four steps through four books wraps back to the first.
+      expect(seen.size).toBe(4);
+      expect(await dialog.locator("h2").textContent()).toBe(first);
+
+      // A link to a book the search hides still opens, as a set of one.
+      await page.keyboard.press("Escape");
+      // The close event clears the hash a moment after the dialog shuts; let
+      // React commit the closed state before the next link.
+      await expect.poll(() => page.evaluate(() => location.hash)).toBe("");
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      await page.evaluate(() => {
+        location.hash = "#book-atomic-habits";
+      });
+      await expect
+        .poll(() => dialog.locator("h2").textContent())
+        .toBe("Atomic Habits");
+      await expect.poll(() => dialog.textContent()).toContain("1 of 1");
+      expect(await page.getByRole("button", { name: "Next" }).count()).toBe(0);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("shows an empty state that clears, and filters with the category pills on wide screens", async () => {
+    const page = await open(1280, "light", 100);
+    try {
+      const summary = page.locator('p[aria-live="polite"]').first();
+      const total = (await summary.textContent()) ?? "";
+      await page.getByLabel("Search titles and authors").fill("zzzzqqqq");
+      await expect
+        .poll(() => page.getByText("Nothing on the shelf matches.").count())
+        .toBe(1);
+      await page
+        .getByRole("button", { name: "Clear search and filters" })
+        .click();
+      await expect.poll(() => summary.textContent()).toBe(total);
+      expect(
+        await page.getByLabel("Search titles and authors").inputValue(),
+      ).toBe("");
+
+      const pills = page.getByRole("group", { name: "Filter by category" });
+      const fiction = pills.getByRole("button", { name: /^Fiction\b/ });
+      await fiction.click();
+      expect(await fiction.getAttribute("aria-pressed")).toBe("true");
+      const count = Number(
+        (await fiction.locator("span").last().textContent()) ?? "",
+      );
+      await expect
+        .poll(() => summary.textContent())
+        .toBe(`${count === 1 ? "1 book" : `${count} books`} in Fiction`);
+      await expect
+        .poll(() => page.locator("ul[data-shelf] a").count())
+        .toBe(count);
+      await pills.getByRole("button", { name: /^All\b/ }).click();
+      await expect.poll(() => summary.textContent()).toBe(total);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("drops the bookends outside the section sort and moves along the shelf with the arrow keys", async () => {
+    const page = await open(1280, "light", 100);
+    try {
+      await page.getByLabel("Sort", { exact: true }).selectOption("title");
+      const names = await page
+        .locator("ul[data-shelf] a")
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute("aria-label") ?? ""),
+        );
+      expect(names.length).toBeGreaterThan(1);
+      // No bookends outside the section sort.
+      expect(await page.locator("ul[data-shelf] > li:not([id])").count()).toBe(
+        0,
+      );
+
+      const links = page.locator("ul[data-shelf] a");
+      await links.nth(0).focus();
+      await page.keyboard.press("ArrowRight");
+      await expect
+        .poll(() =>
+          links.nth(1).evaluate((link) => link === document.activeElement),
+        )
+        .toBe(true);
+      await page.keyboard.press("ArrowLeft");
+      await expect
+        .poll(() =>
+          links.nth(0).evaluate((link) => link === document.activeElement),
+        )
+        .toBe(true);
+
+      // Walk far enough that the next book starts off screen; it must be
+      // shown before it takes focus.
+      for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
+      const focused = links.nth(12);
+      await expect
+        .poll(() => focused.evaluate((link) => link === document.activeElement))
+        .toBe(true);
+      expect(
+        await focused.evaluate(
+          (link) => getComputedStyle(link.closest("li")!).visibility,
+        ),
+      ).toBe("visible");
     } finally {
       await page.close();
     }
