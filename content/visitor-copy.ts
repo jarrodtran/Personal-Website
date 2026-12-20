@@ -22,6 +22,7 @@ const SKIP_KEYS = new Set([
   "src",
   "email",
   "linkedin",
+  "x",
   "github",
   "resumeHref",
   "resumeFilename",

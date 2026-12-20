@@ -67,7 +67,7 @@ const personJsonLd = {
     addressCountry: "US",
   },
   alumniOf: { "@type": "CollegeOrUniversity", name: "University at Buffalo" },
-  sameAs: [site.contact.linkedin, site.substack.url],
+  sameAs: [site.contact.linkedin, site.substack.url, site.contact.x],
   knowsAbout: site.knowsAbout,
 };
 

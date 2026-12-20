@@ -120,6 +120,7 @@ export interface SiteContent {
   contact: {
     email: string;
     linkedin: string;
+    x: string;
     github?: string;
     resumeHref: string;
     /** On-site résumé page; every "Résumé" link opens it. */
@@ -434,6 +435,7 @@ export const site: SiteContent = {
   contact: {
     email: "jarrodtran@outlook.com",
     linkedin: "https://www.linkedin.com/in/jarrodtran/",
+    x: "https://x.com/ItsJarrodTran",
     github: "https://github.com/jarrodtran",
     resumeHref: "/resume.pdf",
     resumePage: "/resume/",
