@@ -178,6 +178,7 @@ export function Shelf({
                 <Spine
                   title={book.title}
                   author={book.author}
+                  authorSort={book.authorSort}
                   src={book.src}
                   color={book.color}
                   look={look}

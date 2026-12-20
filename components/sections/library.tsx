@@ -82,6 +82,7 @@ export function Library() {
                   <Spine
                     title={book.title}
                     author={book.author}
+                    authorSort={book.authorSort}
                     src={src ? withBasePath(src) : undefined}
                     color={book.color}
                     look={look}
