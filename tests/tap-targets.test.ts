@@ -173,7 +173,7 @@ describe("390px tap targets and first screen", () => {
     }
   }, 180_000);
 
-  it("shows the hero with its two actions, then the Selected work heading, with no posts", async () => {
+  it("shows the hero with its two actions, then About rather than an empty Writing section, with no posts", async () => {
     const { browser, page } = await open("/");
     const view = await page.evaluate(() => {
       const hero = document.getElementById("top");
@@ -184,8 +184,8 @@ describe("390px tap targets and first screen", () => {
           .split("\n")
           .map((line) => line.trim())
           .filter(Boolean),
-        writingTitle: heading?.textContent?.trim() ?? "",
-        writingBottom: box?.bottom ?? 0,
+        nextTitle: heading?.textContent?.trim() ?? "",
+        nextBottom: box?.bottom ?? 0,
       };
     });
     await browser.close();
@@ -198,8 +198,10 @@ describe("390px tap targets and first screen", () => {
       site.writing.subscribe.action,
     );
     expect(view.hero.at(-1)).toBe(site.positioning.workAction);
-    expect(view.writingTitle).toBe(site.writing.latestTitle);
-    expect(view.writingBottom).toBeGreaterThan(0);
+    // Writing waits below the work until the first essay is out.
+    expect(view.nextTitle).toBe("About");
+    expect(view.nextTitle).not.toBe(site.writing.latestTitle);
+    expect(view.nextBottom).toBeGreaterThan(0);
   });
 
   it("aligns the hero name with the nav column at 1280px", async () => {

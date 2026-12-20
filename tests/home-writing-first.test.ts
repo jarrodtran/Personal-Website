@@ -36,8 +36,8 @@ const HOME_SECTION_IDS = [
   "library",
 ] as const;
 
-/** Writing and About lead with or without essays; the work follows. */
-const ORDER_NO_POSTS = [
+/** With essays, Writing leads. Without them, it waits below the work. */
+const ORDER_WITH_POSTS = [
   "top",
   "writing",
   "about",
@@ -45,7 +45,14 @@ const ORDER_NO_POSTS = [
   "approach",
   "library",
 ];
-const ORDER_WITH_POSTS = ORDER_NO_POSTS;
+const ORDER_NO_POSTS = [
+  "top",
+  "about",
+  "work",
+  "writing",
+  "approach",
+  "library",
+];
 
 // Measured on origin/main (136043b) production build in this Playwright setup.
 const MAIN_HOME_SCROLL_HEIGHT_100 = {
