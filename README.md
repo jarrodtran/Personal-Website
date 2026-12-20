@@ -64,6 +64,7 @@ After a build:
   - at 320x256 with 200% text the header grows past 184px, or Contact sits outside the panel
   - the copy-email button does not announce success or failure
 - `pnpm size` prints the JS and HTML bytes the home page loads, raw and gzip, and fails when the JS is over 150 kB gzip. Raise the budget in `scripts/js-size.mjs` only on purpose.
+- `pnpm weight` loads every built page in Chromium at phone and desktop widths, without scrolling, and prints a table of the kB each page downloads by type (HTML, CSS, JS, fonts, images, other). Text is gzipped, images and fonts are raw. Pass `--json <file>` for per-request detail. It reports and does not fail.
 
 ## CI and deploy
 
