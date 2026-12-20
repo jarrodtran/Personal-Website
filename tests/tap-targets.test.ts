@@ -393,26 +393,26 @@ describe("390px tap targets and first screen", () => {
     expect(form.button.w).toBeGreaterThanOrEqual(44);
   });
 
-  it("resolves the footer résumé, email, footer LinkedIn, and the next case-study link", async () => {
+  it("resolves the footer résumé, email, Substack, X, LinkedIn, and the next case-study link", async () => {
     const { browser, page } = await open("/");
     const home = await page.evaluate(() => {
-      const resume = document.querySelector<HTMLAnchorElement>(
-        'footer a[href$="/resume/"]',
-      );
-      const email =
-        document.querySelector<HTMLAnchorElement>('a[href^="mailto:"]');
-      const linkedin = document.querySelector<HTMLAnchorElement>(
-        'a[href*="linkedin.com"]',
-      );
+      const href = (selector: string) =>
+        document
+          .querySelector<HTMLAnchorElement>(selector)
+          ?.getAttribute("href");
       return {
-        resume: resume?.getAttribute("href"),
-        email: email?.getAttribute("href"),
-        linkedin: linkedin?.getAttribute("href"),
+        resume: href('footer a[href$="/resume/"]'),
+        email: href('footer a[href^="mailto:"]'),
+        substack: href('footer a[href*="substack.com"]'),
+        x: href('footer a[href*="x.com/"]'),
+        linkedin: href('footer a[href*="linkedin.com"]'),
       };
     });
     await browser.close();
     expect(home.resume).toMatch(/\/resume\/$/);
     expect(home.email).toBe(`mailto:${site.contact.email}`);
+    expect(home.substack).toBe(site.substack.url);
+    expect(home.x).toBe(site.contact.x);
     expect(home.linkedin).toBe(site.contact.linkedin);
 
     const casePage = await open("/work/tesla-energy-ai-product/");

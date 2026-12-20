@@ -47,6 +47,20 @@ describe("route tab titles", () => {
       `${site.positioning.name} · ${site.positioning.name}`,
     );
   });
+  it("lists LinkedIn, Substack, and X on Person sameAs", () => {
+    const html = readSiteFile("out/index.html");
+    const person = [
+      ...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g),
+    ]
+      .map(([, payload]) => JSON.parse(payload))
+      .find((data) => data["@type"] === "Person");
+    expect(person?.sameAs).toEqual([
+      site.contact.linkedin,
+      site.substack.url,
+      site.contact.x,
+    ]);
+  });
+
   it("does not publish the GitHub profile on any built page", () => {
     const pages = readdirSync(path.join(root, "out"), {
       recursive: true,
