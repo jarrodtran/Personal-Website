@@ -16,6 +16,11 @@ export default async function Home() {
     console.error(`writing feed: ${result.reason}`);
   }
   const unavailable = !result.ok && result.hasUnshownPosts;
+  // Until the first essay is out, an empty Writing section should not sit
+  // near the top of the page, so it waits below the work. It moves back up
+  // on the first build that lists a post.
+  const leadWithWriting = result.posts.length > 0 || unavailable;
+  const writing = <Writing posts={result.posts} unavailable={unavailable} />;
 
   return (
     <div
@@ -23,9 +28,10 @@ export default async function Home() {
       className="w-full max-sm:[--spacing-section:1.75rem]"
     >
       <Hero latest={result.posts[0]} />
-      <Writing posts={result.posts} unavailable={unavailable} />
+      {leadWithWriting && writing}
       <About />
       <SelectedWork />
+      {!leadWithWriting && writing}
       <Approach />
       <Library />
     </div>
