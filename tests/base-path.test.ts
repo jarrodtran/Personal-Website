@@ -90,6 +90,24 @@ describe("deploy wiring", () => {
     expect(readme).toMatch(/Do not edit DNS/);
   });
 
+  it("documents daily scheduled deploys that pick up Substack essays", () => {
+    const readme = readSiteFile("README.md");
+    const positioning = readSiteFile("POSITIONING.md");
+
+    expect(positioning).toMatch(/daily scheduled deploy/i);
+    expect(positioning).toMatch(/automatically/);
+    expect(positioning).toMatch(/immediate refresh/i);
+    expect(positioning).not.toMatch(
+      /After publishing on Substack, run the GitHub Pages deployment workflow to refresh the site/,
+    );
+
+    expect(readme).toMatch(/daily schedule/);
+    expect(readme).toMatch(/immediate refresh/);
+    expect(readme).toMatch(
+      /runs `pnpm verify` on every push to `main` and on a daily schedule/,
+    );
+  });
+
   it("reads basePath and assetPrefix from BASE_PATH instead of hardcoding the repo name", () => {
     const source = readSiteFile("next.config.ts");
     expect(source).toContain("process.env.BASE_PATH");
