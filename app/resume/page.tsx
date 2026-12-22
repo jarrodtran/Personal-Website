@@ -76,7 +76,7 @@ export default function ResumePage() {
               </li>
             ))}
           </ul>
-          <p className="no-print mt-5">
+          <div className="no-print mt-5">
             <a
               href={withBasePath(site.contact.resumeHref)}
               download={site.contact.resumeFilename}
@@ -85,7 +85,7 @@ export default function ResumePage() {
               <Download aria-hidden="true" className="size-4" />
               Download PDF
             </a>
-          </p>
+          </div>
         </div>
       </section>
 

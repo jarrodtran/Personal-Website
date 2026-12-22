@@ -120,6 +120,7 @@ export interface SiteContent {
   contact: {
     email: string;
     linkedin: string;
+    x: string;
     github?: string;
     resumeHref: string;
     /** On-site résumé page; every "Résumé" link opens it. */
@@ -335,7 +336,7 @@ export const site: SiteContent = {
     {
       slug: "waymo-engineering-ops",
       preview: "How we gave engineering leaders a shared view of progress.",
-      title: "Waymo: one plan, six functions",
+      title: "Waymo: One plan, six functions",
       problem:
         "Six functions planned separately. When their numbers differed, leadership had to reconcile them before making decisions.",
       contribution:
@@ -386,20 +387,8 @@ export const site: SiteContent = {
         body: "We look for the tasks eating the most time and the decisions that could be better, and build for those. The rest gets a no.",
       },
       {
-        title: "Every tool gets an owner.",
-        body: "There are four of us and we can’t babysit pilots. Someone has to own a use case before we build it.",
-      },
-      {
-        title: "It gets reviewed before it ships.",
-        body: "Architecture review first, then security review. After that, the people who’ll use the tool test it.",
-      },
-      {
         title: "We count who uses it.",
         body: "We report active users every week. If nobody opens a tool, it isn’t saving anyone time.",
-      },
-      {
-        title: "We don’t touch personal data.",
-        body: "Attendance tracking is the usual example. It’s a fair ask, but it involves personal information, so we turn it down.",
       },
       {
         title: "We explain it in plain language.",
@@ -429,11 +418,13 @@ export const site: SiteContent = {
     { label: "Writing", href: "/writing/" },
     { label: "About", href: "#about" },
     { label: "Work", href: "#work" },
+    { label: "Library", href: "/library/" },
     { label: "Résumé", href: "/resume/" },
   ],
   contact: {
     email: "jarrodtran@outlook.com",
     linkedin: "https://www.linkedin.com/in/jarrodtran/",
+    x: "https://x.com/ItsJarrodTran",
     github: "https://github.com/jarrodtran",
     resumeHref: "/resume.pdf",
     resumePage: "/resume/",

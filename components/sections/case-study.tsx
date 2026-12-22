@@ -35,7 +35,7 @@ function BulletList({ items }: { items: string[] }) {
   return (
     <ul
       role="list"
-      className="text-foreground measure space-y-3 text-[length:var(--text-body)] leading-[var(--leading-copy)]"
+      className="text-foreground marker:text-muted-foreground measure list-disc space-y-3 pl-5 text-[length:var(--text-body)] leading-[var(--leading-copy)]"
     >
       {items.map((item) => (
         <li key={item}>{item}</li>
@@ -65,7 +65,7 @@ export function CaseStudyBody({ item }: { item: SelectedWorkItem }) {
   const next = nextSelectedWork(item.slug);
 
   return (
-    <article className={cn(siteContainer, "py-12 sm:py-20")}>
+    <article className={cn(siteContainer, "@container py-12 sm:py-20")}>
       <p className="font-mono-label text-muted-foreground">
         <a href={withBasePath("/#work")} className={tap}>
           Selected work
@@ -73,7 +73,9 @@ export function CaseStudyBody({ item }: { item: SelectedWorkItem }) {
         <span aria-hidden="true"> / </span>
         {item.panel.kicker}
       </p>
-      <h1 className="font-display mt-4 text-[length:var(--text-h2)] leading-[var(--leading-title)] tracking-tight text-balance sm:text-[length:var(--text-figure)]">
+      <h1 className="font-display mt-4 text-[length:var(--text-h2)] leading-[var(--leading-title)] tracking-tight text-balance sm:text-[length:var(--text-figure)] max-sm:@[17rem]:text-[length:var(--text-h1)] max-sm:@[17rem]:leading-[var(--leading-hero)]">
+        {/* Phones get the page-title size unless text is enlarged so far that a
+            long word would run off the screen. */}
         {item.title}
       </h1>
       <p className="text-foreground measure mt-5 text-[length:var(--text-body)] leading-[var(--leading-copy)] text-pretty">

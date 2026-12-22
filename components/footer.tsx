@@ -4,8 +4,14 @@ import { site } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
 import { textAction } from "@/lib/ui";
 
+const profiles = [
+  { href: site.substack.url, label: "Substack" },
+  { href: site.contact.x, label: "X" },
+  { href: site.contact.linkedin, label: "LinkedIn" },
+] as const;
+
 export function Footer() {
-  const { email, linkedin } = site.contact;
+  const { email } = site.contact;
 
   return (
     <footer className="border-border border-t">
@@ -16,27 +22,26 @@ export function Footer() {
             className="flex flex-wrap items-center gap-x-6 gap-y-1"
           >
             <li>
-              <a
-                href={`mailto:${email}`}
-                className={`${textAction} min-w-11 justify-center`}
-              >
+              <a href={`mailto:${email}`} className={`${textAction} min-w-11`}>
                 Email
               </a>
             </li>
-            <li>
-              <a
-                href={linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={textAction}
-              >
-                LinkedIn
-                <ArrowUpRight
-                  className="size-[16px] shrink-0"
-                  aria-hidden="true"
-                />
-              </a>
-            </li>
+            {profiles.map((profile) => (
+              <li key={profile.label}>
+                <a
+                  href={profile.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${textAction} min-w-11`}
+                >
+                  {profile.label}
+                  <ArrowUpRight
+                    className="size-[16px] shrink-0"
+                    aria-hidden="true"
+                  />
+                </a>
+              </li>
+            ))}
             <li>
               <ResumeLink />
             </li>

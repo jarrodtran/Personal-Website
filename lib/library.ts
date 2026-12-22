@@ -77,6 +77,91 @@ export function authorSortKey(author: string): string {
   return foldText(`${parts.at(-1) ?? ""} ${parts.slice(0, -1).join(" ")}`);
 }
 
+const NAME_SUFFIXES = new Set([
+  "jr",
+  "jr.",
+  "sr",
+  "sr.",
+  "ii",
+  "iii",
+  "iv",
+  "v",
+  "esq",
+  "esq.",
+  "phd",
+  "phd.",
+  "md",
+  "md.",
+]);
+
+const NAME_PARTICLES = new Set([
+  "af",
+  "bin",
+  "da",
+  "de",
+  "del",
+  "della",
+  "der",
+  "di",
+  "dos",
+  "du",
+  "la",
+  "le",
+  "st",
+  "st.",
+  "ste",
+  "van",
+  "von",
+]);
+
+const INSTITUTIONAL =
+  /\b(review|press|university|journal|magazine|associates|institute|college|society|foundation|committee|publishing|books|group|inc|inc\.|ltd|ltd\.|llc|corp|corporation|company)\b/i;
+
+function firstAuthor(author: string): string {
+  return author
+    .replace(/\(.*?\)/g, "")
+    .split(/\s+and\s+|,\s*/)[0]
+    .trim();
+}
+
+function foldName(text: string): string {
+  return foldText(text).replace(/[.]/g, "").replace(/\s+/g, " ").trim();
+}
+
+/**
+ * Spine-foot imprint for the first author: a surname, a short institutional
+ * mark, or a two-word unit name. Strips "(translator)" roles and Jr./III.
+ */
+export function footLabel(author: string, authorSort?: string): string {
+  const name = firstAuthor(author);
+  const tokens = name.split(/\s+/).filter(Boolean);
+  const core = [...tokens];
+  while (
+    core.length > 1 &&
+    NAME_SUFFIXES.has((core.at(-1) ?? "").toLowerCase())
+  ) {
+    core.pop();
+  }
+  if (core.length === 0) return name;
+
+  const joined = core.join(" ");
+  if (INSTITUTIONAL.test(joined) && core.length >= 3) {
+    return core
+      .map((token) => token[0])
+      .join("")
+      .toUpperCase();
+  }
+  if (authorSort && foldName(authorSort) === foldName(joined)) {
+    return joined;
+  }
+
+  let start = core.length - 1;
+  while (start > 0 && NAME_PARTICLES.has(core[start - 1].toLowerCase())) {
+    start -= 1;
+  }
+  return core.slice(start).join(" ");
+}
+
 /**
  * "category" shelves books the way bookstores and libraries do: by section
  * (in the order of `categories`), then by the first author's surname, then

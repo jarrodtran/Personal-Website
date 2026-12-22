@@ -9,6 +9,7 @@ import {
 } from "@/content/library";
 import {
   authorSortKey,
+  footLabel,
   groupByCategory,
   matchesQuery,
   sortBooks,
@@ -120,6 +121,71 @@ describe("library UI helpers", () => {
     expect(spineTurn(5)).toBe(34);
     expect(spineTurn(-0.5)).toBeCloseTo(-spineTurn(0.5));
   });
+
+  it("prints the first author's surname on the spine foot", () => {
+    expect(footLabel("James Clear")).toBe("Clear");
+    expect(footLabel("Jocko Willink and Leif Babin")).toBe("Willink");
+    expect(footLabel("Jordan B. Peterson")).toBe("Peterson");
+    expect(footLabel("Yuval Noah Harari")).toBe("Harari");
+    expect(footLabel("Andrew Ross Sorkin")).toBe("Sorkin");
+    expect(footLabel("Laura Mae Martin")).toBe("Martin");
+    expect(footLabel("Polina Marinova Pompliano")).toBe("Pompliano");
+    expect(footLabel("Kai-Fu Lee")).toBe("Lee");
+    expect(footLabel("Niccolò Machiavelli")).toBe("Machiavelli");
+    expect(footLabel("Jason Fried and David Heinemeier Hansson")).toBe("Fried");
+  });
+
+  it("strips parenthetical roles instead of printing translator or editor", () => {
+    expect(footLabel("Gyurme Dorje (translator)")).toBe("Dorje");
+    expect(footLabel("Jane Doe (editor)")).toBe("Doe");
+    expect(footLabel("Ada Lovelace (trans.)")).toBe("Lovelace");
+  });
+
+  it("drops generational suffixes so Jr. and III never become the imprint", () => {
+    expect(footLabel("Martin Luther King Jr.")).toBe("King");
+    expect(footLabel("Martin Luther King, Jr.")).toBe("King");
+    expect(footLabel("John Smith III")).toBe("Smith");
+    expect(footLabel("John Smith IV")).toBe("Smith");
+  });
+
+  it("keeps surname particles on the imprint", () => {
+    expect(footLabel("Ludwig van Beethoven")).toBe("van Beethoven");
+    expect(footLabel("Gabriel García de la Vega")).toBe("de la Vega");
+    expect(footLabel("Vincent van Gogh")).toBe("van Gogh");
+  });
+
+  it("shortens institutional authors instead of taking the last word", () => {
+    expect(footLabel("Harvard Business Review")).toBe("HBR");
+    expect(
+      footLabel("Harvard Business Review", "harvard business review"),
+    ).toBe("HBR");
+  });
+
+  it("keeps two-word unit names when authorSort files the whole name", () => {
+    expect(footLabel("Sun Tzu", "sun tzu")).toBe("Sun Tzu");
+    expect(footLabel("Dalai Lama", "dalai lama")).toBe("Dalai Lama");
+    expect(footLabel("Dr. Rick", "dr rick")).toBe("Dr. Rick");
+  });
+
+  it("prints a clean spine foot for every author in the library", () => {
+    const special: Record<string, string> = {
+      "Harvard Business Review": "HBR",
+      "Gyurme Dorje (translator)": "Dorje",
+      "Dalai Lama": "Dalai Lama",
+      "Sun Tzu": "Sun Tzu",
+      "Dr. Rick": "Dr. Rick",
+    };
+    const bannedFoot = /^(REVIEW|TRANSLATOR|EDITOR|JR\.?|SR\.?|II|III|IV)$/i;
+    for (const book of libraryBooks) {
+      const label = footLabel(book.author, book.authorSort);
+      expect(label.trim(), book.slug).not.toBe("");
+      expect(label, book.slug).not.toMatch(/[()]/);
+      expect(label, book.slug).not.toMatch(bannedFoot);
+      if (book.author in special) {
+        expect(label, book.slug).toBe(special[book.author]);
+      }
+    }
+  });
 });
 
 const root = path.resolve(__dirname, "..");
@@ -148,6 +214,16 @@ describe("library data", () => {
       const bytes = readFileSync(file);
       expect([...bytes.subarray(0, 3)], book.cover).toEqual([0xff, 0xd8, 0xff]);
     }
+  });
+
+  it("keeps each cover JPEG under 80 KB", () => {
+    const maxBytes = 80 * 1024;
+    const heavy = libraryBooks.flatMap((book) => {
+      if (!book.cover) return [];
+      const size = readFileSync(path.join(coversDir, book.cover)).byteLength;
+      return size > maxBytes ? [`${book.cover} ${size}`] : [];
+    });
+    expect(heavy).toEqual([]);
   });
 
   it("records where each cover came from, so a rebuild gets the same image", () => {

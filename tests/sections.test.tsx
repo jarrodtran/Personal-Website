@@ -193,9 +193,9 @@ describe("hero", () => {
 describe("approach", () => {
   const html = renderToStaticMarkup(<Approach />);
 
-  it("renders the heading and six principles in order", () => {
+  it("renders the heading and three principles in order", () => {
     expect(headings(html, "h2")).toEqual([site.approach.title]);
-    expect(site.approach.principles).toHaveLength(6);
+    expect(site.approach.principles).toHaveLength(3);
     expect(headings(html, "h3")).toEqual(
       site.approach.principles.map(({ title }) => title),
     );
@@ -549,10 +549,41 @@ describe("library teaser", () => {
       }),
     );
   });
+
+  it("prints HBR and Dorje on spine feet instead of REVIEW or (translator)", () => {
+    const foots = [
+      ...html.matchAll(
+        /text-\[7px\] tracking-\[0\.16em\] uppercase">([^<]*)</g,
+      ),
+    ].map(([, label]) => label);
+    expect(foots).toContain("HBR");
+    expect(foots).toContain("Dorje");
+    expect(foots).toContain("Dalai Lama");
+    expect(foots).not.toContain("Review");
+    expect(foots).not.toContain("(translator)");
+    expect(foots).not.toContain("Lama");
+  });
+
+  it("defers home shelf cover images until they are near the viewport", () => {
+    const images = [...html.matchAll(/<img\b([^>]*)>/g)].map(
+      ([, attrs]) => attrs,
+    );
+    expect(images.length).toBeGreaterThan(0);
+    for (const attrs of images) {
+      expect(attribute(attrs, "loading")).toBe("lazy");
+      expect(attrs).toMatch(/fetchpriority="low"/i);
+    }
+  });
 });
 
 describe("about and contact", () => {
   const html = renderToStaticMarkup(<About />);
+
+  it("draws a container hairline on home sections after the hero", () => {
+    expect(html).toContain("border-border");
+    expect(html).toContain("border-t");
+    expect(renderToStaticMarkup(<Hero />)).not.toMatch(/id="top"[^>]*border-t/);
+  });
 
   it("keeps the #about and #contact anchors and renders the bio and invitation once", () => {
     expect(html).toContain('id="about"');
@@ -567,8 +598,8 @@ describe("about and contact", () => {
     const path = textOf(
       html.match(/data-testid="career-path"[^>]*>([\s\S]*?)<\/p>/)![1],
     );
-    expect(path.startsWith("Tesla 2023 to now · Waymo 2022 to 2023 · ")).toBe(
-      true,
+    expect(path.replace(/\s+/g, " ")).toMatch(
+      /^Tesla 2023 to now · Waymo 2022 to 2023 · /,
     );
     expect(path).toContain("Apple 2021 to 2022");
   });

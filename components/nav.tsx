@@ -32,7 +32,9 @@ export function Nav({
         ? "/writing/"
         : /^\/resume\/?$/.test(pathname)
           ? "/resume/"
-          : "";
+          : /^\/library\/?$/.test(pathname)
+            ? "/library/"
+            : "";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -84,7 +86,7 @@ export function Nav({
       )}
     >
       <div className="lg:max-w-site @container mx-auto max-w-5xl px-5 sm:px-8">
-        <div className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 @[43rem]:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <div className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 pt-1.5 @[43rem]:grid-cols-[minmax(0,1fr)_auto_auto] @[43rem]:pt-0">
           <a
             href={homeHref}
             className={cn(
@@ -96,7 +98,7 @@ export function Nav({
           </a>
 
           <nav
-            className="col-span-2 row-start-2 -ml-2.5 flex flex-wrap items-center pb-2 @[43rem]:col-span-1 @[43rem]:col-start-2 @[43rem]:row-start-1 @[43rem]:ml-0 @[43rem]:gap-1 @[43rem]:pb-0"
+            className="col-span-2 row-start-2 -ml-[5px] flex flex-wrap items-center pb-1 @[20rem]:-ml-2.5 @[43rem]:col-span-1 @[43rem]:col-start-2 @[43rem]:row-start-1 @[43rem]:ml-0 @[43rem]:gap-1 @[43rem]:pb-0"
             aria-label="Primary"
           >
             {items.map((item) => (
@@ -106,7 +108,7 @@ export function Nav({
                 aria-current={ariaCurrent(item.href)}
                 className={cn(
                   tap,
-                  "text-small px-2.5 whitespace-nowrap transition-colors",
+                  "text-small px-[5px] whitespace-nowrap transition-colors @[20rem]:px-2.5",
                   current === item.href
                     ? "text-foreground underline underline-offset-4"
                     : "text-muted-foreground hover:text-foreground",

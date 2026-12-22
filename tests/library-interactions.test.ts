@@ -200,6 +200,25 @@ describe("library interactions", { timeout: 30_000 }, () => {
     }
   }, 120_000);
 
+  it("moves the shelf with the arrow buttons and stops at the start", async () => {
+    const page = await open(1280, "light", 100);
+    try {
+      const left = page.getByRole("button", { name: "Books to the left" });
+      const right = page.getByRole("button", { name: "Books to the right" });
+      const scrolled = () =>
+        page.locator("ul[data-shelf]").evaluate((shelf) => shelf.scrollLeft);
+      expect(await left.getAttribute("aria-disabled")).toBe("true");
+      await right.click();
+      await expect.poll(scrolled).toBeGreaterThan(500);
+      await expect.poll(() => left.getAttribute("aria-disabled")).toBe("false");
+      await left.click();
+      await expect.poll(scrolled).toBe(0);
+      await expect.poll(() => left.getAttribute("aria-disabled")).toBe("true");
+    } finally {
+      await page.close();
+    }
+  });
+
   it("filters by search and by category, and remembers the view choice", async () => {
     const page = await open(390, "light", 100);
     try {

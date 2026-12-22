@@ -35,7 +35,7 @@ Then run `pnpm library:colors --force` so the spine matches. `"noCover": true` k
 
 1. Publish on Substack.
 2. Run `pnpm sync:writing` and commit the refreshed `content/writing-feed.xml`. GitHub Actions can get HTTP 403 from Substack, so the build tries the live feed first (one retry), then this snapshot.
-3. Push, or run the GitHub Pages deployment workflow.
+3. Daily scheduled deploys pick up new essays automatically. Push, or run the GitHub Pages deployment workflow, for an immediate refresh.
 
 A failed live fetch in Actions prints a `::warning::` in the deploy log. The build fails if the feed has posts but the homepage lists none. Until the first essay exists, a loaded-empty and a failed feed both show the same coming-soon line. `WRITING_FEED_PATH` still points a build at a fixture file and overrides both.
 
@@ -69,7 +69,7 @@ After a build:
 ## CI and deploy
 
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `pnpm verify` on every pull request, then runs the additional path-prefixed build checks.
-- [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs `pnpm verify` on every push to `main`, then publishes `out/` to GitHub Pages. A failing check blocks the deploy. The shared command runs the production dependency audit, lint, type checks, tests, static build, export checks, browser accessibility, and size budget. It builds with an empty `BASE_PATH` so assets stay `/_next/...` at `https://jarrodtran.com`. Pull requests do not deploy a preview.
+- [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs `pnpm verify` on every push to `main` and on a daily schedule, then publishes `out/` to GitHub Pages. A failing check blocks the deploy. The shared command runs the production dependency audit, lint, type checks, tests, static build, export checks, browser accessibility, and size budget. It builds with an empty `BASE_PATH` so assets stay `/_next/...` at `https://jarrodtran.com`. Pull requests do not deploy a preview.
 - [`.github/workflows/lighthouse.yml`](.github/workflows/lighthouse.yml) builds the static export and runs [Lighthouse CI](https://github.com/GoogleChrome/lighthouse-ci) against `out/` on pull requests and `main`. Config lives in [`.lighthouserc.cjs`](.lighthouserc.cjs). Reports upload as the `lighthouse-results` workflow artifact.
 
 ### Lighthouse locally

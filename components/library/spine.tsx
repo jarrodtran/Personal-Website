@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 import {
   SPINE_FALLBACK,
+  footLabel,
   spineInk,
   type SpineFace,
   type SpineLook,
@@ -27,12 +28,6 @@ const weave =
 const rounding =
   "linear-gradient(90deg, rgb(0 0 0 / 0.4) 0%, rgb(0 0 0 / 0.14) 22%, rgb(255 255 255 / 0.1) 48%, rgb(0 0 0 / 0.12) 76%, rgb(0 0 0 / 0.34) 100%)";
 
-/** Surname-ish tail of the first author, printed at the foot like an imprint. */
-function footLabel(author: string): string {
-  const first = author.split(/\s+and\s+|,/)[0].trim();
-  return first.split(/\s+/).at(-1) ?? first;
-}
-
 /**
  * One book standing on a shelf, drawn in CSS 3D: the spine faces out and the
  * front cover is the right-hand side face, which
@@ -44,6 +39,7 @@ function footLabel(author: string): string {
 export function Spine({
   title,
   author,
+  authorSort,
   src,
   color,
   look,
@@ -51,6 +47,8 @@ export function Spine({
 }: {
   title: string;
   author: string;
+  /** Filing key for corporate or single-name authors; shapes the foot imprint. */
+  authorSort?: string;
   /** Base-path-prefixed cover URL. */
   src?: string;
   color?: string;
@@ -90,6 +88,7 @@ export function Spine({
             src={src}
             alt=""
             loading="lazy"
+            fetchPriority="low"
             decoding="async"
             draggable={false}
             className="pointer-events-none absolute inset-0 size-full object-cover object-left opacity-70"
@@ -120,7 +119,7 @@ export function Spine({
         </span>
         <span className="absolute inset-x-0 bottom-[10px] flex justify-center opacity-60">
           <span className="max-w-full truncate px-1 font-sans text-[7px] tracking-[0.16em] uppercase">
-            {footLabel(author)}
+            {footLabel(author, authorSort)}
           </span>
         </span>
         <span
@@ -149,6 +148,7 @@ export function Spine({
             src={src}
             alt=""
             loading="lazy"
+            fetchPriority="low"
             decoding="async"
             draggable={false}
             className="pointer-events-none size-full object-cover"

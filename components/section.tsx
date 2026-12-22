@@ -20,16 +20,35 @@ export function Section({
   id,
   children,
   className,
+  divided = false,
 }: {
   id: string;
   children: React.ReactNode;
   className?: string;
+  /**
+   * 1px hairline above the section, as wide as the text, with the same space
+   * above and below it. Used on home sections after the hero.
+   */
+  divided?: boolean;
 }) {
   return (
     <section
       id={id}
-      className={cn("scroll-mt-24 py-[var(--spacing-section)]", className)}
+      className={cn(
+        "py-[var(--spacing-section)]",
+        divided ? "relative scroll-mt-14" : "scroll-mt-24",
+        className,
+      )}
     >
+      {divided ? (
+        <div
+          aria-hidden="true"
+          data-hairline=""
+          className={cn(siteContainer, "absolute inset-x-0 top-0")}
+        >
+          <div className="border-border border-t" />
+        </div>
+      ) : null}
       <div className={cn(siteContainer, railGrid)}>{children}</div>
     </section>
   );

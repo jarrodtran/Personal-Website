@@ -2,23 +2,22 @@ import { Section, SectionHeading } from "@/components/section";
 import { site } from "@/content/site";
 
 /**
- * Six principles as an ordered list in the content column. One rule above the
- * list matches the Selected work rows. From lg the list runs in two columns
- * (items fill left to right, so the numbers still read in order).
+ * Three principles as an ordered list in the content column, ruled like the
+ * Selected work rows. Below lg a rule parts the list from its heading.
  */
 export function Approach() {
   const { title, principles } = site.approach;
   return (
-    <Section id="approach">
+    <Section id="approach" divided>
       <SectionHeading title={title} />
       <ol
         role="list"
-        className="border-border grid grid-cols-1 gap-x-10 border-t lg:grid-cols-2"
+        className="border-border divide-border divide-y border-t lg:border-t-0"
       >
         {principles.map(({ title: name, body }, index) => (
           <li
             key={name}
-            className="border-border grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 border-b py-5 lg:[&:nth-last-child(-n+2)]:border-b-0"
+            className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-5 last:pb-0 lg:first:pt-0"
           >
             <span
               aria-hidden="true"
