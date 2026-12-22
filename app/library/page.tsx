@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { IBM_Plex_Mono, Newsreader } from "next/font/google";
 import { siteContainer } from "@/components/section";
 import { LibraryBrowser } from "@/components/library/library-browser";
 import {
   booksByRecency,
   coverPath,
+  currentlyReading,
   libraryCategories,
 } from "@/content/library";
 import { site, siteUrl } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/cn";
+import { tap } from "@/lib/ui";
 import { sortBooks, type ShelfBook } from "@/lib/library";
 
 // Library-only faces: an italic display cut for the welcome line and a mono
@@ -53,6 +56,7 @@ export const metadata: Metadata = {
 };
 
 export default function LibraryPage() {
+  const reading = currentlyReading();
   const books: ShelfBook[] = booksByRecency().map((book, order) => {
     const cover = coverPath(book);
     return {
@@ -66,6 +70,9 @@ export default function LibraryPage() {
       ...(book.year ? { year: book.year } : {}),
       ...(book.olKey ? { olKey: book.olKey } : {}),
       ...(book.color ? { color: book.color } : {}),
+      ...(reading.some(({ slug }) => slug === book.slug)
+        ? { reading: true }
+        : {}),
     };
   });
 
@@ -85,6 +92,19 @@ export default function LibraryPage() {
         <h1 className="font-library-italic mt-2 text-[clamp(2.75rem,5vw,4rem)] leading-[0.95] tracking-[-0.01em] text-balance sm:text-[clamp(3.5rem,5vw,4rem)]">
           Welcome to my library
         </h1>
+        {reading.length > 0 ? (
+          <p className="text-small mt-2">
+            Currently reading{" "}
+            {reading.map((book, index) => (
+              <Fragment key={book.slug}>
+                {index > 0 ? " and " : null}
+                <a href={`#book-${book.slug}`} className={tap}>
+                  {book.title}
+                </a>
+              </Fragment>
+            ))}
+          </p>
+        ) : null}
       </div>
       <div className="mt-4">
         {/* Server HTML is the default: sections, then author surname. */}

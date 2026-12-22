@@ -141,7 +141,9 @@ export function BookDialog({
 
           <div className="w-full max-w-xl min-w-0">
             <p className={cn(label, "text-muted-foreground")}>
-              {book.category}
+              {book.reading
+                ? `${book.category} · Currently reading`
+                : book.category}
             </p>
             <h2
               id="book-dialog-title"

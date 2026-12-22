@@ -1,6 +1,13 @@
+import { BookCover } from "@/components/library/book-cover";
 import { Spine } from "@/components/library/spine";
 import { Section, SectionHeading } from "@/components/section";
-import { booksByRecency, coverPath, libraryBooks } from "@/content/library";
+import {
+  booksByRecency,
+  coverPath,
+  currentlyReading,
+  libraryBooks,
+  type Book,
+} from "@/content/library";
 import { site } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/cn";
@@ -43,7 +50,11 @@ function homeLook(book: { slug: string; title: string }) {
  * /library/. Each spine opens that book's panel there. Server-rendered with no
  * script: the room's perspective alone turns the outer books.
  */
-export function Library() {
+export function Library({
+  reading = currentlyReading(),
+}: {
+  reading?: readonly Book[];
+}) {
   const recent = booksByRecency()
     .filter((book) => book.cover)
     .slice(0, SHOW_FROM.length);
@@ -52,6 +63,39 @@ export function Library() {
     <Section id="library" divided>
       <SectionHeading title={site.sections.library.title} />
       <div className="min-w-0">
+        {reading.length > 0 ? (
+          <ul role="list" className="mb-8 flex flex-wrap gap-x-10 gap-y-5">
+            {reading.map((book) => {
+              const src = coverPath(book);
+              return (
+                <li key={book.slug} className="max-w-full">
+                  <a
+                    href={withBasePath(`/library/#book-${book.slug}`)}
+                    className="group flex items-center gap-4"
+                  >
+                    <span className="w-16 shrink-0">
+                      <BookCover
+                        title={book.title}
+                        src={src ? withBasePath(src) : undefined}
+                      />
+                    </span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      <span className="text-muted-foreground text-small block">
+                        Currently reading
+                      </span>
+                      <span className="block font-medium group-hover:underline">
+                        {book.title}
+                      </span>
+                      <span className="text-muted-foreground text-small block">
+                        {book.author}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
         <p className="text-foreground measure text-[length:var(--text-body)] leading-[var(--leading-copy)]">
           {`${libraryBooks.length} books on my shelves. The latest additions:`}
         </p>

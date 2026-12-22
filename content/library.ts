@@ -45,6 +45,19 @@ export function booksByRecency(books: readonly Book[] = libraryBooks): Book[] {
     .map(({ book }) => book);
 }
 
+/** Slugs of the books being read now, from "reading" in library.json. */
+export const readingSlugs = data.reading as readonly string[];
+
+/** The books being read now, in the order listed. Empty hides every mention. */
+export function currentlyReading(
+  books: readonly Book[] = libraryBooks,
+  slugs: readonly string[] = readingSlugs,
+): Book[] {
+  return slugs.flatMap(
+    (slug) => books.find((book) => book.slug === slug) ?? [],
+  );
+}
+
 /** Root-relative cover path; callers add the base path. */
 export function coverPath(book: Book): string | undefined {
   return book.cover ? `/library/covers/${book.cover}` : undefined;
