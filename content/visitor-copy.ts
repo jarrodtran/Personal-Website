@@ -17,7 +17,6 @@ export const BANNED_FRAMING_TOKENS = [
 ] as const;
 
 const SKIP_KEYS = new Set([
-  "outreach",
   "href",
   "src",
   "email",

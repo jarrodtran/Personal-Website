@@ -44,12 +44,14 @@ export function Hero({ latest }: { latest?: WritingPost }) {
               />
               <span className="sr-only">(opens Substack)</span>
             </a>
-          ) : subscribe ? (
-            <SubscribeButton href={subscribe} primary />
           ) : null}
-          <a href="#work" className={`${btnGhost} w-fit max-w-full`}>
+          <a
+            href="#work"
+            className={latest ? `${btnGhost} w-fit max-w-full` : primaryClass}
+          >
             {site.positioning.workAction}
           </a>
+          {!latest && subscribe ? <SubscribeButton href={subscribe} /> : null}
         </div>
       </div>
     </section>
