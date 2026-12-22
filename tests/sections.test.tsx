@@ -193,9 +193,9 @@ describe("hero", () => {
 describe("approach", () => {
   const html = renderToStaticMarkup(<Approach />);
 
-  it("renders the heading and six principles in order", () => {
+  it("renders the heading and three principles in order", () => {
     expect(headings(html, "h2")).toEqual([site.approach.title]);
-    expect(site.approach.principles).toHaveLength(6);
+    expect(site.approach.principles).toHaveLength(3);
     expect(headings(html, "h3")).toEqual(
       site.approach.principles.map(({ title }) => title),
     );
