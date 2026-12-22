@@ -13,12 +13,15 @@ export function SelectedWork() {
     <Section id="work" divided>
       <span id="experience" className="absolute scroll-mt-24" />
       <SectionHeading title={site.sections.work.title} />
-      <ul role="list" className="border-border divide-border divide-y border-t">
+      <ul
+        role="list"
+        className="border-border divide-border divide-y border-t lg:border-t-0"
+      >
         {site.selectedWork.map(({ slug, title, preview, panel }) => (
-          <li key={slug}>
+          <li key={slug} className="group">
             <a
               href={withBasePath(`/work/${slug}/`)}
-              className="grid min-h-11 w-full grid-cols-1 gap-x-6 gap-y-2 py-5 sm:grid-cols-[10rem_minmax(0,1fr)]"
+              className="grid min-h-11 w-full grid-cols-1 gap-x-6 gap-y-2 py-5 group-last:pb-0 sm:grid-cols-[10rem_minmax(0,1fr)] lg:group-first:pt-0"
             >
               <span className="@container min-w-0">
                 <span className="tabular font-display block text-[length:min(var(--text-figure),30cqi)] leading-[var(--leading-figure)] tracking-tight">
