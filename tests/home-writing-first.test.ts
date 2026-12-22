@@ -258,6 +258,36 @@ describe("writing-first home", () => {
     }
   });
 
+  it("keeps the same space above and below each section hairline", async () => {
+    for (const width of [390, 1280] as const) {
+      const { browser, page } = await openHome(width, VIEWPORT_HEIGHT[width]);
+      const gaps = await page.evaluate(() =>
+        ["about", "work", "writing", "approach", "library"].map((id) => {
+          const section = document.getElementById(id)!;
+          const rule = section
+            .querySelector("[data-hairline] > *")!
+            .getBoundingClientRect();
+          const heading = section.querySelector("h2")!.getBoundingClientRect();
+          const before = section.previousElementSibling!;
+          return {
+            id,
+            above: parseFloat(getComputedStyle(before).paddingBottom),
+            below: Math.round(heading.top - rule.bottom),
+            headingLeft: Math.round(heading.left - rule.left),
+          };
+        }),
+      );
+      await browser.close();
+      for (const { id, above, below, headingLeft } of gaps) {
+        expect(
+          Math.abs(below - above),
+          `${id} space around the hairline at ${width}`,
+        ).toBeLessThanOrEqual(2);
+        expect(headingLeft, `${id} hairline left edge at ${width}`).toBe(0);
+      }
+    }
+  });
+
   it("stacks the heading above the content below lg", async () => {
     const { browser, page } = await openHome(768, 800);
     const stacked = await page.evaluate(() =>
