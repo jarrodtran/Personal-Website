@@ -22,10 +22,7 @@ export function Footer() {
             className="flex flex-wrap items-center gap-x-6 gap-y-1"
           >
             <li>
-              <a
-                href={`mailto:${email}`}
-                className={`${textAction} min-w-11 justify-center`}
-              >
+              <a href={`mailto:${email}`} className={`${textAction} min-w-11`}>
                 Email
               </a>
             </li>
@@ -35,7 +32,7 @@ export function Footer() {
                   href={profile.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${textAction} min-w-11 justify-center`}
+                  className={`${textAction} min-w-11`}
                 >
                   {profile.label}
                   <ArrowUpRight

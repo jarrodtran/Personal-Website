@@ -285,6 +285,29 @@ describe("hero headline layout", () => {
     }
   }, 180_000);
 
+  it("keeps case-study titles inside their column on phones", async () => {
+    for (const { slug } of site.selectedWork) {
+      for (const textPercent of [100, 200] as const) {
+        const { browser, page } = await openPage(
+          `/work/${slug}/`,
+          320,
+          844,
+          textPercent,
+          "light",
+        );
+        const title = await page.evaluate(() => {
+          const h1 = document.querySelector("h1")!;
+          return { needs: h1.scrollWidth, has: h1.clientWidth };
+        });
+        await browser.close();
+        expect(
+          title.needs,
+          `${slug} title at 320, ${textPercent}% text`,
+        ).toBeLessThanOrEqual(title.has);
+      }
+    }
+  }, 120_000);
+
   it("keeps the home h1 at least as large as body text", async () => {
     for (const [width, height] of HEIGHT_VIEWPORTS) {
       for (const textPercent of [100, 200] as const) {

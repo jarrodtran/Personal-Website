@@ -598,8 +598,8 @@ describe("about and contact", () => {
     const path = textOf(
       html.match(/data-testid="career-path"[^>]*>([\s\S]*?)<\/p>/)![1],
     );
-    expect(path.startsWith("Tesla 2023 to now · Waymo 2022 to 2023 · ")).toBe(
-      true,
+    expect(path.replace(/\s+/g, " ")).toMatch(
+      /^Tesla 2023 to now · Waymo 2022 to 2023 · /,
     );
     expect(path).toContain("Apple 2021 to 2022");
   });

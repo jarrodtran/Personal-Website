@@ -430,6 +430,7 @@ export const site: SiteContent = {
     { label: "Writing", href: "/writing/" },
     { label: "About", href: "#about" },
     { label: "Work", href: "#work" },
+    { label: "Library", href: "/library/" },
     { label: "Résumé", href: "/resume/" },
   ],
   contact: {
