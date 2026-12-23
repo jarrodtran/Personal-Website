@@ -8,6 +8,7 @@ import {
   coverPath,
   currentlyReading,
   libraryCategories,
+  spineCoverPath,
 } from "@/content/library";
 import { site, siteUrl } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
@@ -59,6 +60,7 @@ export default function LibraryPage() {
   const reading = currentlyReading();
   const books: ShelfBook[] = booksByRecency().map((book, order) => {
     const cover = coverPath(book);
+    const spine = spineCoverPath(book);
     return {
       slug: book.slug,
       title: book.title,
@@ -67,6 +69,7 @@ export default function LibraryPage() {
       category: book.category,
       order,
       ...(cover ? { src: withBasePath(cover) } : {}),
+      ...(spine ? { spineSrc: withBasePath(spine) } : {}),
       ...(book.year ? { year: book.year } : {}),
       ...(book.olKey ? { olKey: book.olKey } : {}),
       ...(book.color ? { color: book.color } : {}),

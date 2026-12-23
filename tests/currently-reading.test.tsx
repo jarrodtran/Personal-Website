@@ -15,6 +15,15 @@ describe("currently reading", () => {
     expect(html).toContain(book.title);
   });
 
+  it("uses the small covers, and an initial for a book without one", () => {
+    const coverless = { ...book, cover: undefined };
+    const html = renderToStaticMarkup(<Library reading={[book]} />);
+    expect(html).not.toMatch(/\/covers\/[\w-]+\.jpg/);
+    expect(renderToStaticMarkup(<Library reading={[coverless]} />)).toContain(
+      `>${book.title.charAt(0)}</span>`,
+    );
+  });
+
   it("says nothing on the home page when no book is listed", () => {
     expect(renderToStaticMarkup(<Library reading={[]} />)).not.toContain(
       "Currently reading",

@@ -70,7 +70,7 @@ export interface SiteContent {
     status: string;
     location: string;
     currentRole: string;
-    /** Hero primary action while there are no essays. Links to #work. */
+    /** Hero link to #work. The primary action while there are no essays. */
     workAction: string;
   };
   /**
@@ -129,12 +129,6 @@ export interface SiteContent {
     calendar?: string;
     intro: string;
   };
-  /** Paste-ready outreach. Not rendered on the public site. */
-  outreach: {
-    linkedin: string;
-    email: string;
-    intro: string;
-  };
 }
 
 export const site: SiteContent = {
@@ -144,7 +138,7 @@ export const site: SiteContent = {
     lede: "I write Worth Mulling, where I think through whatever I’ve been chewing on lately.",
     intro:
       "Sometimes it’s about work, sometimes it’s not. My day job is running the AI team at Tesla Energy. Before that I was at Apple and Waymo. I live in Houston.",
-    documentTitle: "Jarrod Tran · Worth Mulling",
+    documentTitle: "Jarrod Tran · Tesla Energy AI and Worth Mulling",
     valueProp:
       "Jarrod Tran writes Worth Mulling and leads AI enablement at Tesla Energy. He lives in Houston.",
     status: "Worth Mulling",
@@ -212,7 +206,7 @@ export const site: SiteContent = {
           "The program is built around forward-deployed engineering. That covers how we deploy, AI training, and the architecture and security reviews. The tools run on Claude and Grok.",
         ],
         constraints: [
-          "We don’t build anything that touches personal data. People attendance is the usual example. It involves personally identifiable information, so we say no.",
+          "We don’t monitor employees or post their personal information. Attendance tracking is the usual ask, and we say no. Some tools do need to see personal data from time to time, and that use is controlled.",
           "There were four of us, so every use case needed an owner.",
           "Releases had to meet security and data requirements.",
           "We count adoption by unique logins. Having access doesn’t count.",
@@ -220,7 +214,7 @@ export const site: SiteContent = {
         decisions: [
           "We stopped relying on one-off pilots and hired a dedicated product and engineering team, so every tool has someone responsible for it.",
           "We fund whatever saves the most time or improves a decision. Everything else waits or gets a no.",
-          "We turn down any use case involving personal data, even when the request is a reasonable one.",
+          "We turn down any request to monitor employees, even when the reason is a fair one.",
           "Every release ships with training, and we report adoption weekly.",
           "Before release, each tool gets an architecture review, a security review and user feedback testing.",
         ],
@@ -232,7 +226,7 @@ export const site: SiteContent = {
           "Owned the AI roadmap and reported adoption to leadership",
           "Hired and led the AI product and engineering team",
           "Designed the forward-deployed engineering program and its review process",
-          "Set the rules for what we build, including the personal-data limit",
+          "Set the rules for what we build, including the ban on employee monitoring",
         ],
       },
     },
@@ -431,14 +425,6 @@ export const site: SiteContent = {
     resumeFilename: "Jarrod-Tran-Resume.pdf",
     intro:
       "If you want to talk about work, AI or a good book, email is the best way to reach me.",
-  },
-  outreach: {
-    linkedin:
-      "Product and strategy at Tesla Energy (AI product) after Apple and Waymo. 1,000+ people on tools we shipped. Looking at growth-stage tech, consulting, early-stage startups, and VC-adjacent seats. Happy to talk.",
-    email:
-      "I do product, strategy, and AI product work. I lead AI enablement at Tesla Energy (1,000+ users, $1.6M modeled annualized value) after Apple and Waymo. Open to growth-stage tech, consulting, early-stage startups, or a VC-adjacent operator role when the brief is real.",
-    intro:
-      "Jarrod Tran does product and strategy work. He leads AI enablement at Tesla Energy: AI tools in use by 1,000+ people, plus $156M incremental profit on the business side. He's looking at growth-stage tech, consulting, early-stage startups, and VC-adjacent operator seats.",
   },
 };
 

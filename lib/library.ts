@@ -32,6 +32,8 @@ export interface ShelfBook {
   /** 0 is the newest addition. */
   order: number;
   src?: string;
+  /** Small WebP for the shelf spine; see spineCoverPath. */
+  spineSrc?: string;
   year?: number;
   olKey?: string;
   color?: string;

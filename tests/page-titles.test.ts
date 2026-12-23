@@ -61,6 +61,22 @@ describe("route tab titles", () => {
     ]);
   });
 
+  it("names the site and its owner on the homepage only", () => {
+    const graph = (file: string) =>
+      [
+        ...readSiteFile(file).matchAll(
+          /<script type="application\/ld\+json">(.*?)<\/script>/g,
+        ),
+      ]
+        .map(([, payload]) => JSON.parse(payload))
+        .find((data) => data["@graph"])?.["@graph"];
+    expect(graph("out/index.html")).toMatchObject([
+      { "@type": "WebSite", name: site.positioning.name, url: `${siteUrl}/` },
+      { "@type": "ProfilePage", mainEntity: { "@id": `${siteUrl}/#person` } },
+    ]);
+    expect(graph("out/resume/index.html")).toBeUndefined();
+  });
+
   it("does not publish the GitHub profile on any built page", () => {
     const pages = readdirSync(path.join(root, "out"), {
       recursive: true,

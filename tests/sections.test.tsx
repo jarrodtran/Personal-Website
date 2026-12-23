@@ -146,15 +146,17 @@ describe("hero", () => {
     expect(headings(html, "h1")).toEqual([site.positioning.name]);
   });
 
-  it("offers subscribe first and selected work second while there are no posts", () => {
+  it("offers selected work first and subscribe second while there are no posts", () => {
     expect(links(html)).toMatchObject([
+      { href: "#work", text: site.positioning.workAction },
       {
         href: `${site.substack.url}/subscribe`,
         text: `${site.writing.subscribe.action} (opens Substack)`,
       },
-      { href: "#work", text: site.positioning.workAction },
     ]);
-    expect(html).toContain(btnPrimary);
+    expect(html.match(/<a\b[^>]*href="#work"[^>]*>/)?.[0]).toContain(
+      btnPrimary,
+    );
     expect(html).not.toMatch(/coming soon/i);
     expect(html).not.toContain(site.writing.readLatest);
   });
@@ -516,7 +518,7 @@ describe("selected work", () => {
 });
 
 describe("library teaser", () => {
-  const html = renderToStaticMarkup(<Library />);
+  const html = renderToStaticMarkup(<Library reading={[]} />);
 
   it("renders a short shelf of named spines and a link to the full library", () => {
     expect(html).toContain('id="library"');
@@ -528,7 +530,7 @@ describe("library teaser", () => {
     }));
     expect(images.length).toBeGreaterThan(0);
     for (const image of images) {
-      expect(image.src).toMatch(/\/library\/covers\/[\w-]+\.jpg$/);
+      expect(image.src).toMatch(/\/library\/covers\/spine\/[\w-]+\.webp$/);
       expect(image.alt).toBe("");
     }
     const spines = [...html.matchAll(/<a\b([^>]*)>/g)]

@@ -28,7 +28,8 @@
     "lhci": "pnpm dlx @lhci/cli@0.15.x autorun",
     "verify": "node scripts/verify.mjs",
     "add:book": "node scripts/add-book.mjs",
-    "library:colors": "node scripts/library-colors.mjs"
+    "library:colors": "node scripts/library-colors.mjs",
+    "library:thumbs": "node scripts/library-thumbs.mjs"
   },
   "packageManager": "pnpm@10.29.2",
   "dependencies": {
@@ -53,8 +54,14 @@
     "postcss": "^8.5.32",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "0.35.5",
     "tailwindcss": "4.3.4",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
+  },
+  "pnpm": {
+    "overrides": {
+      "domutils": "^4.1.2"
+    }
   }
 }

@@ -16,14 +16,14 @@ The bookshelf lives at `/library/`, with a one-row teaser at the bottom of the h
 
 To show what you are reading now, put the book's slug in `reading` in `content/library.json` (for example `["zero-to-one"]`). The home page, the library page and the book's panel then say "Currently reading". An empty list hides it. The book has to be in the library first.
 
-Books are in [content/library.json](content/library.json). Covers are JPEGs in `public/library/covers/`, downloaded once from Open Library, or from Apple Books when Open Library has none, and served from this site. Each book records its source in `coverRef`, so `pnpm add:book --fill --force` rebuilds the same images. `year` is the first-published year (checked by hand; Open Library often gives a reprint year, so correct it in the file) and `olKey` links the panel to Open Library. `color` comes from `pnpm library:colors`.
+Books are in [content/library.json](content/library.json). Covers are JPEGs in `public/library/covers/`, downloaded once from Open Library, or from Apple Books when Open Library has none, and served from this site. Each book records its source in `coverRef`, so `pnpm add:book --fill --force` rebuilds the same images. `year` is the first-published year (checked by hand; Open Library often gives a reprint year, so correct it in the file) and `olKey` links the panel to Open Library. `color` comes from `pnpm library:colors`. The shelf spines load a small WebP of each cover from `public/library/covers/spine/`, made by `pnpm library:thumbs`.
 
 Add a book any of these ways, then commit and push (the issue form does that for you):
 
 - **Command line:** `pnpm add:book "Poor Charlie's Almanack"` or `pnpm add:book 9781953953575`. It shows matches to pick from, asks for a category, saves the cover, and appends the entry. Add `--author "Munger"` to narrow the search, `--category "Investing & Finance"` and `--yes` to skip prompts. It refuses duplicates and titles with banned phrases, and turns dashes into colons.
 - **From your phone:** open a new issue with the **Add a book** form. The `add-book` workflow runs the same script and opens a pull request that merges once checks pass. It needs the one-time setup at the top of [`.github/workflows/add-book.yml`](.github/workflows/add-book.yml) (a `LIBRARY_BOT_TOKEN` secret and auto-merge enabled).
 - **From a shelf photo:** give Claude Code the photo and ask it to add the new books. It reads the spines and runs `pnpm add:book` for each.
-- **By hand:** append `{ "slug", "title", "author", "category", "added" }` to `books` in `content/library.json`, then run `pnpm add:book --fill --meta` (cover, year, Open Library link) and `pnpm library:colors` (spine color).
+- **By hand:** append `{ "slug", "title", "author", "category", "added" }` to `books` in `content/library.json`, then run `pnpm add:book --fill --meta` (cover, year, Open Library link) `pnpm library:colors` (spine color) and `pnpm library:thumbs` (spine thumbnail).
 
 Fixing covers: books with no cover show a typeset tile. To swap a wrong edition:
 
@@ -31,7 +31,7 @@ Fixing covers: books with no cover show a typeset tile. To swap a wrong edition:
 - `pnpm add:book --fill <slug> --cover-id <id>` uses an exact Open Library cover (the number in its image URL).
 - `pnpm add:book --fill <slug> --cover-url <https://...jpg>` uses any JPEG, such as a publisher's cover image.
 
-Then run `pnpm library:colors --force` so the spine matches. `"noCover": true` keeps a text tile and stops `--fill` from retrying. Categories are the `categories` list in the same file; keep the issue form's dropdown in step.
+Then run `pnpm library:colors --force` and `pnpm library:thumbs --force` so the spine matches. `"noCover": true` keeps a text tile and stops `--fill` from retrying. Categories are the `categories` list in the same file; keep the issue form's dropdown in step.
 
 ## Publishing
 

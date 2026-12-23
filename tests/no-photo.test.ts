@@ -51,7 +51,10 @@ describe("built HTML does not ship a photo of Jarrod", () => {
     expect(sources.length).toBeGreaterThan(0);
     expect(
       sources.filter(
-        (src) => !/^(?:\/[\w-]+)?\/library\/covers\/[\w-]+\.jpg$/.test(src),
+        (src) =>
+          !/^(?:\/[\w-]+)?\/library\/covers\/(?:[\w-]+\.jpg|spine\/[\w-]+\.webp)$/.test(
+            src,
+          ),
       ),
     ).toEqual([]);
   });

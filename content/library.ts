@@ -62,3 +62,14 @@ export function currentlyReading(
 export function coverPath(book: Book): string | undefined {
   return book.cover ? `/library/covers/${book.cover}` : undefined;
 }
+
+/**
+ * Root-relative path of the small WebP the shelf spines use, from
+ * `pnpm library:thumbs`. A spine shows only a washed-out slice of its cover,
+ * so it skips the full JPEG. The small "Currently reading" covers use it too.
+ */
+export function spineCoverPath(book: Book): string | undefined {
+  return book.cover
+    ? `/library/covers/spine/${book.cover.replace(/\.jpg$/, ".webp")}`
+    : undefined;
+}

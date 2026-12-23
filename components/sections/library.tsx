@@ -3,9 +3,9 @@ import { Spine } from "@/components/library/spine";
 import { Section, SectionHeading } from "@/components/section";
 import {
   booksByRecency,
-  coverPath,
   currentlyReading,
   libraryBooks,
+  spineCoverPath,
   type Book,
 } from "@/content/library";
 import { site } from "@/content/site";
@@ -66,7 +66,7 @@ export function Library({
         {reading.length > 0 ? (
           <ul role="list" className="mb-8 flex flex-wrap gap-x-10 gap-y-5">
             {reading.map((book) => {
-              const src = coverPath(book);
+              const src = spineCoverPath(book);
               return (
                 <li key={book.slug} className="max-w-full">
                   <a
@@ -75,6 +75,7 @@ export function Library({
                   >
                     <span className="w-16 shrink-0">
                       <BookCover
+                        compact
                         title={book.title}
                         src={src ? withBasePath(src) : undefined}
                       />
@@ -108,7 +109,7 @@ export function Library({
           >
             {recent.map((book, index) => {
               const look = homeLook(book);
-              const src = coverPath(book);
+              const src = spineCoverPath(book);
               return (
                 <li
                   key={book.slug}
