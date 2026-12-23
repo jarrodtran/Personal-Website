@@ -20,7 +20,7 @@ export function BookCover({
   /** Empty when the title is printed next to the cover. */
   alt?: string;
   eager?: boolean;
-  /** For covers about 4rem wide: a book without a cover shows its initial. */
+  /** For covers about 4rem wide: a book without a cover sets its title up the spine. */
   compact?: boolean;
   className?: string;
 }) {
@@ -55,11 +55,14 @@ export function BookCover({
         >
           <span
             className={cn(
-              "font-display leading-tight",
-              compact ? "text-h3" : "text-small",
+              "font-display text-small",
+              // A small tile sets the title up the spine, like the shelf.
+              compact
+                ? "max-h-full rotate-180 [writing-mode:vertical-rl]"
+                : "leading-tight",
             )}
           >
-            {compact ? title.charAt(0) : title}
+            {title}
           </span>
           {author ? (
             <>

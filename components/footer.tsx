@@ -32,7 +32,7 @@ export function Footer() {
                   href={profile.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${textAction} min-w-11`}
+                  className={`${textAction} min-w-11 justify-center`}
                 >
                   {profile.label}
                   <ArrowUpRight
