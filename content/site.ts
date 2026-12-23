@@ -206,7 +206,7 @@ export const site: SiteContent = {
           "The program is built around forward-deployed engineering. That covers how we deploy, AI training, and the architecture and security reviews. The tools run on Claude and Grok.",
         ],
         constraints: [
-          "We don’t build anything that touches personal data. People attendance is the usual example. It involves personally identifiable information, so we say no.",
+          "We don’t monitor employees or post their personal information. Attendance tracking is the usual ask, and we say no. Some tools do need to see personal data from time to time, and that use is controlled.",
           "There were four of us, so every use case needed an owner.",
           "Releases had to meet security and data requirements.",
           "We count adoption by unique logins. Having access doesn’t count.",
@@ -214,7 +214,7 @@ export const site: SiteContent = {
         decisions: [
           "We stopped relying on one-off pilots and hired a dedicated product and engineering team, so every tool has someone responsible for it.",
           "We fund whatever saves the most time or improves a decision. Everything else waits or gets a no.",
-          "We turn down any use case involving personal data, even when the request is a reasonable one.",
+          "We turn down any request to monitor employees, even when the reason is a fair one.",
           "Every release ships with training, and we report adoption weekly.",
           "Before release, each tool gets an architecture review, a security review and user feedback testing.",
         ],
@@ -226,7 +226,7 @@ export const site: SiteContent = {
           "Owned the AI roadmap and reported adoption to leadership",
           "Hired and led the AI product and engineering team",
           "Designed the forward-deployed engineering program and its review process",
-          "Set the rules for what we build, including the personal-data limit",
+          "Set the rules for what we build, including the ban on employee monitoring",
         ],
       },
     },
@@ -424,7 +424,7 @@ export const site: SiteContent = {
     resumePage: "/resume/",
     resumeFilename: "Jarrod-Tran-Resume.pdf",
     intro:
-      "If something I wrote got you thinking, I’d like to hear about it. Email is the best way to reach me.",
+      "If you want to talk about work, AI or a good book, email is the best way to reach me.",
   },
 };
 

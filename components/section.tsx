@@ -27,7 +27,8 @@ export function Section({
   className?: string;
   /**
    * 1px hairline above the section, as wide as the text, with the same space
-   * above and below it. Used on home sections after the hero.
+   * above and below it. Used on the home and résumé pages after the first
+   * section.
    */
   divided?: boolean;
 }) {

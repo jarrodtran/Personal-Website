@@ -11,6 +11,7 @@
     "Productivity & Self-Help",
     "Fiction"
   ],
+  "reading": ["protocols", "the-next-renaissance"],
   "books": [
     {
       "slug": "capitalism-in-america",
@@ -1301,6 +1302,15 @@
       "year": 2018,
       "olKey": "/works/OL18427651W",
       "color": "#231f20"
+    },
+    {
+      "slug": "protocols",
+      "title": "Protocols",
+      "author": "Andrew Huberman",
+      "category": "Productivity & Self-Help",
+      "added": "2026-12-23",
+      "isbn": "9781668032145",
+      "year": 2026
     }
   ]
 }

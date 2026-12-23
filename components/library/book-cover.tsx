@@ -10,6 +10,7 @@ export function BookCover({
   src,
   alt = "",
   eager = false,
+  compact = false,
   className,
 }: {
   title: string;
@@ -19,6 +20,8 @@ export function BookCover({
   /** Empty when the title is printed next to the cover. */
   alt?: string;
   eager?: boolean;
+  /** For covers about 4rem wide: a book without a cover shows its initial. */
+  compact?: boolean;
   className?: string;
 }) {
   return (
@@ -39,14 +42,25 @@ export function BookCover({
           height={600}
           loading={eager ? "eager" : "lazy"}
           decoding="async"
+          fetchPriority={eager ? undefined : "low"}
           className="absolute inset-0 size-full object-cover"
         />
       ) : (
         <span
           aria-hidden={alt ? undefined : true}
-          className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center [overflow-wrap:anywhere]"
+          className={cn(
+            "absolute inset-0 flex flex-col items-center justify-center gap-2 text-center [overflow-wrap:anywhere]",
+            compact ? "p-1" : "p-3",
+          )}
         >
-          <span className="font-display text-small leading-tight">{title}</span>
+          <span
+            className={cn(
+              "font-display leading-tight",
+              compact ? "text-h3" : "text-small",
+            )}
+          >
+            {compact ? title.charAt(0) : title}
+          </span>
           {author ? (
             <>
               <span aria-hidden="true" className="bg-border-control h-px w-6" />

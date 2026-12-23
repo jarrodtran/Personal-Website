@@ -49,7 +49,7 @@ describe("visitor-facing copy contract", () => {
       "Jarrod Tran · Tesla Energy AI and Worth Mulling",
     );
     expect(site.positioning.lede).toContain(site.substack.name);
-    expect(site.contact.intro).toContain("I’d like to hear about it");
+    expect(site.contact.intro).toContain("email is the best way to reach me");
   });
 
   // rule:one-public-narrative
@@ -221,7 +221,7 @@ describe("visitor-facing copy contract", () => {
   it("pins the committed resume to the one-page file bytes", () => {
     const pdf = readFileSync(path.join(root, "public/resume.pdf"));
     expect(createHash("sha256").update(pdf).digest("hex")).toBe(
-      "423866775ec6d842c28ba4e23635c6aa0424eff948441528c730a925c18d280b",
+      "9347db13fdeac9767d0d9d4ebb35596c2b8b781914c7c9ea6a25cc730c53ed56",
     );
   });
 

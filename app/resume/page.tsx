@@ -89,7 +89,7 @@ export default function ResumePage() {
         </div>
       </section>
 
-      <Section id="summary">
+      <Section id="summary" divided>
         <SectionHeading title="Summary" />
         {resume.summary.map((paragraph) => (
           <p key={paragraph} className={prose}>
@@ -99,7 +99,7 @@ export default function ResumePage() {
       </Section>
 
       {resume.skills?.length ? (
-        <Section id="skills">
+        <Section id="skills" divided>
           <SectionHeading title="Skills" />
           <dl className="text-[length:var(--text-body)] leading-[var(--leading-copy)]">
             {resume.skills.map((skill) => (
@@ -112,7 +112,7 @@ export default function ResumePage() {
         </Section>
       ) : null}
 
-      <Section id="experience">
+      <Section id="experience" divided>
         <SectionHeading title="Experience" />
         <div className="space-y-10">
           {resume.roles.map((role) => (
@@ -159,7 +159,7 @@ export default function ResumePage() {
         </div>
       </Section>
 
-      <Section id="education">
+      <Section id="education" divided>
         <SectionHeading title="Education" />
         {resume.education.map((entry) => (
           <p key={entry.school} className={prose}>

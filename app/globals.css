@@ -394,6 +394,10 @@ footer a {
     display: block;
   }
 
+  .resume [data-hairline] {
+    display: none;
+  }
+
   .resume .rail-label {
     margin-bottom: 0.5rem;
   }

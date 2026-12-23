@@ -518,7 +518,7 @@ describe("selected work", () => {
 });
 
 describe("library teaser", () => {
-  const html = renderToStaticMarkup(<Library />);
+  const html = renderToStaticMarkup(<Library reading={[]} />);
 
   it("renders a short shelf of named spines and a link to the full library", () => {
     expect(html).toContain('id="library"');

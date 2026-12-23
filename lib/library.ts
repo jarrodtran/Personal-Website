@@ -37,6 +37,8 @@ export interface ShelfBook {
   year?: number;
   olKey?: string;
   color?: string;
+  /** Being read now. */
+  reading?: boolean;
 }
 
 /** Spine ink: black or white, whichever reads better on the spine color. */

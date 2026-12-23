@@ -4,8 +4,10 @@ import { describe, expect, it } from "vitest";
 import {
   booksByRecency,
   coverPath,
+  currentlyReading,
   libraryBooks,
   libraryCategories,
+  readingSlugs,
   spineCoverPath,
 } from "@/content/library";
 import {
@@ -290,6 +292,16 @@ describe("library data", () => {
       ),
     );
     expect(hits).toEqual([]);
+  });
+
+  it("names only shelved books as currently reading, in the order listed", () => {
+    expect(currentlyReading().map((book) => book.slug)).toEqual([
+      ...readingSlugs,
+    ]);
+    const [first, second] = libraryBooks;
+    expect(
+      currentlyReading(libraryBooks, [second.slug, first.slug, "not-a-book"]),
+    ).toEqual([second, first]);
   });
 
   it("lists newer additions first and builds root-relative cover paths", () => {
