@@ -12,21 +12,15 @@ export function subscribeHref(): string {
 
 export function SubscribeButton({
   href,
-  primary = false,
   className,
 }: {
   href: string;
-  primary?: boolean;
   className?: string;
 }) {
   return (
     <a
       href={href}
-      className={cn(
-        primary ? btnPrimary : btnGhost,
-        "w-fit max-w-full",
-        className,
-      )}
+      className={cn(btnGhost, "w-fit max-w-full", className)}
       target="_blank"
       rel="noopener noreferrer"
     >

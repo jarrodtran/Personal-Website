@@ -5,6 +5,7 @@ import { Nav } from "@/components/nav";
 import { Providers } from "@/components/providers";
 import { site, siteUrl } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
+import { jsonLdHtml, personId } from "@/lib/json-ld";
 import { palette } from "@/lib/palette";
 import "./globals.css";
 
@@ -54,6 +55,7 @@ export const viewport: Viewport = {
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": personId,
   name: site.positioning.name,
   url: siteUrl,
   jobTitle: site.positioning.currentRole,
@@ -85,7 +87,7 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml(personJsonLd) }}
         />
       </head>
       <body className="bg-background text-foreground min-h-screen font-sans antialiased">

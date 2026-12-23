@@ -10,6 +10,7 @@ import {
   readingMinutes,
   sanitizeEssayHtml,
 } from "@/lib/essay-html";
+import { essayJsonLd, jsonLdHtml } from "@/lib/json-ld";
 import { tap, textAction } from "@/lib/ui";
 import {
   ESSAY_PLACEHOLDER_SLUG,
@@ -76,6 +77,10 @@ export default async function EssayPage({
 
   return (
     <div className={siteContainer}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(essayJsonLd(post)) }}
+      />
       <article
         data-essay
         className="lg:max-w-home w-full max-w-prose py-[var(--spacing-section)]"

@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Browser } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { site } from "@/content/site";
+import { site, siteUrl } from "@/content/site";
 import { writingSubscribeUrl } from "@/lib/writing";
 import {
   COLOR_SCHEMES,
@@ -151,6 +151,28 @@ describe("390px tap targets and first screen", () => {
         },
         stdio: "inherit",
       });
+      // The only build with essays, so essay share data is checked here too.
+      const essayDir = join(fixtureOut, "writing/zxq-aurora");
+      const essay = readFileSync(join(essayDir, "index.html"), "utf8");
+      expect(existsSync(join(essayDir, "opengraph-image.png"))).toBe(true);
+      for (const key of ['property="og:image"', 'name="twitter:image"']) {
+        expect(essay).toContain(
+          `${key} content="${siteUrl}/writing/zxq-aurora/opengraph-image.png`,
+        );
+      }
+      const posting = [
+        ...essay.matchAll(
+          /<script type="application\/ld\+json">(.*?)<\/script>/g,
+        ),
+      ]
+        .map(([, payload]) => JSON.parse(payload))
+        .find((data) => data["@type"] === "BlogPosting");
+      expect(posting).toMatchObject({
+        headline: WRITING_FIXTURE_TITLES[0],
+        url: `${siteUrl}/writing/zxq-aurora/`,
+        author: { name: site.positioning.name, url: siteUrl },
+      });
+
       fixtureServer = await startOutServer(fixtureOut);
       page = await browser.newPage({ viewport: { width: 390, height: 844 } });
       await page.goto(`${fixtureServer.origin}/`, { waitUntil: "networkidle" });
@@ -194,10 +216,10 @@ describe("390px tap targets and first screen", () => {
       site.positioning.lede,
       site.positioning.intro,
     ]);
-    expect(view.hero.slice(3).join(" ")).toContain(
+    expect(view.hero[3]).toBe(site.positioning.workAction);
+    expect(view.hero.slice(4).join(" ")).toContain(
       site.writing.subscribe.action,
     );
-    expect(view.hero.at(-1)).toBe(site.positioning.workAction);
     // Writing waits below the work until the first essay is out.
     expect(view.nextTitle).toBe("About");
     expect(view.nextTitle).not.toBe(site.writing.latestTitle);

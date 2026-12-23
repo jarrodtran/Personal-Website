@@ -5,6 +5,7 @@ import { Library } from "@/components/sections/library";
 import { SelectedWork } from "@/components/sections/selected-work";
 import { Writing } from "@/components/sections/writing";
 import { site } from "@/content/site";
+import { homeJsonLd, jsonLdHtml } from "@/lib/json-ld";
 import { homeMetadata } from "@/lib/metadata";
 import { loadWritingResult } from "@/lib/writing";
 
@@ -27,6 +28,10 @@ export default async function Home() {
       data-testid="home-prose"
       className="w-full max-sm:[--spacing-section:1.75rem]"
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(homeJsonLd) }}
+      />
       <Hero latest={result.posts[0]} />
       {leadWithWriting && writing}
       <About />

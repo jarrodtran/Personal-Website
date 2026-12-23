@@ -45,7 +45,9 @@ describe("visitor-facing copy contract", () => {
 
   it("uses one writing-led introduction and contact invitation", () => {
     expect(copy).toContain(site.positioning.intro);
-    expect(site.positioning.documentTitle).toBe("Jarrod Tran · Worth Mulling");
+    expect(site.positioning.documentTitle).toBe(
+      "Jarrod Tran · Tesla Energy AI and Worth Mulling",
+    );
     expect(site.positioning.lede).toContain(site.substack.name);
     expect(site.contact.intro).toContain("I’d like to hear about it");
   });
@@ -161,40 +163,14 @@ describe("visitor-facing copy contract", () => {
     expect(hero).toContain("site.positioning.name");
     expect(hero).not.toContain("site.positioning.headline");
     expect(hero).not.toContain("headlineVariants");
-    expect(hero).not.toContain("site.outreach");
 
     const page = readSiteFile("app/page.tsx");
     expect(page).not.toContain("headlineVariants");
-    expect(page).not.toContain("site.outreach");
     expect(page).not.toMatch(/audience/i);
   });
 
-  it("keeps paste-ready outreach off the public page while sharing the same narrative", () => {
-    const { linkedin, email, intro } = site.outreach;
-    expect(linkedin.length).toBeGreaterThan(0);
-    expect(email.length).toBeGreaterThan(0);
-    expect(intro.length).toBeGreaterThan(0);
-
-    const outreach = `${linkedin}\n${email}\n${intro}`.toLowerCase();
-    expect(
-      outreach.includes("corporate operator") ||
-        outreach.includes("product & strategy") ||
-        outreach.includes("product and strategy"),
-    ).toBe(true);
-    expect(outreach).toContain("ai product");
-
-    expect(copy).not.toContain(linkedin);
-    expect(copy).not.toContain(email);
-    expect(copy).not.toContain(intro);
-
-    const hero = readSiteFile("components/sections/hero.tsx");
-    const page = readSiteFile("app/page.tsx");
-    expect(hero).not.toContain(linkedin);
-    expect(hero).not.toContain(email);
-    expect(hero).not.toContain(intro);
-    expect(page).not.toContain(linkedin);
-    expect(page).not.toContain(email);
-    expect(page).not.toContain(intro);
+  it("keeps unrendered outreach copy out of the content module", () => {
+    expect(site).not.toHaveProperty("outreach");
   });
 
   it("keeps the content modules out of client components, so internal copy never ships as JS", () => {
