@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { nextSelectedWork, type SelectedWorkItem } from "@/content/site";
 import { tap, textAction } from "@/lib/ui";
 import { withBasePath } from "@/lib/base-path";
@@ -128,15 +128,16 @@ export function CaseStudyBody({ item }: { item: SelectedWorkItem }) {
           {next ? (
             <a
               href={withBasePath(`/work/${next.slug}/`)}
-              className={`${textAction} w-full sm:w-auto`}
+              className={`${textAction} w-full underline underline-offset-4 sm:w-auto`}
             >
               Next: {next.title}
+              <ArrowRight className="size-[16px] shrink-0" aria-hidden="true" />
             </a>
           ) : null}
           {item.link ? (
             <a
               href={item.link.href}
-              className={textAction}
+              className={`${textAction} underline underline-offset-4`}
               target="_blank"
               rel="noopener noreferrer"
             >
