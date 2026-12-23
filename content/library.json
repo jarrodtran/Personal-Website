@@ -11,7 +11,10 @@
     "Productivity & Self-Help",
     "Fiction"
   ],
-  "reading": ["protocols", "the-next-renaissance"],
+  "reading": [
+    "protocols",
+    "the-next-renaissance"
+  ],
   "books": [
     {
       "slug": "capitalism-in-america",
@@ -21,10 +24,10 @@
       "added": "2026-11-15",
       "cover": "capitalism-in-america.jpg",
       "isbn": "9780241366561",
-      "coverRef": "ol:8824742",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/6a/c6/5e/6ac65e89-ce1e-39cf-a232-d6949aaef0c0/9780735222458.d.jpg",
       "year": 2018,
       "olKey": "/works/OL20177571W",
-      "color": "#d7c8ba"
+      "color": "#e5d7c7"
     },
     {
       "slug": "how-google-works",
@@ -96,10 +99,10 @@
       "added": "2026-11-15",
       "cover": "the-intelligent-investor.jpg",
       "isbn": "9780060115913",
-      "coverRef": "ol:36434",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/b5/4c/14/b54c14de-fc75-a4ba-19b6-ad61fd59ae4c/9780061745171_marketingimage.jpg",
       "year": 1949,
       "olKey": "/works/OL273184W",
-      "color": "#fcd662"
+      "color": "#9d1c20"
     },
     {
       "slug": "think-and-grow-rich",
@@ -196,10 +199,10 @@
       "added": "2026-11-15",
       "cover": "the-art-of-war.jpg",
       "isbn": "9781492785835",
-      "coverRef": "ol:4849549",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/39/9c/da/399cda8f-8b0d-76ef-7aee-5c42ed940b04/9789895623334.jpg",
       "olKey": "/works/OL244537W",
-      "color": "#141d15",
-      "authorSort": "sun tzu"
+      "authorSort": "sun tzu",
+      "color": "#040304"
     },
     {
       "slug": "feel-good-productivity",
@@ -335,10 +338,10 @@
       "added": "2026-11-15",
       "cover": "work-rules.jpg",
       "isbn": "9781455554799",
-      "coverRef": "ol:7384367",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/14/2c/a9/142ca900-f6e7-397a-d5d0-c5013879dfa8/9781455554805.jpg",
       "year": 2015,
       "olKey": "/works/OL17301517W",
-      "color": "#f6d404"
+      "color": "#f5c909"
     },
     {
       "slug": "never-split-the-difference",
@@ -361,10 +364,10 @@
       "added": "2026-11-15",
       "cover": "what-you-do-is-who-you-are.jpg",
       "isbn": "9780008356132",
-      "coverRef": "ol:10330486",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication113/v4/a4/c5/fd/a4c5fddf-ceb1-5850-b914-b44aa303221c/9780062871343.jpg",
       "year": 2019,
       "olKey": "/works/OL21164124W",
-      "color": "#e34347"
+      "color": "#e1333a"
     },
     {
       "slug": "the-algorithmic-leader",
@@ -546,10 +549,10 @@
       "added": "2026-11-15",
       "cover": "how-countries-go-broke.jpg",
       "isbn": "9781501124068",
-      "coverRef": "ol:15093924",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/3d/99/11/3d991164-19cb-5737-331f-b2b191c2548f/9781501124075.jpg",
       "year": 2025,
       "olKey": "/works/OL42549238W",
-      "color": "#cc1c2e"
+      "color": "#d00f2e"
     },
     {
       "slug": "king-warrior-magician-lover",
@@ -559,10 +562,10 @@
       "added": "2026-11-15",
       "cover": "king-warrior-magician-lover.jpg",
       "isbn": "9780062322982",
-      "coverRef": "ol:4095771",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication4/v4/e9/0e/e8/e90ee8e6-81ef-a746-51f8-f9416efbe0e3/9780062322982.jpg",
       "year": 1989,
       "olKey": "/works/OL2470902W",
-      "color": "#296479"
+      "color": "#273456"
     },
     {
       "slug": "vc-an-american-history",
@@ -940,10 +943,10 @@
       "added": "2026-11-15",
       "cover": "the-hard-thing-about-hard-things.jpg",
       "isbn": "9781483002897",
-      "coverRef": "ol:7279515",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication5/v4/2e/c3/8f/2ec38f0f-192d-9439-f466-cf1759cc6540/cover.jpg",
       "year": 2014,
       "olKey": "/works/OL16818208W",
-      "color": "#090506"
+      "color": "#140e0e"
     },
     {
       "slug": "build-for-tomorrow",
@@ -1042,7 +1045,7 @@
       "added": "2026-11-15",
       "cover": "essentialism.jpg",
       "isbn": "9780804137386",
-      "coverRef": "ol:7285986",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/87/aa/ae/87aaae9e-075c-436e-b790-6967a2d1432a/9780804137393.d.jpg",
       "year": 2014,
       "olKey": "/works/OL17043626W",
       "color": "#fdfdfd"
@@ -1117,10 +1120,10 @@
       "added": "2026-11-15",
       "cover": "zero-to-one.jpg",
       "isbn": "9780753555187",
-      "coverRef": "ol:9002334",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication1/v4/01/41/16/014116ee-83b7-6ca1-c838-2840371a7aea/9780804139304.jpg",
       "year": 2014,
       "olKey": "/works/OL17078706W",
-      "color": "#6192bb"
+      "color": "#7293b8"
     },
     {
       "slug": "7-rules-of-power",
@@ -1143,9 +1146,9 @@
       "added": "2026-11-15",
       "cover": "the-tibetan-book-of-the-dead.jpg",
       "isbn": "9780143104940",
-      "coverRef": "ol:104425",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication/29/35/13/mzi.uoiakayd.jpg",
       "olKey": "/works/OL21007198W",
-      "color": "#561518"
+      "color": "#f57f25"
     },
     {
       "slug": "breakintovc",
@@ -1194,10 +1197,10 @@
       "added": "2026-11-15",
       "cover": "how-to-win-friends-and-influence-enemies.jpg",
       "isbn": "9781546000242",
-      "coverRef": "ol:12002876",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication125/v4/29/5f/a9/295fa9a1-2f0a-5c52-8450-e13425890999/9781546000273.jpg",
       "year": 2021,
       "olKey": "/works/OL25306712W",
-      "color": "#fefefe"
+      "color": "#fbfbfb"
     },
     {
       "slug": "12-rules-for-life",
@@ -1272,10 +1275,10 @@
       "added": "2026-11-15",
       "cover": "beyond-order.jpg",
       "isbn": "9780141993553",
-      "coverRef": "ol:10517194",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication124/v4/5b/ec/cf/5beccf02-38dc-3ab3-995f-c9e090903cc7/9780593084656.d.jpg",
       "year": 2021,
       "olKey": "/works/OL23612724W",
-      "color": "#252b27"
+      "color": "#1e2722"
     },
     {
       "slug": "can-t-hurt-me",
@@ -1310,7 +1313,10 @@
       "category": "Productivity & Self-Help",
       "added": "2026-12-23",
       "isbn": "9781668032145",
-      "year": 2026
+      "year": 2026,
+      "cover": "protocols.jpg",
+      "coverRef": "apple:https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/b7/c4/b3/b7c4b39e-caff-31c9-9f46-c023fe908927/9781668032152.jpg",
+      "color": "#faf7f1"
     }
   ]
 }
