@@ -41,14 +41,22 @@ export const MAX_RATIO = 1.9;
 export function coverUrl(ref) {
   const [kind, ...rest] = ref.split(":");
   const value = rest.join(":");
-  if (kind === "ol") {
+  // Refs come from content/library.json, so each kind is held to the shape
+  // its source uses before anything is fetched.
+  if (kind === "ol" && /^\d+$/.test(value)) {
     return `https://covers.openlibrary.org/b/id/${value}-L.jpg?default=false`;
   }
-  if (kind === "isbn") {
+  if (kind === "isbn" && /^\d{9}[\dX]$|^\d{13}$/.test(value)) {
     return `https://covers.openlibrary.org/b/isbn/${value}-L.jpg?default=false`;
   }
   // Apple fits the artwork inside the box, keeping its shape.
-  if (kind === "apple") return `${value}/600x900bb.jpg`;
+  if (
+    kind === "apple" &&
+    /^https:\/\/[a-z0-9-]+\.mzstatic\.com\//.test(value)
+  ) {
+    return `${value}/600x900bb.jpg`;
+  }
+  // Typed by hand with --cover-url, so any https image.
   if (kind === "url" && value.startsWith("https://")) return value;
   throw new Error(`unknown cover ref "${ref}"`);
 }

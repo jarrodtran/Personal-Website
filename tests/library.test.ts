@@ -441,6 +441,17 @@ describe("cover quality", () => {
     expect(coverProblem({ width: 128, height: 192 })).toMatch(/too small/);
   });
 
+  it("fetches only from each source's own host and id shape", () => {
+    expect(coverUrl("ol:123")).toMatch(/^https:\/\/covers\.openlibrary\.org\//);
+    expect(coverUrl("apple:https://is4-ssl.mzstatic.com/a/b")).toBe(
+      "https://is4-ssl.mzstatic.com/a/b/600x900bb.jpg",
+    );
+    expect(() => coverUrl("ol:../x")).toThrow();
+    expect(() => coverUrl("isbn:abc")).toThrow();
+    expect(() => coverUrl("apple:https://example.com/a")).toThrow();
+    expect(() => coverUrl("url:http://example.com/a.jpg")).toThrow();
+  });
+
   it("ranks passing covers first, then the sharper one, then source order", () => {
     const ranked = rankCandidates([
       { ref: "ol:1", width: 500, height: 500, problem: "too wide" },
@@ -473,13 +484,21 @@ describe("cover quality", () => {
         await fakeCover(500, 500),
       "https://covers.openlibrary.org/b/isbn/9780000000000-L.jpg?default=false":
         Buffer.from("tiny"),
-      "https://is1.example/art/600x900bb.jpg": await fakeCover(600, 900),
+      "https://is1-ssl.mzstatic.com/art/600x900bb.jpg": await fakeCover(
+        600,
+        900,
+      ),
     };
     const [best, ...rest] = await gatherCandidates(
-      ["ol:1", "isbn:9780000000000", "apple:https://is1.example/art", "ol:1"],
+      [
+        "ol:1",
+        "isbn:9780000000000",
+        "apple:https://is1-ssl.mzstatic.com/art",
+        "ol:1",
+      ],
       { fetchImpl: async (url: string) => covers[url] ?? null, pause: 0 },
     );
-    expect(best.ref).toBe("apple:https://is1.example/art");
+    expect(best.ref).toBe("apple:https://is1-ssl.mzstatic.com/art");
     expect(rest.map((c) => c.ref)).toEqual(["ol:1"]);
   });
 
