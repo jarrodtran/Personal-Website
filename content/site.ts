@@ -430,7 +430,7 @@ export const site: SiteContent = {
     resumePage: "/resume/",
     resumeFilename: "Jarrod-Tran-Resume.pdf",
     intro:
-      "If something I wrote got you thinking, I’d like to hear about it. Email is the best way to reach me.",
+      "If you want to talk about work, AI or a good book, email is the best way to reach me.",
   },
   outreach: {
     linkedin:
