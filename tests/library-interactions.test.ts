@@ -435,6 +435,62 @@ describe("library interactions", { timeout: 30_000 }, () => {
     }
   });
 
+  it("steps through the covers grid in the order it shows", async () => {
+    const page = await open(1280, "light", 100);
+    try {
+      await page.getByRole("button", { name: "Covers" }).click();
+      await expect.poll(() => page.locator("ul[data-shelf]").count()).toBe(0);
+      const slugs = await page
+        .locator("li[id^='book-']")
+        .evaluateAll((items) => items.map((item) => item.id.slice(5)));
+      expect(slugs.length).toBeGreaterThan(4);
+      await page.locator(`li#book-${slugs[2]} a`).click();
+      await page.waitForSelector("dialog[open]");
+      await expect
+        .poll(() => page.evaluate(() => location.hash))
+        .toBe(`#book-${slugs[2]}`);
+      await page.getByRole("button", { name: "Next" }).click();
+      await expect
+        .poll(() => page.evaluate(() => location.hash))
+        .toBe(`#book-${slugs[3]}`);
+      await page.getByRole("button", { name: "Previous" }).click();
+      await page.getByRole("button", { name: "Previous" }).click();
+      await expect
+        .poll(() => page.evaluate(() => location.hash))
+        .toBe(`#book-${slugs[1]}`);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("lists every book and links to it without JavaScript", async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      javaScriptEnabled: false,
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto(`${origin}/library/`, { waitUntil: "networkidle" });
+      const links = page.locator("ul[data-shelf] li[id^='book-'] a[href]");
+      const total = Number(
+        /^(\d+) books/.exec(
+          (await page.locator('p[aria-live="polite"]').first().textContent()) ??
+            "",
+        )?.[1],
+      );
+      expect(total).toBeGreaterThan(0);
+      expect(await links.count()).toBe(total);
+      const href = (await links.nth(1).getAttribute("href")) ?? "";
+      expect(href).toMatch(/^#book-[a-z0-9-]+$/);
+      await links.nth(1).click();
+      expect(new URL(page.url()).hash).toBe(href);
+      expect(await page.locator("dialog[open]").count()).toBe(0);
+      expect(await page.locator(href).count()).toBe(1);
+    } finally {
+      await context.close();
+    }
+  });
+
   it("has no axe violations with the shelf showing and a book open", async () => {
     const failures: string[] = [];
     for (const width of [390, 1280]) {
