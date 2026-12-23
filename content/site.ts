@@ -70,7 +70,7 @@ export interface SiteContent {
     status: string;
     location: string;
     currentRole: string;
-    /** Hero primary action while there are no essays. Links to #work. */
+    /** Hero link to #work. The primary action while there are no essays. */
     workAction: string;
   };
   /**
@@ -129,12 +129,6 @@ export interface SiteContent {
     calendar?: string;
     intro: string;
   };
-  /** Paste-ready outreach. Not rendered on the public site. */
-  outreach: {
-    linkedin: string;
-    email: string;
-    intro: string;
-  };
 }
 
 export const site: SiteContent = {
@@ -144,7 +138,7 @@ export const site: SiteContent = {
     lede: "I write Worth Mulling, where I think through whatever I’ve been chewing on lately.",
     intro:
       "Sometimes it’s about work, sometimes it’s not. My day job is running the AI team at Tesla Energy. Before that I was at Apple and Waymo. I live in Houston.",
-    documentTitle: "Jarrod Tran · Worth Mulling",
+    documentTitle: "Jarrod Tran · Tesla Energy AI and Worth Mulling",
     valueProp:
       "Jarrod Tran writes Worth Mulling and leads AI enablement at Tesla Energy. He lives in Houston.",
     status: "Worth Mulling",
@@ -431,14 +425,6 @@ export const site: SiteContent = {
     resumeFilename: "Jarrod-Tran-Resume.pdf",
     intro:
       "If something I wrote got you thinking, I’d like to hear about it. Email is the best way to reach me.",
-  },
-  outreach: {
-    linkedin:
-      "Product and strategy at Tesla Energy (AI product) after Apple and Waymo. 1,000+ people on tools we shipped. Looking at growth-stage tech, consulting, early-stage startups, and VC-adjacent seats. Happy to talk.",
-    email:
-      "I do product, strategy, and AI product work. I lead AI enablement at Tesla Energy (1,000+ users, $1.6M modeled annualized value) after Apple and Waymo. Open to growth-stage tech, consulting, early-stage startups, or a VC-adjacent operator role when the brief is real.",
-    intro:
-      "Jarrod Tran does product and strategy work. He leads AI enablement at Tesla Energy: AI tools in use by 1,000+ people, plus $156M incremental profit on the business side. He's looking at growth-stage tech, consulting, early-stage startups, and VC-adjacent operator seats.",
   },
 };
 
