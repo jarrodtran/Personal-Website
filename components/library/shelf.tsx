@@ -200,7 +200,7 @@ export function Shelf({
                     title={book.title}
                     author={book.author}
                     authorSort={book.authorSort}
-                    src={book.src}
+                    src={book.spineSrc}
                     color={book.color}
                     look={look}
                     className="peer-hover:[--lift:-14px] peer-focus-visible:[--lift:-14px]"

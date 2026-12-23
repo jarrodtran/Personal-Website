@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -6,6 +6,7 @@ import {
   coverPath,
   libraryBooks,
   libraryCategories,
+  spineCoverPath,
 } from "@/content/library";
 import {
   authorSortKey,
@@ -224,6 +225,27 @@ describe("library data", () => {
       return size > maxBytes ? [`${book.cover} ${size}`] : [];
     });
     expect(heavy).toEqual([]);
+  });
+
+  it("ships a small WebP spine thumbnail for every cover, and no strays", () => {
+    const thumbsDir = path.join(coversDir, "spine");
+    const maxBytes = 32 * 1024;
+    const expected = new Set<string>();
+    for (const book of libraryBooks) {
+      const thumb = spineCoverPath(book);
+      if (!book.cover) {
+        expect(thumb, book.slug).toBeUndefined();
+        continue;
+      }
+      expect(thumb, book.slug).toBe(`/library/covers/spine/${book.slug}.webp`);
+      const file = path.join(root, "public", thumb ?? "");
+      expect(existsSync(file), `${file}: run pnpm library:thumbs`).toBe(true);
+      const bytes = readFileSync(file);
+      expect(bytes.subarray(8, 12).toString("ascii"), file).toBe("WEBP");
+      expect(bytes.byteLength, file).toBeLessThanOrEqual(maxBytes);
+      expected.add(`${book.slug}.webp`);
+    }
+    expect(new Set(readdirSync(thumbsDir))).toEqual(expected);
   });
 
   it("records where each cover came from, so a rebuild gets the same image", () => {
