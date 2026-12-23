@@ -528,7 +528,7 @@ describe("library teaser", () => {
     }));
     expect(images.length).toBeGreaterThan(0);
     for (const image of images) {
-      expect(image.src).toMatch(/\/library\/covers\/[\w-]+\.jpg$/);
+      expect(image.src).toMatch(/\/library\/covers\/spine\/[\w-]+\.webp$/);
       expect(image.alt).toBe("");
     }
     const spines = [...html.matchAll(/<a\b([^>]*)>/g)]

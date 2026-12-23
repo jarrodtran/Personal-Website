@@ -1,6 +1,10 @@
 import { Spine } from "@/components/library/spine";
 import { Section, SectionHeading } from "@/components/section";
-import { booksByRecency, coverPath, libraryBooks } from "@/content/library";
+import {
+  booksByRecency,
+  libraryBooks,
+  spineCoverPath,
+} from "@/content/library";
 import { site } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/cn";
@@ -64,7 +68,7 @@ export function Library() {
           >
             {recent.map((book, index) => {
               const look = homeLook(book);
-              const src = coverPath(book);
+              const src = spineCoverPath(book);
               return (
                 <li
                   key={book.slug}

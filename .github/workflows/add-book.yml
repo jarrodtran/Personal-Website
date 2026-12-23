@@ -92,6 +92,13 @@ jobs:
 
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
 
+      # Spines load a small WebP of the cover; tests/library.test.ts fails
+      # without it, so this step is required.
+      - name: Make the spine thumbnail
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm library:thumbs
+
       # The shelf view paints spines from the cover color. Optional: without
       # it the new book gets a neutral spine until pnpm library:colors runs.
       - name: Sample the spine color

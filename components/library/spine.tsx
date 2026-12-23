@@ -49,7 +49,7 @@ export function Spine({
   author: string;
   /** Filing key for corporate or single-name authors; shapes the foot imprint. */
   authorSort?: string;
-  /** Base-path-prefixed cover URL. */
+  /** Base-path-prefixed spine thumbnail (spineCoverPath), not the full cover. */
   src?: string;
   color?: string;
   look: SpineLook;

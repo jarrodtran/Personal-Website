@@ -49,3 +49,14 @@ export function booksByRecency(books: readonly Book[] = libraryBooks): Book[] {
 export function coverPath(book: Book): string | undefined {
   return book.cover ? `/library/covers/${book.cover}` : undefined;
 }
+
+/**
+ * Root-relative path of the small WebP the shelf spines use, from
+ * `pnpm library:thumbs`. A spine shows only a washed-out slice of its cover,
+ * so it skips the full JPEG.
+ */
+export function spineCoverPath(book: Book): string | undefined {
+  return book.cover
+    ? `/library/covers/spine/${book.cover.replace(/\.jpg$/, ".webp")}`
+    : undefined;
+}

@@ -13,7 +13,8 @@
 // Flags: --author, --title (override), --category, --yes (no prompts),
 // --fill [slug...], --force (refetch covers), --meta, --source
 // (openlibrary|apple), --cover-id (Open Library cover id), --cover-url (any
-// https JPEG), --no-cover. Run pnpm library:colors afterwards for shelf colors.
+// https JPEG), --no-cover. Run pnpm library:colors and
+// pnpm library:thumbs afterwards for shelf colors and spine thumbnails.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
