@@ -64,38 +64,47 @@ export function Library({
       <SectionHeading title={site.sections.library.title} />
       <div className="min-w-0">
         {reading.length > 0 ? (
-          <ul role="list" className="mb-8 flex flex-wrap gap-x-10 gap-y-5">
-            {reading.map((book) => {
-              const src = spineCoverPath(book);
-              return (
-                <li key={book.slug} className="max-w-full">
-                  <a
-                    href={withBasePath(`/library/#book-${book.slug}`)}
-                    className="group flex items-center gap-4"
-                  >
-                    <span className="w-16 shrink-0">
-                      <BookCover
-                        compact
-                        title={book.title}
-                        src={src ? withBasePath(src) : undefined}
-                      />
-                    </span>
-                    <span className="min-w-0 [overflow-wrap:anywhere]">
-                      <span className="text-muted-foreground text-small block">
-                        Currently reading
+          <div className="mb-8">
+            <p
+              id="currently-reading"
+              className="text-muted-foreground text-small mb-3"
+            >
+              Currently reading
+            </p>
+            <ul
+              role="list"
+              aria-labelledby="currently-reading"
+              className="flex flex-wrap gap-x-10 gap-y-4"
+            >
+              {reading.map((book) => {
+                const src = spineCoverPath(book);
+                return (
+                  <li key={book.slug} className="max-w-full">
+                    <a
+                      href={withBasePath(`/library/#book-${book.slug}`)}
+                      className="group flex items-center gap-4"
+                    >
+                      <span className="w-14 shrink-0">
+                        <BookCover
+                          compact
+                          title={book.title}
+                          src={src ? withBasePath(src) : undefined}
+                        />
                       </span>
-                      <span className="block font-medium group-hover:underline">
-                        {book.title}
+                      <span className="min-w-0 [overflow-wrap:anywhere]">
+                        <span className="block font-medium group-hover:underline">
+                          {book.title}
+                        </span>
+                        <span className="text-muted-foreground text-small block">
+                          {book.author}
+                        </span>
                       </span>
-                      <span className="text-muted-foreground text-small block">
-                        {book.author}
-                      </span>
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ) : null}
         <p className="text-foreground measure text-[length:var(--text-body)] leading-[var(--leading-copy)]">
           {`${libraryBooks.length} books on my shelves. The latest additions:`}

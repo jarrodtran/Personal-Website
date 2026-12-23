@@ -13,7 +13,6 @@ import {
 import { site, siteUrl } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/cn";
-import { tap } from "@/lib/ui";
 import { sortBooks, type ShelfBook } from "@/lib/library";
 
 // Library-only faces: an italic display cut for the welcome line and a mono
@@ -101,7 +100,10 @@ export default function LibraryPage() {
             {reading.map((book, index) => (
               <Fragment key={book.slug}>
                 {index > 0 ? " and " : null}
-                <a href={`#book-${book.slug}`} className={tap}>
+                <a
+                  href={`#book-${book.slug}`}
+                  className="-my-3 inline-block py-3 underline underline-offset-4"
+                >
                   {book.title}
                 </a>
               </Fragment>

@@ -15,12 +15,19 @@ describe("currently reading", () => {
     expect(html).toContain(book.title);
   });
 
-  it("uses the small covers, and an initial for a book without one", () => {
+  it("labels two books once, not once per book", () => {
+    const html = renderToStaticMarkup(
+      <Library reading={libraryBooks.slice(0, 2)} />,
+    );
+    expect(html.split("Currently reading").length - 1).toBe(1);
+  });
+
+  it("uses the small covers, and the title for a book without one", () => {
     const coverless = { ...book, cover: undefined };
     const html = renderToStaticMarkup(<Library reading={[book]} />);
     expect(html).not.toMatch(/\/covers\/[\w-]+\.jpg/);
     expect(renderToStaticMarkup(<Library reading={[coverless]} />)).toContain(
-      `>${book.title.charAt(0)}</span>`,
+      `>${book.title}</span>`,
     );
   });
 

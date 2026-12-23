@@ -135,9 +135,9 @@ export const site: SiteContent = {
   positioning: {
     name: "Jarrod Tran",
     headline: "Jarrod Tran",
-    lede: "I write Worth Mulling, where I think through whatever I’ve been chewing on lately.",
+    lede: "I run the AI team at Tesla Energy and write Worth Mulling on the side.",
     intro:
-      "Sometimes it’s about work, sometimes it’s not. My day job is running the AI team at Tesla Energy. Before that I was at Apple and Waymo. I live in Houston.",
+      "Worth Mulling is where I think through whatever I’ve been chewing on lately. Sometimes it’s about work, sometimes it’s not. Before Tesla Energy I was at Apple and Waymo. I live in Houston.",
     documentTitle: "Jarrod Tran · Tesla Energy AI and Worth Mulling",
     valueProp:
       "Jarrod Tran writes Worth Mulling and leads AI enablement at Tesla Energy. He lives in Houston.",
