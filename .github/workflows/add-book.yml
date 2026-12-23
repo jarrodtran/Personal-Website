@@ -50,9 +50,15 @@ jobs:
         with:
           token: ${{ secrets.LIBRARY_BOT_TOKEN }}
 
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+
+      # The script measures and resizes covers with sharp, and writes the
+      # spine thumbnail tests/library.test.ts requires.
+      - run: pnpm install --frozen-lockfile
 
       - name: Read the form
         id: form
@@ -90,21 +96,11 @@ jobs:
           node scripts/add-book.mjs "${args[@]}" 2>&1 | tee add-book.log
           echo "summary=$(grep -m1 '^Added ' add-book.log)" >> "$GITHUB_OUTPUT"
 
-      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
-
-      # Spines load a small WebP of the cover; tests/library.test.ts fails
-      # without it, so this step is required.
-      - name: Make the spine thumbnail
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm library:thumbs
-
       # The shelf view paints spines from the cover color. Optional: without
       # it the new book gets a neutral spine until pnpm library:colors runs.
       - name: Sample the spine color
         continue-on-error: true
         run: |
-          pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
           pnpm library:colors
 

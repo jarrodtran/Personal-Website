@@ -1,5 +1,7 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import {
   booksByRecency,
@@ -32,6 +34,14 @@ import {
   slugify,
   titleMatches,
 } from "../scripts/add-book.mjs";
+import {
+  COVER_HEIGHT,
+  coverProblem,
+  gatherCandidates,
+  measureCover,
+  rankCandidates,
+  saveCover,
+} from "../scripts/covers.mjs";
 
 const shelf = (title: string, author: string, order: number): ShelfBook => ({
   slug: slugify(title),
@@ -399,5 +409,106 @@ describe("add-book helpers", () => {
       guessCategory(["Investments", "Finance, Personal"], libraryCategories),
     ).toBe("Money & Markets");
     expect(guessCategory([], libraryCategories)).toBe(libraryCategories[0]);
+  });
+});
+
+/** A solid JPEG of the given size, optionally inside a white margin. */
+async function fakeCover(width: number, height: number, margin = 0) {
+  const inner = await sharp({
+    create: { width, height, channels: 3, background: "#204060" },
+  })
+    .png()
+    .toBuffer();
+  return sharp({
+    create: {
+      width: width + margin * 2,
+      height: height + margin * 2,
+      channels: 3,
+      background: "#ffffff",
+    },
+  })
+    .composite([{ input: inner, left: margin, top: margin }])
+    .jpeg()
+    .toBuffer();
+}
+
+describe("cover quality", () => {
+  it("turns away square audiobook art, slivers and thumbnails", () => {
+    expect(coverProblem({ width: 333, height: 500 })).toBe("");
+    expect(coverProblem({ width: 400, height: 600 })).toBe("");
+    expect(coverProblem({ width: 500, height: 500 })).toMatch(/too wide/);
+    expect(coverProblem({ width: 200, height: 500 })).toMatch(/too narrow/);
+    expect(coverProblem({ width: 128, height: 192 })).toMatch(/too small/);
+  });
+
+  it("fetches only from each source's own host and id shape", () => {
+    expect(coverUrl("ol:123")).toMatch(/^https:\/\/covers\.openlibrary\.org\//);
+    expect(coverUrl("apple:https://is4-ssl.mzstatic.com/a/b")).toBe(
+      "https://is4-ssl.mzstatic.com/a/b/600x900bb.jpg",
+    );
+    expect(() => coverUrl("ol:../x")).toThrow();
+    expect(() => coverUrl("isbn:abc")).toThrow();
+    expect(() => coverUrl("apple:https://example.com/a")).toThrow();
+    expect(() => coverUrl("url:http://example.com/a.jpg")).toThrow();
+  });
+
+  it("ranks passing covers first, then the sharper one, then source order", () => {
+    const ranked = rankCandidates([
+      { ref: "ol:1", width: 500, height: 500, problem: "too wide" },
+      { ref: "ol:2", width: 300, height: 450, problem: "" },
+      { ref: "apple:x", width: 700, height: 1050, problem: "" },
+      { ref: "apple:y", width: 800, height: 1200, problem: "" },
+    ]);
+    // apple:x and apple:y are both past the point where size shows.
+    expect(ranked.map((c) => c.ref)).toEqual([
+      "apple:x",
+      "apple:y",
+      "ol:2",
+      "ol:1",
+    ]);
+  });
+
+  it("trims a white margin when that makes the cover pass", async () => {
+    const bytes = await fakeCover(300, 450, 250);
+    const measured = await measureCover("url:https://example.com/a.jpg", {
+      fetchImpl: async () => bytes,
+    });
+    expect(measured?.problem).toBe("");
+    expect(measured?.trimmed).toBe(true);
+    expect(measured?.height).toBeGreaterThanOrEqual(448);
+  });
+
+  it("skips placeholders and picks the best of several sources", async () => {
+    const covers: Record<string, Buffer | null> = {
+      "https://covers.openlibrary.org/b/id/1-L.jpg?default=false":
+        await fakeCover(500, 500),
+      "https://covers.openlibrary.org/b/isbn/9780000000000-L.jpg?default=false":
+        Buffer.from("tiny"),
+      "https://is1-ssl.mzstatic.com/art/600x900bb.jpg": await fakeCover(
+        600,
+        900,
+      ),
+    };
+    const [best, ...rest] = await gatherCandidates(
+      [
+        "ol:1",
+        "isbn:9780000000000",
+        "apple:https://is1-ssl.mzstatic.com/art",
+        "ol:1",
+      ],
+      { fetchImpl: async (url: string) => covers[url] ?? null, pause: 0 },
+    );
+    expect(best.ref).toBe("apple:https://is1-ssl.mzstatic.com/art");
+    expect(rest.map((c) => c.ref)).toEqual(["ol:1"]);
+  });
+
+  it("saves covers at one height without enlarging small ones", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "covers-"));
+    await saveCover(await fakeCover(800, 1200), path.join(dir, "big.jpg"));
+    await saveCover(await fakeCover(200, 300), path.join(dir, "small.jpg"));
+    const big = await sharp(path.join(dir, "big.jpg")).metadata();
+    const small = await sharp(path.join(dir, "small.jpg")).metadata();
+    expect([big.width, big.height]).toEqual([333, COVER_HEIGHT]);
+    expect(small.height).toBe(300);
   });
 });
