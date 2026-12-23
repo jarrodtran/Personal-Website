@@ -13,15 +13,12 @@ import {
   readdirSync,
   rmSync,
 } from "node:fs";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const root = new URL("../", import.meta.url);
-const library = JSON.parse(
-  readFileSync(new URL("content/library.json", root), "utf8"),
-);
 const coversDir = new URL("public/library/covers/", root);
 const thumbsDir = new URL("spine/", coversDir);
-const force = process.argv.includes("--force");
 
 /** Tall enough for the largest spine (about 250px) on a 1.5x screen. */
 const THUMB_HEIGHT = 360;
@@ -30,30 +27,45 @@ function thumbName(cover) {
   return cover.replace(/\.jpg$/, ".webp");
 }
 
-mkdirSync(thumbsDir, { recursive: true });
-const wanted = new Set();
-let made = 0;
-for (const book of library.books) {
-  if (!book.cover) continue;
-  const name = thumbName(book.cover);
-  wanted.add(name);
-  const target = new URL(name, thumbsDir);
-  if (!force && existsSync(target)) continue;
-  await sharp(readFileSync(new URL(book.cover, coversDir)))
+/** Writes the spine thumbnail for one cover file name ("slug.jpg"). */
+export async function writeSpineThumb(cover) {
+  mkdirSync(thumbsDir, { recursive: true });
+  await sharp(readFileSync(new URL(cover, coversDir)))
     .resize({ height: THUMB_HEIGHT })
     .webp({ quality: 70, effort: 6 })
-    .toFile(target.pathname);
-  made += 1;
+    .toFile(new URL(thumbName(cover), thumbsDir).pathname);
 }
 
-// Drop thumbnails whose cover is gone, so the folder matches the library.
-let removed = 0;
-for (const name of readdirSync(thumbsDir)) {
-  if (!wanted.has(name)) {
-    rmSync(new URL(name, thumbsDir));
-    removed += 1;
+async function main() {
+  const library = JSON.parse(
+    readFileSync(new URL("content/library.json", root), "utf8"),
+  );
+  const force = process.argv.includes("--force");
+  mkdirSync(thumbsDir, { recursive: true });
+  const wanted = new Set();
+  let made = 0;
+  for (const book of library.books) {
+    if (!book.cover) continue;
+    const name = thumbName(book.cover);
+    wanted.add(name);
+    if (!force && existsSync(new URL(name, thumbsDir))) continue;
+    await writeSpineThumb(book.cover);
+    made += 1;
   }
+
+  // Drop thumbnails whose cover is gone, so the folder matches the library.
+  let removed = 0;
+  for (const name of readdirSync(thumbsDir)) {
+    if (!wanted.has(name)) {
+      rmSync(new URL(name, thumbsDir));
+      removed += 1;
+    }
+  }
+  console.log(
+    `library:thumbs: ${made} written, ${removed} removed, ${wanted.size} in all`,
+  );
 }
-console.log(
-  `library:thumbs: ${made} written, ${removed} removed, ${wanted.size} in all`,
-);
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  await main();
+}

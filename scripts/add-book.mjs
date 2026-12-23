@@ -1,6 +1,8 @@
 // Adds a book to content/library.json and saves its cover under
-// public/library/covers/. Book data comes from Open Library; covers from
-// Open Library, then Apple Books when Open Library has none.
+// public/library/covers/. Book data comes from Open Library. Covers are
+// gathered from Open Library and Apple Books, measured, and the best
+// book-shaped, sharp one is kept (scripts/covers.mjs), with its spine
+// thumbnail.
 //
 //   pnpm add:book "Poor Charlie's Almanack"
 //   pnpm add:book 9780593418369 --category "Investing & Finance"
@@ -9,15 +11,28 @@
 //   pnpm add:book --fill --meta        # also years and Open Library links
 //   pnpm add:book --fill the-prince --source apple --force
 //   pnpm add:book --fill the-prince --cover-url https://example.com/c.jpg
+//   pnpm add:book --check              # list covers that are square or soft
+//   pnpm add:book --fill --upgrade     # replace those with better ones
 //
 // Flags: --author, --title (override), --category, --yes (no prompts),
-// --fill [slug...], --force (refetch covers), --meta, --source
+// --fill [slug...], --force (refetch covers), --upgrade (replace covers
+// that fail the size and shape check), --check, --meta, --source
 // (openlibrary|apple), --cover-id (Open Library cover id), --cover-url (any
-// https JPEG), --no-cover. Run pnpm library:colors and
-// pnpm library:thumbs afterwards for shelf colors and spine thumbnails.
+// https image), --no-cover. Run pnpm library:colors afterwards for shelf
+// colors.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+import {
+  coverProblem,
+  coverUrl,
+  gatherCandidates,
+  saveCover,
+} from "./covers.mjs";
+import { writeSpineThumb } from "./library-thumbs.mjs";
+
+export { coverUrl };
 
 const root = new URL("../", import.meta.url);
 const libraryFile = new URL("content/library.json", root);
@@ -239,52 +254,27 @@ function formatAuthors(names = []) {
 }
 
 /**
- * Where a cover comes from, stored on the book as `coverRef` so a rebuild
- * fetches the same image: "ol:<cover id>", "isbn:<isbn>", "apple:<artwork
- * url>" (Apple Books, sized on download) or "url:<any https JPEG>".
- */
-export function coverUrl(ref) {
-  const [kind, ...rest] = ref.split(":");
-  const value = rest.join(":");
-  if (kind === "ol") {
-    return `https://covers.openlibrary.org/b/id/${value}-L.jpg?default=false`;
-  }
-  if (kind === "isbn") {
-    return `https://covers.openlibrary.org/b/isbn/${value}-L.jpg?default=false`;
-  }
-  if (kind === "apple") return `${value}/400x600bb.jpg`;
-  if (kind === "url" && value.startsWith("https://")) return value;
-  throw new Error(`unknown cover ref "${ref}"`);
-}
-
-async function downloadCover(ref, slug) {
-  const response = await fetch(coverUrl(ref), {
-    headers: { "User-Agent": USER_AGENT },
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!response.ok) return null;
-  const bytes = Buffer.from(await response.arrayBuffer());
-  const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  if (!isJpeg || bytes.length < 1500) return null;
-  writeFileSync(new URL(`${slug}.jpg`, coversDir), bytes);
-  return `${slug}.jpg`;
-}
-
-/**
  * Apple Books (iTunes Search API, no key) as the second cover source. It has
  * most recent titles that Open Library lacks. Summaries and translations are
- * rejected by the same title and author checks.
+ * rejected by the same title and author checks. Returns up to three refs,
+ * publisher editions first.
  */
-async function findAppleCover({ title, author }) {
+async function findAppleCovers({ title, author }) {
   const params = new URLSearchParams({
     term: `${title} ${primaryAuthorSurname(author ?? "")}`.trim(),
     media: "ebook",
     country: "US",
     limit: "15",
   });
-  const { results = [] } = await getJson(
-    `https://itunes.apple.com/search?${params}`,
-  );
+  let results = [];
+  try {
+    ({ results = [] } = await getJson(
+      `https://itunes.apple.com/search?${params}`,
+    ));
+  } catch (error) {
+    console.warn(`Apple Books search failed: ${error.message}`);
+    return [];
+  }
   const matches = results.filter(
     (r) =>
       r.artworkUrl100 &&
@@ -296,12 +286,80 @@ async function findAppleCover({ title, author }) {
   );
   // Publisher editions name their artwork by ISBN; self-published reprints
   // of classics upload "..._cover_image.png". Prefer the publisher's.
-  const hit =
-    matches.find((r) => /\/97[89]\d{10}[^/]*\/[^/]+$/.test(r.artworkUrl100)) ??
-    matches[0];
-  if (!hit) return undefined;
-  const base = hit.artworkUrl100.replace(/\/[^/]+$/, "");
-  return { ref: `apple:${base}`, title: hit.trackName };
+  const publisher = (r) => /\/97[89]\d{10}[^/]*\/[^/]+$/.test(r.artworkUrl100);
+  return [...matches.filter(publisher), ...matches.filter((r) => !publisher(r))]
+    .slice(0, 3)
+    .map((r) => `apple:${r.artworkUrl100.replace(/\/[^/]+$/, "")}`);
+}
+
+/**
+ * Open Library cover refs for a book: the covers of up to three matching
+ * records, then the edition with the book's ISBN.
+ */
+async function findOpenLibraryCovers(book, { doc } = {}) {
+  const refs = [];
+  if (doc?.cover_i) refs.push(`ol:${doc.cover_i}`);
+  try {
+    for (const round of [
+      () => search({ title: book.title, author: book.author }),
+      () => search({ title: book.title }),
+    ]) {
+      const docs = rankMatches(await round(), book.title, book.author).filter(
+        (d) =>
+          d.cover_i &&
+          titleMatches(d.title, book.title) &&
+          authorMatches(d, book.author),
+      );
+      refs.push(...docs.slice(0, 3).map((d) => `ol:${d.cover_i}`));
+      if (docs.length) break;
+      await sleep(400);
+    }
+  } catch (error) {
+    console.warn(`Open Library search failed: ${error.message}`);
+  }
+  if (book.isbn) refs.push(`isbn:${book.isbn}`);
+  return refs;
+}
+
+/**
+ * Every cover the sources offer for a book, measured and best first.
+ */
+async function findCovers(book, { typed = [], doc, source } = {}) {
+  // A typed cover is the one wanted, even when it fails the size check.
+  if (typed.length) return gatherCandidates(typed, { userAgent: USER_AGENT });
+  const refs = [];
+  if (source !== "apple") {
+    refs.push(...(await findOpenLibraryCovers(book, { doc })));
+  }
+  if (source !== "openlibrary") refs.push(...(await findAppleCovers(book)));
+  return gatherCandidates(refs, { userAgent: USER_AGENT });
+}
+
+function describeCandidate(candidate) {
+  const size = `${candidate.width}x${candidate.height}`;
+  const trimmed = candidate.trimmed ? ", margin trimmed" : "";
+  return `${candidate.ref} (${size}${trimmed})`;
+}
+
+/** The book's saved cover, measured from disk, or null when there is none. */
+async function currentCover(book) {
+  if (!book.cover) return null;
+  const file = new URL(book.cover, coversDir);
+  if (!existsSync(file)) return null;
+  const { width, height } = await sharp(readFileSync(file)).metadata();
+  return { width, height, problem: coverProblem({ width, height }) };
+}
+
+/** Saves a candidate as the book's cover and its spine thumbnail. */
+async function applyCover(book, candidate) {
+  const name = `${book.slug}.jpg`;
+  await saveCover(candidate.bytes, new URL(name, coversDir));
+  await writeSpineThumb(name);
+  book.cover = name;
+  book.coverRef = candidate.ref;
+  // A new cover needs its spine color sampled again (pnpm library:colors).
+  delete book.color;
+  delete book.noCover;
 }
 
 function parseArgs(argv) {
@@ -313,6 +371,8 @@ function parseArgs(argv) {
     else if (arg === "--force") options.force = true;
     else if (arg === "--no-cover") options.noCover = true;
     else if (arg === "--meta") options.meta = true;
+    else if (arg === "--upgrade") options.upgrade = true;
+    else if (arg === "--check") options.check = true;
     else if (
       [
         "--author",
@@ -444,35 +504,31 @@ async function addBook(options) {
 
     const book = { slug, title, author, category, added: today() };
     const bookIsbn = isbn ?? (doc ? pickIsbn(doc) : undefined);
+    if (bookIsbn) book.isbn = bookIsbn;
     if (!options.noCover) {
-      // Typed source first, then Open Library, then Apple Books.
-      const refs = [
+      const typed = [
         options.coverUrl && `url:${options.coverUrl}`,
         options.coverId && `ol:${options.coverId}`,
-        doc?.cover_i && `ol:${doc.cover_i}`,
-        bookIsbn && `isbn:${bookIsbn}`,
       ].filter(Boolean);
-      for (const ref of refs) {
-        if (await downloadCover(ref, slug)) {
-          book.cover = `${slug}.jpg`;
-          book.coverRef = ref;
-          break;
+      const [best] = await findCovers(book, {
+        typed,
+        doc,
+        source: options.source,
+      });
+      if (best) {
+        await applyCover(book, best);
+        console.log(`Cover: ${describeCandidate(best)}`);
+        if (best.problem) {
+          console.warn(
+            `The best cover found is ${best.problem}. Try --cover-url with a better image.`,
+          );
         }
-      }
-      if (!book.cover) {
-        const apple = await findAppleCover({ title, author });
-        if (apple && (await downloadCover(apple.ref, slug))) {
-          book.cover = `${slug}.jpg`;
-          book.coverRef = apple.ref;
-        }
-      }
-      if (!book.cover) {
+      } else {
         console.warn("No cover found; the site shows a text tile instead.");
       }
     }
     if (doc?.first_publish_year) book.year = doc.first_publish_year;
     if (doc?.key) book.olKey = doc.key;
-    if (bookIsbn) book.isbn = bookIsbn;
 
     if (rl) {
       const ok = await ask(
@@ -498,20 +554,26 @@ async function addBook(options) {
 }
 
 /**
- * Fetch covers for books without one (Open Library, then Apple Books), and
- * with --meta the first-published year and Open Library record for the
- * detail panel. --force refetches covers: from the stored coverRef when there
- * is one, so a rebuild gets the same image.
+ * Fetch covers for books without one, and with --upgrade replace covers that
+ * fail the size and shape check when a better one exists. With --meta, also
+ * the first-published year and Open Library record for the detail panel.
+ * --force refetches covers: from the stored coverRef when there is one, so a
+ * rebuild gets the same image.
  */
 async function fill(options) {
   const library = readLibrary();
   const only = new Set(options.positional);
+  const current = new Map();
+  for (const book of library.books) {
+    current.set(book.slug, await currentCover(book));
+  }
+  const weak = (book) => Boolean(current.get(book.slug)?.problem);
   const needsCover = (book) =>
     (!book.noCover || only.has(book.slug)) &&
     (options.force ||
       Boolean(options.coverUrl || options.coverId) ||
-      !book.cover ||
-      !existsSync(new URL(book.cover, coversDir)));
+      !current.get(book.slug) ||
+      (options.upgrade && weak(book)));
   // Year and record come together from one Open Library match. A book with a
   // record but no year (ancient texts) is left alone, so a year removed by
   // hand stays removed.
@@ -524,45 +586,43 @@ async function fill(options) {
   if ((options.coverId || options.coverUrl) && targets.length !== 1) {
     throw new Error("--cover-id and --cover-url need exactly one slug");
   }
-  const report = { covered: [], missing: [] };
+  const report = { covered: [], kept: [], missing: [] };
   for (const book of targets) {
-    let olDoc;
-    let via = "";
     if (needsCover(book)) {
-      let ref;
-      if (options.coverUrl) ref = `url:${options.coverUrl}`;
-      else if (options.coverId) ref = `ol:${options.coverId}`;
-      else if (options.force && book.coverRef && !options.source) {
-        ref = book.coverRef;
-      } else {
-        if (options.source !== "apple") {
-          olDoc = await findMatch(book, { needCover: true });
-          if (olDoc) {
-            ref = `ol:${olDoc.cover_i}`;
-            via = `${olDoc.title} / ${formatAuthors(olDoc.author_name)}`;
-          }
-        }
-        if (!ref && options.source !== "openlibrary") {
-          const apple = await findAppleCover(book);
-          if (apple) {
-            ref = apple.ref;
-            via = `Apple Books: ${apple.title}`;
-          }
-        }
-      }
-      const cover = ref ? await downloadCover(ref, book.slug) : null;
-      if (cover) {
-        book.cover = cover;
-        book.coverRef = ref;
-        delete book.noCover;
+      const typed = [
+        options.coverUrl && `url:${options.coverUrl}`,
+        options.coverId && `ol:${options.coverId}`,
+      ].filter(Boolean);
+      const rebuild =
+        options.force && book.coverRef && !options.source && !typed.length;
+      const candidates = rebuild
+        ? await gatherCandidates([book.coverRef], { userAgent: USER_AGENT })
+        : await findCovers(book, { typed, source: options.source });
+      const [best] = candidates;
+      const had = current.get(book.slug);
+      // Replace a cover only with one that passes, unless it was asked for
+      // by ref or there is no cover at all.
+      const take =
+        best &&
+        (!had || !best.problem || typed.length > 0 || rebuild) &&
+        !(had && !had.problem && best.problem);
+      if (take) {
+        await applyCover(book, best);
         report.covered.push(book.slug);
-      } else report.missing.push(book.slug);
-      console.log(
-        `${cover ? "ok  " : "miss"} ${book.slug}${via ? `  <- ${via}` : ""}`,
-      );
+        const note = best.problem ? `  (still ${best.problem})` : "";
+        console.log(`ok   ${book.slug}  <- ${describeCandidate(best)}${note}`);
+      } else if (had) {
+        report.kept.push(book.slug);
+        console.log(
+          `keep ${book.slug}  (${had.problem || "fine"}; nothing better among ${candidates.length})`,
+        );
+      } else {
+        report.missing.push(book.slug);
+        console.log(`miss ${book.slug}`);
+      }
     }
     if (needsMeta(book)) {
-      const meta = olDoc ?? (await findMatch(book));
+      const meta = await findMatch(book);
       if (meta?.first_publish_year && !book.year) {
         book.year = meta.first_publish_year;
       }
@@ -575,14 +635,32 @@ async function fill(options) {
     await sleep(400);
   }
   console.log(
-    `\n${report.covered.length} covers saved, ${report.missing.length} missing.`,
+    `\n${report.covered.length} covers saved, ${report.kept.length} kept, ${report.missing.length} missing.`,
   );
+  if (report.covered.length) {
+    console.log("Run pnpm library:colors to sample the new spine colors.");
+  }
   if (report.missing.length) {
     console.log(`Missing (shown as text tiles): ${report.missing.join(", ")}`);
     console.log(
       "Fix one with: pnpm add:book --fill <slug> --cover-url <https://...jpg>",
     );
   }
+}
+
+/** Lists saved covers that fail the size and shape check. No network. */
+async function check() {
+  const library = readLibrary();
+  const problems = [];
+  for (const book of library.books) {
+    const cover = await currentCover(book);
+    if (!cover) problems.push(`${book.slug}: no cover`);
+    else if (cover.problem) problems.push(`${book.slug}: ${cover.problem}`);
+  }
+  console.log(problems.length ? problems.join("\n") : "Every cover passes.");
+  console.log(
+    `\n${library.books.length - problems.length} of ${library.books.length} covers pass. pnpm add:book --fill --upgrade looks for better ones.`,
+  );
 }
 
 function today() {
@@ -592,7 +670,11 @@ function today() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
     const options = parseArgs(process.argv.slice(2));
-    await (options.fill ? fill(options) : addBook(options));
+    await (options.check
+      ? check()
+      : options.fill
+        ? fill(options)
+        : addBook(options));
   } catch (error) {
     console.error(`add:book: ${error.message}`);
     process.exit(1);
