@@ -172,7 +172,7 @@ export const site: SiteContent = {
   about: {
     bio: [
       "I’m Jarrod. I started Worth Mulling to get my thoughts down on paper and keep the brain rot away. I write about whatever I’ve been exploring, which usually means I fell down a rabbit hole first.",
-      "Outside of work I’m a huge sports fan. Manchester City and the New England Patriots are my teams. I also work on AI literacy projects.",
+      "Outside of work I’m a huge sports fan. Manchester City and the New England Patriots are my teams.",
       `At Tesla Energy I’m ${currentTitle}. I built the AI team from scratch, along with the program it runs on. Earlier I worked at Apple and Waymo, did a first stretch at Tesla, and started out at Amazon.`,
     ],
   },
