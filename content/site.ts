@@ -221,7 +221,7 @@ export const site: SiteContent = {
           "Before release, each tool gets an architecture review, a security review and user feedback testing.",
         ],
         outcomeDetail: [
-          "The team has shipped 20+ production AI tools, and 1,000+ people actively use them. The program is open to 10,000 eligible employees. With the hiring hub, hiring got 2 weeks faster. We’re four people today and have budget for 15.",
+          "The team has shipped 20+ production AI tools, and 1,000+ people actively use them. The program is open to 10,000 eligible employees. With the hiring hub, hiring got 2 weeks faster. We’re 15 people today.",
           "Our productivity model estimates about 540 hours saved per week, worth $1.6M a year. One thing I’d do differently: we used too much technical language early on. People want to know what a tool does for their work. Most don’t need to hear how it works.",
         ],
         role: [
