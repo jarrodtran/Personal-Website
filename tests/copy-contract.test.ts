@@ -221,7 +221,7 @@ describe("visitor-facing copy contract", () => {
   it("pins the committed resume to the one-page file bytes", () => {
     const pdf = readFileSync(path.join(root, "public/resume.pdf"));
     expect(createHash("sha256").update(pdf).digest("hex")).toBe(
-      "9347db13fdeac9767d0d9d4ebb35596c2b8b781914c7c9ea6a25cc730c53ed56",
+      "3d253ed85a952c223abf7254338d0867c21de866fcbcc387e7126da7476c88f2",
     );
   });
 
