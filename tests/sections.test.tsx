@@ -606,11 +606,15 @@ describe("about and contact", () => {
     expect(path).toContain("Apple 2021 to 2022");
   });
 
-  it("offers email with a copy button and no LinkedIn or résumé row, and no form", () => {
+  it("offers email first with a copy button, then LinkedIn, with no résumé row or form", () => {
     expect(links(html)).toMatchObject([
       { href: `mailto:${email}`, text: email },
+      {
+        href: site.contact.linkedin,
+        text: "LinkedIn (opens in a new tab)",
+      },
     ]);
-    expect(links(html)).toHaveLength(1);
+    expect(links(html)).toHaveLength(2);
     expect(html).toMatch(/<button\b[^>]*>Copy email<\/button>/);
     expect(html).not.toMatch(/<(form|input|textarea)\b/);
   });

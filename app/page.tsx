@@ -18,8 +18,9 @@ export default async function Home() {
   }
   const unavailable = !result.ok && result.hasUnshownPosts;
   // Until the first essay is out, an empty Writing section should not sit
-  // near the top of the page, so it waits below the work. It moves back up
-  // on the first build that lists a post.
+  // near the top of the page. The work leads instead, About follows with the
+  // email address, and Writing waits below them. Writing moves back up on the
+  // first build that lists a post.
   const leadWithWriting = result.posts.length > 0 || unavailable;
   const writing = <Writing posts={result.posts} unavailable={unavailable} />;
 
@@ -33,10 +34,19 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(homeJsonLd) }}
       />
       <Hero latest={result.posts[0]} />
-      {leadWithWriting && writing}
-      <About />
-      <SelectedWork />
-      {!leadWithWriting && writing}
+      {leadWithWriting ? (
+        <>
+          {writing}
+          <About />
+          <SelectedWork />
+        </>
+      ) : (
+        <>
+          <SelectedWork />
+          <About />
+          {writing}
+        </>
+      )}
       <Approach />
       <Library />
     </div>

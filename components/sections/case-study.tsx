@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { nextSelectedWork, type SelectedWorkItem } from "@/content/site";
+import { nextSelectedWork, site, type SelectedWorkItem } from "@/content/site";
+import { ContactLinks } from "@/components/contact-links";
 import { tap, textAction } from "@/lib/ui";
 import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/cn";
@@ -109,6 +110,9 @@ export function CaseStudyBody({ item }: { item: SelectedWorkItem }) {
         <Block label="Context">
           <Paragraphs text={caseStudy.context} />
         </Block>
+        <Block label="My role">
+          <BulletList items={caseStudy.role} />
+        </Block>
         <Block label="Constraints">
           <BulletList items={caseStudy.constraints} />
         </Block>
@@ -118,8 +122,9 @@ export function CaseStudyBody({ item }: { item: SelectedWorkItem }) {
         <Block label="Outcome">
           <Paragraphs text={caseStudy.outcomeDetail} />
         </Block>
-        <Block label="My role">
-          <BulletList items={caseStudy.role} />
+        <Block label="Contact">
+          <Paragraphs text={site.contact.caseStudyPrompt} />
+          <ContactLinks />
         </Block>
       </div>
 
@@ -134,26 +139,27 @@ export function CaseStudyBody({ item }: { item: SelectedWorkItem }) {
               <ArrowRight className="size-[16px] shrink-0" aria-hidden="true" />
             </a>
           ) : null}
-          {item.link ? (
-            <a
-              href={item.link.href}
-              className={`${textAction} underline underline-offset-4`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {item.link.label}
-              <ArrowUpRight
-                className="size-[16px] shrink-0"
-                aria-hidden="true"
-              />
-            </a>
-          ) : null}
           <a
             href={withBasePath("/#work")}
             className={`${tap} text-muted-foreground hover:text-foreground underline underline-offset-4`}
           >
             Back to selected work
           </a>
+          {item.link ? (
+            <a
+              href={item.link.href}
+              className={`${tap} text-muted-foreground hover:text-foreground gap-1 underline underline-offset-4`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {item.link.label} website
+              <ArrowUpRight
+                className="size-[16px] shrink-0"
+                aria-hidden="true"
+              />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          ) : null}
         </div>
       </div>
     </article>

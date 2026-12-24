@@ -72,6 +72,18 @@ describe("case study cards and pages drop tags and Team", () => {
     }
   });
 
+  it("closes every case study with the email address and LinkedIn, before the next link", () => {
+    for (const item of site.selectedWork) {
+      const html = renderToStaticMarkup(<CaseStudyBody item={item} />);
+      const email = html.indexOf(`href="mailto:${site.contact.email}"`);
+      const linkedin = html.indexOf(`href="${site.contact.linkedin}"`);
+      expect(html, item.slug).toContain(site.contact.caseStudyPrompt);
+      expect(email, item.slug).toBeGreaterThan(html.indexOf("My role"));
+      expect(linkedin, item.slug).toBeGreaterThan(email);
+      expect(html.indexOf("Next: "), item.slug).toBeGreaterThan(linkedin);
+    }
+  });
+
   it("marks Constraints, Decisions, and My role as disc lists", () => {
     const html = renderToStaticMarkup(
       <CaseStudyBody item={site.selectedWork[0]} />,
