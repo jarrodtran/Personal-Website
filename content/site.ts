@@ -142,7 +142,7 @@ export const site: SiteContent = {
       "We build AI tools for work people already do, and 1,000+ people use them. Before Tesla Energy I was at Apple and Waymo. I live in Houston. Worth Mulling is where I think through whatever I’ve been chewing on lately.",
     documentTitle: "Jarrod Tran · Tesla Energy AI and Worth Mulling",
     valueProp:
-      "Jarrod Tran writes Worth Mulling and leads AI enablement at Tesla Energy. He lives in Houston.",
+      "Jarrod Tran leads AI enablement at Tesla Energy, after roles at Apple and Waymo. He lives in Houston and writes Worth Mulling.",
     status: "Worth Mulling",
     location: "Houston, TX",
     currentRole: currentTitle,
