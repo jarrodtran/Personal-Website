@@ -45,9 +45,11 @@ export function Nav({
 
   useEffect(() => {
     if (!onHome) return;
-    const ids = items
-      .filter((item) => item.href.startsWith("#"))
-      .map((item) => item.href.slice(1));
+    // "#work" marks the section with that id. "/writing/" and "/library/" have
+    // a section of the same name on the home page, so they are marked there too.
+    const hrefs = new Map(
+      items.map((item) => [item.href.replace(/[#/]/g, ""), item.href]),
+    );
     const visible = new Map<Element, number>();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -59,12 +61,12 @@ export function Nav({
           }
         }
         const section = [...visible].sort((a, b) => b[1] - a[1])[0]?.[0];
-        setActive(section ? `#${section.id}` : "");
+        setActive(section ? (hrefs.get(section.id) ?? "") : "");
       },
       { rootMargin: "-35% 0px -50% 0px", threshold: [0, 0.25, 0.6] },
     );
 
-    ids.forEach((id) => {
+    hrefs.forEach((_, id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -72,8 +74,13 @@ export function Nav({
     return () => observer.disconnect();
   }, [items, onHome]);
 
-  const ariaCurrent = (href: string) =>
-    current === href ? (onHome ? "location" : "true") : undefined;
+  // On home, only in-page links are the current location; Writing and Library
+  // lead to other pages, so they get the visual mark alone.
+  const ariaCurrent = (href: string) => {
+    if (current !== href) return undefined;
+    if (!onHome) return "true";
+    return href.startsWith("#") ? "location" : undefined;
+  };
 
   // One row from 43rem of header width. Below that the links drop to a second
   // row instead of hiding behind a menu button, and the header stops sticking
@@ -91,7 +98,7 @@ export function Nav({
             href={homeHref}
             className={cn(
               tap,
-              "col-start-1 row-start-1 min-w-0 font-medium tracking-tight",
+              "col-start-1 row-start-1 min-w-0 justify-self-start font-medium tracking-tight",
             )}
           >
             <span className="min-w-0 text-wrap">{name}</span>

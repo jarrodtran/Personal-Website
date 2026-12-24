@@ -128,6 +128,8 @@ export interface SiteContent {
     resumeFilename: string;
     calendar?: string;
     intro: string;
+    /** Closing line on every case study, above the contact links. */
+    caseStudyPrompt: string;
   };
 }
 
@@ -137,7 +139,7 @@ export const site: SiteContent = {
     headline: "Jarrod Tran",
     lede: "I run the AI team at Tesla Energy and write Worth Mulling on the side.",
     intro:
-      "Worth Mulling is where I think through whatever I’ve been chewing on lately. Sometimes it’s about work, sometimes it’s not. Before Tesla Energy I was at Apple and Waymo. I live in Houston.",
+      "We build AI tools for work people already do, and 1,000+ people use them. Before Tesla Energy I was at Apple and Waymo. I live in Houston. Worth Mulling is where I think through whatever I’ve been chewing on lately.",
     documentTitle: "Jarrod Tran · Tesla Energy AI and Worth Mulling",
     valueProp:
       "Jarrod Tran writes Worth Mulling and leads AI enablement at Tesla Energy. He lives in Houston.",
@@ -171,9 +173,9 @@ export const site: SiteContent = {
   },
   about: {
     bio: [
-      "I’m Jarrod. I started Worth Mulling to get my thoughts down on paper and keep the brain rot away. I write about whatever I’ve been exploring, which usually means I fell down a rabbit hole first.",
-      "Outside of work I’m a huge sports fan. Manchester City and the New England Patriots are my teams.",
       `At Tesla Energy I’m ${currentTitle}. I built the AI team from scratch, along with the program it runs on. Earlier I worked at Apple and Waymo, did a first stretch at Tesla, and started out at Amazon.`,
+      "I started Worth Mulling to get my thoughts down on paper and keep the brain rot away. I write about whatever I’ve been exploring, which usually means I fell down a rabbit hole first.",
+      "Outside of work I’m a huge sports fan. Manchester City and the New England Patriots are my teams.",
     ],
   },
   experience: resumeExperience(),
@@ -195,7 +197,7 @@ export const site: SiteContent = {
         supporting: [
           { value: "2 weeks", label: "Faster time to hire" },
           { value: "~540", label: "Hours reclaimed per week, modeled" },
-          { value: "$1.6M", label: "Annualized productivity value" },
+          { value: "$1.6M", label: "Annualized productivity value, modeled" },
         ],
       },
       link: { label: "Tesla Energy", href: "https://www.tesla.com/energy" },
@@ -268,7 +270,7 @@ export const site: SiteContent = {
           "For battery modules imported from China, we timed entry into and exit from foreign-trade zones to match tariff rates as they changed. It worked a lot like a hedge. We also fast-tracked more foreign-trade zones and tariff exclusions.",
         ],
         outcomeDetail: [
-          "The funded portfolio delivered $156M in incremental annual profit. The $23M California site investment unlocked 7.5% more capacity and incremental profit for Megapack.",
+          "The $23M went into the California Megapack site. The projects we funded there added 7.5% more capacity and delivered $156M in incremental annual profit.",
           "Megapack scaled 3.2×, and the investment plan mitigated $550M in projected tariff exposure. A separate program for robotic automation and headcount optimization saved $260M on an annualized basis.",
         ],
         role: [
@@ -409,9 +411,9 @@ export const site: SiteContent = {
     "0→1 launches",
   ],
   nav: [
-    { label: "Writing", href: "/writing/" },
-    { label: "About", href: "#about" },
     { label: "Work", href: "#work" },
+    { label: "About", href: "#about" },
+    { label: "Writing", href: "/writing/" },
     { label: "Library", href: "/library/" },
     { label: "Résumé", href: "/resume/" },
   ],
@@ -425,6 +427,8 @@ export const site: SiteContent = {
     resumeFilename: "Jarrod-Tran-Resume.pdf",
     intro:
       "If you want to talk about work, AI or a good book, email is the best way to reach me.",
+    caseStudyPrompt:
+      "Want to hear more about this one, or working on something similar? Send me an email.",
   },
 };
 

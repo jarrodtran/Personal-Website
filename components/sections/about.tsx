@@ -1,8 +1,7 @@
 import { Fragment } from "react";
-import { CopyEmail } from "@/components/copy-email";
+import { ContactLinks } from "@/components/contact-links";
 import { Section, SectionHeading } from "@/components/section";
 import { site } from "@/content/site";
-import { tap } from "@/lib/ui";
 
 /** ["Tesla 2023 to now", "Waymo 2022 to 2023", …], newest start first, from site.experience. */
 export function careerPath(): string[] {
@@ -22,7 +21,7 @@ export function careerPath(): string[] {
 }
 
 export function About() {
-  const { email, intro } = site.contact;
+  const { intro } = site.contact;
   const path = careerPath();
 
   return (
@@ -33,7 +32,7 @@ export function About() {
         {site.about.bio.map((paragraph) => (
           <p
             key={paragraph}
-            className="text-foreground measure text-[length:var(--text-body)] leading-[var(--leading-copy)]"
+            className="text-foreground measure text-[length:var(--text-body)] leading-[var(--leading-copy)] text-pretty"
           >
             {paragraph}
           </p>
@@ -52,19 +51,11 @@ export function About() {
             </Fragment>
           ))}
         </p>
-        <p className="text-foreground measure text-[length:var(--text-body)] leading-[var(--leading-copy)]">
+        <p className="text-foreground measure text-[length:var(--text-body)] leading-[var(--leading-copy)] text-pretty">
           {intro}
         </p>
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <a
-          href={`mailto:${email}`}
-          className={`${tap} min-w-0 font-medium break-all underline underline-offset-4`}
-        >
-          {email}
-        </a>
-        <CopyEmail email={email} />
-      </div>
+      <ContactLinks />
     </Section>
   );
 }

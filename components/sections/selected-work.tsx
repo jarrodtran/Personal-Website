@@ -29,7 +29,7 @@ export function SelectedWork() {
                 </span>
               </span>
               <span className="min-w-0">
-                <span className="block font-medium underline underline-offset-4">
+                <span className="block font-medium underline decoration-1 underline-offset-4 group-hover:decoration-2">
                   {title}
                 </span>
                 <span className="text-foreground text-small mt-1 block">

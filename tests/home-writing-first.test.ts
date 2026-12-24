@@ -36,7 +36,7 @@ const HOME_SECTION_IDS = [
   "library",
 ] as const;
 
-/** With essays, Writing leads. Without them, it waits below the work. */
+/** With essays, Writing leads. Without them, the work does, then About. */
 const ORDER_WITH_POSTS = [
   "top",
   "writing",
@@ -47,8 +47,8 @@ const ORDER_WITH_POSTS = [
 ];
 const ORDER_NO_POSTS = [
   "top",
-  "about",
   "work",
+  "about",
   "writing",
   "approach",
   "library",

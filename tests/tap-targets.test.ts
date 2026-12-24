@@ -195,7 +195,7 @@ describe("390px tap targets and first screen", () => {
     }
   }, 180_000);
 
-  it("shows the hero with its two actions, then About rather than an empty Writing section, with no posts", async () => {
+  it("shows the hero with its two actions, then Selected work rather than an empty Writing section, with no posts", async () => {
     const { browser, page } = await open("/");
     const view = await page.evaluate(() => {
       const hero = document.getElementById("top");
@@ -220,8 +220,8 @@ describe("390px tap targets and first screen", () => {
     expect(view.hero.slice(4).join(" ")).toContain(
       site.writing.subscribe.action,
     );
-    // Writing waits below the work until the first essay is out.
-    expect(view.nextTitle).toBe("About");
+    // Writing waits below the work and About until the first essay is out.
+    expect(view.nextTitle).toBe(site.sections.work.title);
     expect(view.nextTitle).not.toBe(site.writing.latestTitle);
     expect(view.nextBottom).toBeGreaterThan(0);
   });
