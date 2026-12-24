@@ -45,18 +45,23 @@ export function Shelf({
       const box = list.getBoundingClientRect();
       const middle = box.left + box.width / 2;
       const half = Math.max(1, box.width / 2);
-      for (const item of list.children as HTMLCollectionOf<HTMLElement>) {
+      const items = [...(list.children as HTMLCollectionOf<HTMLElement>)];
+      // Measure every book before changing any, so the browser lays the
+      // shelf out once per frame instead of once per book.
+      const placed = items.map((item) => {
         const rect = item.getBoundingClientRect();
-        const center = rect.left + rect.width / 2;
-        item.style.setProperty(
-          "--ry",
-          `${spineTurn((center - middle) / half).toFixed(2)}deg`,
-        );
         // The link sits a little forward, so perspective can widen it.
         const link = item.querySelector("a")?.getBoundingClientRect() ?? rect;
-        const off =
-          Math.min(rect.left, link.left) < 0 ||
-          Math.max(rect.right, link.right) > view;
+        return {
+          item,
+          turn: spineTurn((rect.left + rect.width / 2 - middle) / half),
+          off:
+            Math.min(rect.left, link.left) < 0 ||
+            Math.max(rect.right, link.right) > view,
+        };
+      });
+      for (const { item, turn, off } of placed) {
+        item.style.setProperty("--ry", `${turn.toFixed(2)}deg`);
         item.style.visibility =
           off && !item.contains(document.activeElement) ? "hidden" : "";
       }
