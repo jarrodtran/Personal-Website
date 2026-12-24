@@ -42,8 +42,8 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.4",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/sanitize-html": "^2.16.2",
     "axe-core": "4.14.0",
@@ -51,13 +51,14 @@
     "eslint-config-next": "16.4.5",
     "playwright": "1.64.1",
     "playwright-core": "1.64.1",
-    "postcss": "^8.5.32",
-    "prettier": "^3.9.10",
+    "postcss": "^8.5.35",
+    "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "sharp": "0.35.5",
     "tailwindcss": "4.3.4",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11"
+    "vite": "~8.2.6",
+    "vitest": "^4.1.12"
   },
   "pnpm": {
     "overrides": {
