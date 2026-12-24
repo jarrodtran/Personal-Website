@@ -32,7 +32,7 @@
       "summary": "I own Tesla Energy’s AI enablement strategy and the product team that ships it: roadmap, rules, and what I report to leadership.",
       "bullets": [
         {
-          "text": "Architected Tesla Energy’s forward-deployed engineering (FDE) and software engineering program for AI from nothing: deployment model, AI training, architecture (ARB) and security reviews. Hired the first 4, with budget to grow to 15.",
+          "text": "Architected Tesla Energy’s forward-deployed engineering (FDE) and software engineering program for AI from nothing: deployment model, AI training, architecture (ARB) and security reviews. Hired the first 4 and grew the team to 15.",
           "metric": "15",
           "group": "AI enablement"
         },
