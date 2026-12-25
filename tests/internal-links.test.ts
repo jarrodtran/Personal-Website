@@ -1,8 +1,10 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { buildAnswers } from "@/content/answers";
 import { site, siteUrl } from "@/content/site";
 import { normalizeBasePath } from "@/lib/base-path";
+import { chatData } from "@/lib/chat/data";
 
 const OUT = join(process.cwd(), "out");
 
@@ -71,6 +73,9 @@ function fileFor(path: string): string {
   return join(direct, "index.html");
 }
 
+const { answers } = buildAnswers(chatData());
+const answerIds = new Set(answers.map(({ id }) => id));
+
 const pages = htmlFiles(OUT);
 const pageIds = new Map(
   pages.map((file) => [route(file), ids(readFileSync(file, "utf8"))]),
@@ -98,6 +103,11 @@ describe("internal links in the built export", () => {
 
         if (fragment) {
           const targetIds = pageIds.get(route(resolved));
+          // /#q-<id> opens one chat answer, so the answer has to exist.
+          const answer = fragment.match(/^q-(.+)$/)?.[1];
+          if (answer && route(resolved) === "/" && answerIds.has(answer)) {
+            continue;
+          }
           if (!targetIds || !targetIds.has(fragment)) {
             brokenAnchors.push(`${from} -> ${href}`);
           }
@@ -153,11 +163,24 @@ describe("internal links in the built export", () => {
     expect(statSync(join(OUT, "resume.pdf")).size).toBeGreaterThan(1000);
   });
 
-  it("reaches every case study from the home page", () => {
-    const home = readFileSync(join(OUT, "index.html"), "utf8");
-    const paths = hrefs(home).map((href) => localUrl(href, "/")?.path);
+  it("resolves every link inside a chat answer, which the pages do not hold", () => {
+    const missing = answers.flatMap(({ id, a }) =>
+      hrefs(a)
+        .map((href) => localUrl(href, "/"))
+        .filter((local) => local && !existsSync(fileFor(local.path)))
+        .map((local) => `${id} -> ${local?.path}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it("reaches every case study in two clicks from the home page", () => {
+    const paths = (file: string, from: string) =>
+      hrefs(readFileSync(join(OUT, file), "utf8")).map(
+        (href) => localUrl(href, from)?.path,
+      );
+    expect(paths("index.html", "/")).toContain("/work/");
     for (const { slug } of site.selectedWork) {
-      expect(paths).toContain(`/work/${slug}/`);
+      expect(paths("work/index.html", "/work/")).toContain(`/work/${slug}/`);
     }
   });
 });

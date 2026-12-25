@@ -9,10 +9,10 @@ function readSiteFile(relativePath: string): string {
 }
 
 // rule:legacy-redirects
-describe("legacy /work/ index route and the /writing/ archive", () => {
-  it("leaves /work/ out of the sitemap and lists /writing/ only once it has essays", () => {
+describe("the /work/ list, the /writing/ archive and old home anchors", () => {
+  it("lists /work/ in the sitemap, and /writing/ only once it has essays", () => {
     const source = readSiteFile("app/sitemap.ts");
-    expect(source).not.toMatch(/\$\{siteUrl\}\/work\/`/);
+    expect(source).toMatch(/\$\{siteUrl\}\/work\/`/);
     expect(source).toContain("/work/${slug}/");
     expect(source).toMatch(
       /posts\.length > 0 \? \[\{ url: `\$\{siteUrl\}\/writing\/` \}\] : \[\]/,
@@ -23,25 +23,20 @@ describe("legacy /work/ index route and the /writing/ archive", () => {
     expect(existsSync(path.join(root, "app/work/[slug]/page.tsx"))).toBe(true);
   });
 
-  it("sends /work/ through withBasePath to the home anchor", () => {
-    const redirect = readSiteFile("components/legacy-redirect.tsx");
-    expect(redirect).toContain("withBasePath");
-    expect(redirect).toContain("/#");
-    expect(redirect).not.toContain("Go to Writing");
-    expect(redirect).toContain("Go to Work");
-    expect(redirect).toMatch(/httpEquiv=["']refresh["']/);
-    expect(redirect).not.toMatch(/rel=["']canonical["']/);
-    expect(redirect).not.toMatch(/alternates\s*:/);
-    expect(redirect).toMatch(/index:\s*false/);
-
-    expect(readSiteFile("app/writing/page.tsx")).not.toContain(
-      "LegacyRedirect",
+  it("sends every section link the old home page had to a real page", () => {
+    const source = readSiteFile("components/old-anchors.tsx");
+    for (const [anchor, target] of [
+      ["#work", "/work/"],
+      ["#writing", "/writing/"],
+      ["#library", "/library/"],
+      ["#approach", "/#q-principles"],
+    ]) {
+      expect(source).toContain(`"${anchor}": "${target}"`);
+    }
+    // #about and #contact still exist, so they need no redirect.
+    expect(readSiteFile("components/sections/career.tsx")).toContain(
+      'id="about"',
     );
-    expect(readSiteFile("app/work/page.tsx")).toContain("LegacyRedirect");
-  });
-
-  it("gives section anchors room to clear the sticky header", () => {
-    expect(readSiteFile("components/section.tsx")).toMatch(/scroll-mt-24/);
-    expect(readSiteFile("components/nav.tsx")).toContain("md:sticky md:top-0");
+    expect(readSiteFile("components/footer.tsx")).toContain('id="contact"');
   });
 });

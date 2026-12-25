@@ -180,7 +180,7 @@ export function Shelf({
                     className="mx-2 flex shrink-0 [transform-style:preserve-3d]"
                     style={{ height: 150 }}
                   >
-                    <span className="bg-foreground text-background font-library-mono flex w-7 items-center justify-center rounded-t-[3px] text-[0.625rem] tracking-[0.2em] uppercase [writing-mode:vertical-rl]">
+                    <span className="bg-foreground text-background flex w-7 items-center justify-center rounded-t-[3px] text-[0.75rem] [writing-mode:vertical-rl]">
                       <span className="max-h-full overflow-hidden py-2 whitespace-nowrap">
                         {book.category}
                       </span>
@@ -217,10 +217,10 @@ export function Shelf({
                     <span className="font-display block text-[1.125rem] leading-tight">
                       {book.title}
                     </span>
-                    <span className="font-display text-muted-foreground mt-0.5 block text-[0.9375rem] italic">
+                    <span className="text-muted-foreground mt-0.5 block text-[0.9375rem]">
                       {book.author}
                     </span>
-                    <span className="font-library-mono text-muted-foreground mt-1.5 block text-[0.625rem] tracking-[0.18em] uppercase">
+                    <span className="font-library-mono text-muted-foreground mt-1.5 block text-[0.8125rem]">
                       {book.year
                         ? `${book.category} · ${book.year}`
                         : book.category}

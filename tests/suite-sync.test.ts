@@ -4,7 +4,9 @@ import { describe, expect, it } from "vitest";
 
 const root = path.resolve(__dirname, "..");
 
-const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")) as {
+const pkg = JSON.parse(
+  readFileSync(path.join(root, "package.json"), "utf8"),
+) as {
   scripts?: Record<string, string>;
 };
 const scripts = pkg.scripts ?? {};

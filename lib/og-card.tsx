@@ -38,11 +38,9 @@ export function ogCard({
         <div
           style={{
             display: "flex",
-            fontFamily: "IBM Plex Sans",
+            fontFamily: "Geist",
             fontSize: 18,
             fontWeight: 600,
-            letterSpacing: 3,
-            textTransform: "uppercase",
             color: ogColors.accent,
           }}
         >
@@ -51,7 +49,7 @@ export function ogCard({
         <div
           style={{
             display: "flex",
-            fontFamily: "IBM Plex Sans",
+            fontFamily: "Geist",
             fontSize: 18,
             color: ogColors.muted,
           }}
@@ -70,9 +68,10 @@ export function ogCard({
         <div
           style={{
             display: "flex",
-            fontFamily: "Newsreader, ArrowFallback",
+            fontFamily: "Geist, ArrowFallback",
+            fontWeight: 700,
             fontSize: 64,
-            letterSpacing: -1,
+            letterSpacing: -2.5,
             lineHeight: 1.1,
             maxWidth: 960,
           }}
@@ -82,7 +81,7 @@ export function ogCard({
         <div
           style={{
             display: "flex",
-            fontFamily: "IBM Plex Sans, ArrowFallback",
+            fontFamily: "Geist, ArrowFallback",
             fontSize: 26,
             color: ogColors.muted,
             maxWidth: 900,
@@ -95,7 +94,7 @@ export function ogCard({
       <div
         style={{
           display: "flex",
-          fontFamily: "IBM Plex Sans",
+          fontFamily: "Geist",
           fontSize: 20,
           color: ogColors.muted,
         }}

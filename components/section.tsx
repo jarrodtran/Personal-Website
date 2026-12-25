@@ -4,8 +4,7 @@ import { cn } from "@/lib/cn";
  * The site container: the same width and side padding the nav uses, so every
  * left edge lines up with the brand.
  */
-export const siteContainer =
-  "mx-auto w-full max-w-5xl px-5 sm:px-8 lg:max-w-site";
+export const siteContainer = "site-wrap w-full";
 
 /**
  * Label rail grid (see .rail-grid in globals.css). From lg: a 12rem rail for

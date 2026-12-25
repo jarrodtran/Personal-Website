@@ -15,6 +15,7 @@ import {
   requireOutBuild,
   settleLayoutPage,
   startOutServer,
+  chooseTheme,
 } from "./browser-layout";
 import { WRITING_FIXTURE_TITLES } from "./fixtures/writing/titles";
 
@@ -53,6 +54,7 @@ describe("390px tap targets and first screen", () => {
               viewport: { width, height: width },
               colorScheme,
             });
+            await chooseTheme(page, colorScheme);
             try {
               await page.goto(`${origin}${route}`, {
                 waitUntil: "networkidle",
@@ -85,6 +87,7 @@ describe("390px tap targets and first screen", () => {
       viewport: { width: 390, height: 390 },
       colorScheme: "light",
     });
+    await chooseTheme(page, "light");
     try {
       await page.setContent(`
         <style>
@@ -112,6 +115,7 @@ describe("390px tap targets and first screen", () => {
       viewport: { width: 390, height: 390 },
       colorScheme: "light",
     });
+    await chooseTheme(page, "light");
     try {
       await page.setContent(`
         <div data-layout-probe="wide" style="width:200vw">wide box</div>
@@ -134,11 +138,12 @@ describe("390px tap targets and first screen", () => {
       viewport: { width: 390, height: 844 },
       colorScheme: "light",
     });
+    await chooseTheme(page, "light");
     await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
     return { browser, page };
   }
 
-  it("underlines the first writing title only while hovered", async () => {
+  it("lists essays on the home page once there are some, with quiet hovers", async () => {
     const fixtureOut = join(process.cwd(), "out.writing-fixture");
     let fixtureServer: Awaited<ReturnType<typeof startOutServer>> | undefined;
     let page: Awaited<ReturnType<Browser["newPage"]>> | undefined;
@@ -188,6 +193,27 @@ describe("390px tap targets and first screen", () => {
         (node) => getComputedStyle(node).textDecorationLine,
       );
       expect(hovered).toBe("underline");
+
+      // The Subscribe link beside the essays brightens its border on hover.
+      const subscribe = page.locator("#writing [data-testid=subscribe] a");
+      const border = () =>
+        subscribe.evaluate((node) => {
+          const probe = document.createElement("div");
+          document.body.append(probe);
+          const token = (name: string) => {
+            probe.style.borderTopColor = `var(${name})`;
+            return getComputedStyle(probe).borderTopColor;
+          };
+          const color = getComputedStyle(node).borderTopColor;
+          const name = ["--border-control", "--foreground"].find(
+            (candidate) => token(candidate) === color,
+          );
+          probe.remove();
+          return name;
+        });
+      expect(await border()).toBe("--border-control");
+      await subscribe.hover();
+      await expect.poll(border, { timeout: 1000 }).toBe("--foreground");
     } finally {
       await page?.close();
       await fixtureServer?.close();
@@ -195,35 +221,25 @@ describe("390px tap targets and first screen", () => {
     }
   }, 180_000);
 
-  it("shows the hero with its two actions, then Selected work rather than an empty Writing section, with no posts", async () => {
+  it("opens with the greeting, the introduction and the chat, and no empty Writing section", async () => {
     const { browser, page } = await open("/");
-    const view = await page.evaluate(() => {
-      const hero = document.getElementById("top");
-      const heading = document.querySelector("#top ~ section h2");
-      const box = heading?.getBoundingClientRect();
-      return {
-        hero: (hero?.innerText || "")
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(Boolean),
-        nextTitle: heading?.textContent?.trim() ?? "",
-        nextBottom: box?.bottom ?? 0,
-      };
-    });
+    const view = await page.evaluate(() => ({
+      hero: document.getElementById("top")!.innerText.replace(/\s+/g, " "),
+      nextTitle:
+        document
+          .querySelector("#top")
+          ?.closest(".ask")
+          ?.parentElement?.querySelector("section h2")?.textContent ?? "",
+      writing: document.querySelectorAll("#writing").length,
+    }));
     await browser.close();
-    expect(view.hero.slice(0, 3)).toEqual([
-      site.positioning.name,
-      site.positioning.lede,
-      site.positioning.intro,
-    ]);
-    expect(view.hero[3]).toBe(site.positioning.workAction);
-    expect(view.hero.slice(4).join(" ")).toContain(
-      site.writing.subscribe.action,
+    const { headline, invitation, lede } = site.positioning;
+    expect(view.hero.startsWith(`${headline} ${invitation} ${lede}`)).toBe(
+      true,
     );
-    // Writing waits below the work and About until the first essay is out.
-    expect(view.nextTitle).toBe(site.sections.work.title);
-    expect(view.nextTitle).not.toBe(site.writing.latestTitle);
-    expect(view.nextBottom).toBeGreaterThan(0);
+    expect(view.hero).toContain("Pick a question or type your own.");
+    expect(view.nextTitle).toBe(site.sections.facts.title);
+    expect(view.writing).toBe(0);
   });
 
   it("aligns the hero name with the nav column at 1280px", async () => {
@@ -232,6 +248,7 @@ describe("390px tap targets and first screen", () => {
       viewport: { width: 1280, height: 800 },
       colorScheme: "light",
     });
+    await chooseTheme(page, "light");
     await page.goto(`${origin}/`, { waitUntil: "networkidle" });
     const left = await page.evaluate(() => {
       const h1 = document.querySelector("#top h1");
@@ -242,8 +259,8 @@ describe("390px tap targets and first screen", () => {
       };
     });
     await browser.close();
-    expect(left.h1).toBe(96);
-    expect(left.brand).toBe(96);
+    expect(left.h1).toBe(68);
+    expect(left.brand).toBe(68);
   });
 
   async function headerLayout(width: number, colorScheme: "light" | "dark") {
@@ -252,6 +269,7 @@ describe("390px tap targets and first screen", () => {
       viewport: { width, height: width <= 390 ? 844 : 800 },
       colorScheme,
     });
+    await chooseTheme(page, colorScheme);
     await page.goto(`${origin}/`, { waitUntil: "networkidle" });
     if (colorScheme === "dark") {
       await page.waitForFunction(() =>
@@ -321,7 +339,7 @@ describe("390px tap targets and first screen", () => {
     async (colorScheme) => {
       const layout = await headerLayout(1280, colorScheme);
       expect(layout.nameWidth).toBeGreaterThanOrEqual(80);
-      expect(layout.nameLeft).toBe(96);
+      expect(layout.nameLeft).toBe(68);
       expect(layout.themeLeft).toBeGreaterThanOrEqual(layout.headerMid);
       expect(layout.navLinkCount).toBe(site.nav.length);
       expect(layout.menuButton).toBe(false);
@@ -329,7 +347,7 @@ describe("390px tap targets and first screen", () => {
   );
 
   it.each(
-    (["writing", "work"] as const).flatMap((hash) =>
+    (["about", "contact"] as const).flatMap((hash) =>
       (
         [
           { width: 390, height: 844 },
@@ -344,7 +362,7 @@ describe("390px tap targets and first screen", () => {
       ),
     ),
   )(
-    "keeps the #$hash heading below the sticky header at $width $colorScheme",
+    "keeps the #$hash heading clear of the header at $width $colorScheme",
     async ({ hash, width, height, colorScheme }) => {
       const browser = await chromium.launch();
       const page = await browser.newPage({
@@ -352,6 +370,7 @@ describe("390px tap targets and first screen", () => {
         colorScheme,
         reducedMotion: "reduce",
       });
+      await chooseTheme(page, colorScheme);
       await page.goto(`${origin}/#${hash}`, { waitUntil: "networkidle" });
       if (colorScheme === "dark") {
         await page.waitForFunction(() =>
@@ -365,10 +384,14 @@ describe("390px tap targets and first screen", () => {
         return {
           headingTop: heading?.getBoundingClientRect().top ?? -1,
           headerBottom: header?.getBoundingClientRect().bottom ?? 0,
+          viewport: innerHeight,
         };
       }, hash);
       await browser.close();
-      expect(boxes.headingTop).toBeGreaterThanOrEqual(boxes.headerBottom);
+      expect(boxes.headingTop).toBeGreaterThanOrEqual(
+        Math.max(0, boxes.headerBottom),
+      );
+      expect(boxes.headingTop).toBeLessThan(boxes.viewport);
     },
   );
 
@@ -423,11 +446,11 @@ describe("390px tap targets and first screen", () => {
           .querySelector<HTMLAnchorElement>(selector)
           ?.getAttribute("href");
       return {
-        resume: href('footer a[href$="/resume/"]'),
-        email: href('footer a[href^="mailto:"]'),
-        substack: href('footer a[href*="substack.com"]'),
-        x: href('footer a[href*="x.com/"]'),
-        linkedin: href('footer a[href*="linkedin.com"]'),
+        resume: href('#contact a[href$="/resume/"]'),
+        email: href('#contact a[href^="mailto:"]'),
+        substack: href('#contact a[href*="substack.com"]'),
+        x: href('#contact a[href*="x.com/"]'),
+        linkedin: href('#contact a[href*="linkedin.com"]'),
       };
     });
     await browser.close();
@@ -439,7 +462,7 @@ describe("390px tap targets and first screen", () => {
 
     const casePage = await open("/work/tesla-energy-ai-product/");
     const nextHref = await casePage.page
-      .locator("a", { hasText: "Next:" })
+      .locator("a", { hasText: "Next case study" })
       .getAttribute("href");
     await casePage.browser.close();
     expect(nextHref).toMatch(/\/work\/tesla-energy-portfolio\/?$/);
@@ -451,6 +474,7 @@ describe("390px tap targets and first screen", () => {
       viewport: { width: 320, height: 256 },
       colorScheme: "light",
     });
+    await chooseTheme(page, "light");
     await page.goto(`${origin}/`, { waitUntil: "networkidle" });
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "32px";
@@ -491,7 +515,7 @@ describe("390px tap targets and first screen", () => {
     });
     await browser.close();
 
-    expect(result.text).toBe("Résumé");
+    expect(result.text).toBe(site.nav.at(-1)?.label);
     expect(result.clickable).toBe(true);
   });
 
@@ -499,13 +523,14 @@ describe("390px tap targets and first screen", () => {
     { width: 320, height: 256 },
     { width: 1280, height: 800 },
   ])(
-    "keeps the header theme icon at 16px at $width with 200% text",
+    "keeps the header theme icon at 20px at $width with 200% text",
     async ({ width, height }) => {
       const browser = await chromium.launch();
       const page = await browser.newPage({
         viewport: { width, height },
         colorScheme: "light",
       });
+      await chooseTheme(page, "light");
       await page.goto(`${origin}/`, { waitUntil: "networkidle" });
       await page.evaluate(() => {
         document.documentElement.style.fontSize = "32px";
@@ -562,8 +587,8 @@ describe("390px tap targets and first screen", () => {
         true,
       );
       for (const icon of icons) {
-        expect(icon.width, `${icon.label} width`).toBe(16);
-        expect(icon.height, `${icon.label} height`).toBe(16);
+        expect(icon.width, `${icon.label} width`).toBe(20);
+        expect(icon.height, `${icon.label} height`).toBe(20);
       }
     },
   );
@@ -574,14 +599,15 @@ describe("390px tap targets and first screen", () => {
     { width: 1280, height: 800, text: 100 },
     { width: 1280, height: 800, text: 200 },
   ])(
-    "keeps every link and button icon at 16px at $width with $text% text",
+    "keeps every essay page icon at 16px at $width with $text% text",
     async ({ width, height, text }) => {
       const browser = await chromium.launch();
       const page = await browser.newPage({
         viewport: { width, height },
         colorScheme: "light",
       });
-      await page.goto(`${origin}/`, { waitUntil: "networkidle" });
+      await chooseTheme(page, "light");
+      await page.goto(`${origin}/writing/`, { waitUntil: "networkidle" });
       if (text === 200) {
         await page.evaluate(() => {
           document.documentElement.style.fontSize = "32px";
@@ -601,7 +627,7 @@ describe("390px tap targets and first screen", () => {
       await page.waitForTimeout(300);
 
       const icons = await page.evaluate(() => {
-        return [...document.querySelectorAll("a svg, button svg")]
+        return [...document.querySelectorAll("main a svg, main button svg")]
           .filter((svg) => {
             const style = getComputedStyle(svg);
             const box = svg.getBoundingClientRect();

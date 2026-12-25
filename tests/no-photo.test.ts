@@ -42,13 +42,12 @@ describe("built HTML does not ship a photo of Jarrod", () => {
     expect(hits).toEqual([]);
   });
 
-  // Book covers in the Library teaser are the only images allowed on home.
+  // Book covers in chat answers are the only images allowed on home.
   it("renders the home page with no img outside the library covers", () => {
     const home = readFileSync(path.join(outDir, "index.html"), "utf8");
     const sources = [...home.matchAll(/<img\b[^>]*>/gi)].map(
       ([tag]) => tag.match(/\bsrc="([^"]*)"/)?.[1] ?? "",
     );
-    expect(sources.length).toBeGreaterThan(0);
     expect(
       sources.filter(
         (src) =>

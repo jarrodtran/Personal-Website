@@ -7,6 +7,7 @@ import {
   site,
   siteUrl,
 } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
 export const dynamicParams = false;
 
@@ -24,27 +25,12 @@ export async function generateMetadata({
   if (!item) {
     return { title: "Case study" };
   }
-  const title = item.title;
-  const description = item.problem;
-  const path = `/work/${item.slug}/`;
-  return {
-    title,
-    description,
-    alternates: { canonical: path },
-    openGraph: {
-      type: "article",
-      url: `${siteUrl}${path}`,
-      title: `${title} · ${site.positioning.name}`,
-      description,
-      siteName: site.positioning.name,
-      locale: "en_US",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${title} · ${site.positioning.name}`,
-      description,
-    },
-  };
+  return pageMetadata({
+    title: item.title,
+    description: item.problem,
+    path: `/work/${item.slug}/`,
+    type: "article",
+  });
 }
 
 export default async function CaseStudyPage({
@@ -62,8 +48,8 @@ export default async function CaseStudyPage({
       {
         "@type": "ListItem",
         position: 1,
-        name: "Selected work",
-        item: `${siteUrl}/#work`,
+        name: site.sections.work.title,
+        item: `${siteUrl}/work/`,
       },
       { "@type": "ListItem", position: 2, name: item.panel.kicker },
     ],

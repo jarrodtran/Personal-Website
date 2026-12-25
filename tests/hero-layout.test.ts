@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { chooseTheme } from "./browser-layout";
 import { site } from "@/content/site";
 
 const types: Record<string, string> = {
@@ -106,6 +107,7 @@ describe("hero headline layout", () => {
       viewport: { width, height },
       colorScheme,
     });
+    await chooseTheme(page, colorScheme);
     await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
     if (colorScheme === "dark") {
       await page.waitForFunction(() =>
@@ -200,7 +202,7 @@ describe("hero headline layout", () => {
     };
   }
 
-  it("has exactly one h1 on every route, and the home h1 is the name", async () => {
+  it("has exactly one h1 on every route, and the home h1 is the greeting", async () => {
     for (const path of ROUTES) {
       const { browser, page } = await openPage(path, 390, 844, 100, "light");
       const headings = await page.evaluate(() =>
@@ -211,7 +213,9 @@ describe("hero headline layout", () => {
       await browser.close();
       expect(headings, `${path} h1 count`).toHaveLength(1);
       if (path === "/") {
-        expect(headings[0], "home h1").toBe(site.positioning.name);
+        expect(headings[0], "home h1").toBe(
+          `${site.positioning.headline} ${site.positioning.invitation}`,
+        );
       }
     }
   }, 120_000);
@@ -271,8 +275,7 @@ describe("hero headline layout", () => {
             `#top height ${width} ${textPercent}% ${colorScheme}: ${layout.topHeight}\n`,
           );
           await browser.close();
-          // 200% text makes the h1 2.5rem (80px) below 640px, so "Jarrod" and
-          // "Tran" each sit on their own line at 320 and 390.
+          // At 200% text a phone fits about one word of the greeting per line.
           if ((width === 320 || width === 390) && textPercent === 200) {
             continue;
           }
@@ -331,12 +334,16 @@ describe("hero headline layout", () => {
     }
   }, 180_000);
 
-  it("reads the About section heading as About", async () => {
-    const { browser, page } = await openPage("/", 390, 844, 100, "light");
-    const title = await page.evaluate(
-      () => document.querySelector("#about h2")?.textContent?.trim() ?? "",
-    );
+  it("shows the greeting and the question box on the first phone screen", async () => {
+    const { browser, page } = await openPage("/", 390, 844, 100, "dark");
+    const ask = await page.evaluate(() => {
+      const { right, bottom } = document
+        .getElementById("go")!
+        .getBoundingClientRect();
+      return { right, bottom };
+    });
     await browser.close();
-    expect(title).toBe("About");
+    expect(ask.right).toBeLessThanOrEqual(390);
+    expect(ask.bottom).toBeLessThanOrEqual(844);
   });
 });

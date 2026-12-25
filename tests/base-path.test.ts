@@ -118,11 +118,16 @@ describe("deploy wiring", () => {
   });
 
   it("prefixes raw site-root hrefs and next/image src so they resolve under the project path", () => {
-    const nav = readSiteFile("components/nav.tsx");
-    const contact = readSiteFile("components/resume-link.tsx");
-
-    expect(nav).toContain("withBasePath");
-    expect(contact).toContain("withBasePath");
+    for (const file of [
+      "components/nav.tsx",
+      "components/footer.tsx",
+      "components/back-to-chat.tsx",
+      "components/old-anchors.tsx",
+      "components/sections/case-study.tsx",
+      "content/answers.ts",
+    ]) {
+      expect(readSiteFile(file), file).toContain("withBasePath");
+    }
   });
 
   it("adds .png to generated icon/og files and prefixes the icon href when BASE_PATH is set", () => {

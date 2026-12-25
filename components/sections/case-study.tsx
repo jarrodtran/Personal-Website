@@ -1,167 +1,124 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { nextSelectedWork, site, type SelectedWorkItem } from "@/content/site";
-import { ContactLinks } from "@/components/contact-links";
-import { tap, textAction } from "@/lib/ui";
+import { BackToChat } from "@/components/back-to-chat";
+import { Go } from "@/components/go";
+import { CasePicture } from "@/components/sections/case-picture";
+import { buildAnswers } from "@/content/answers";
+import { nextSelectedWork, type SelectedWorkItem } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
-import { cn } from "@/lib/cn";
-import { railGrid, railLabel, siteContainer } from "@/components/section";
+import { chatData } from "@/lib/chat/data";
 
-function Block({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="group border-border mt-6 border-t first:mt-0 first:border-t-0 sm:mt-8">
-      <div
-        className={cn(
-          railGrid,
-          "pt-6 group-first:pt-0 sm:pt-8 sm:group-first:pt-0",
-        )}
-      >
-        <h2
-          className={cn(railLabel, "text-accent font-mono-label mb-3 lg:mb-0")}
-        >
-          {label}
-        </h2>
-        <div>{children}</div>
-      </div>
-    </section>
-  );
-}
+/** Chat answers worth reading next, by case study. */
+export const caseQuestions: Record<string, string[]> = {
+  "tesla-energy-ai-product": ["adopt", "no", "hours", "team"],
+  "tesla-energy-portfolio": ["inputs", "cut", "tariff", "megapack"],
+  "apple-iphone-india": ["hard", "snags", "risk", "left"],
+  "waymo-engineering-ops": ["agree", "dash", "safety", "results"],
+};
 
-function BulletList({ items }: { items: string[] }) {
-  return (
-    <ul
-      role="list"
-      className="text-foreground marker:text-muted-foreground measure list-disc space-y-3 pl-5 text-[length:var(--text-body)] leading-[var(--leading-copy)]"
-    >
-      {items.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-}
+const list = (text: string | string[]) => (Array.isArray(text) ? text : [text]);
 
-function Paragraphs({ text }: { text: string | string[] }) {
-  const paragraphs = Array.isArray(text) ? text : [text];
-  return (
-    <div className="space-y-4">
-      {paragraphs.map((paragraph) => (
-        <p
-          key={paragraph}
-          className="text-foreground measure text-[length:var(--text-body)] leading-[var(--leading-copy)] text-pretty"
-        >
-          {paragraph}
-        </p>
-      ))}
-    </div>
-  );
-}
+const Lines = ({ items }: { items: string[] }) => (
+  <ul role="list" className="lines">
+    {items.map((item) => (
+      <li key={item}>{item}</li>
+    ))}
+  </ul>
+);
 
 export function CaseStudyBody({ item }: { item: SelectedWorkItem }) {
-  const { caseStudy } = item;
+  const { caseStudy, panel } = item;
+  const [company, title] = item.title.split(": ");
+  const [happened, ...more] = list(caseStudy.outcomeDetail);
+  const figures = panel.supporting ?? [];
   const next = nextSelectedWork(item.slug);
+  const { answers } = buildAnswers(chatData());
+  const questions = (caseQuestions[item.slug] ?? []).flatMap(
+    (id) => answers.find((answer) => answer.id === id) ?? [],
+  );
 
   return (
-    <article className={cn(siteContainer, "@container py-12 sm:py-20")}>
-      <p className="font-mono-label text-muted-foreground">
-        <a href={withBasePath("/#work")} className={tap}>
-          Selected work
-        </a>
-        <span aria-hidden="true"> / </span>
-        {item.panel.kicker}
-      </p>
-      <h1 className="font-display mt-4 text-[length:var(--text-h2)] leading-[var(--leading-title)] tracking-tight text-balance sm:text-[length:var(--text-figure)] max-sm:@[17rem]:text-[length:var(--text-h1)] max-sm:@[17rem]:leading-[var(--leading-hero)]">
-        {/* Phones get the page-title size unless text is enlarged so far that a
-            long word would run off the screen. */}
-        {item.title}
-      </h1>
-      <p className="text-foreground measure mt-5 text-[length:var(--text-body)] leading-[var(--leading-copy)] text-pretty">
-        {item.problem}
-      </p>
-
-      <div className="border-border bg-surface lg:max-w-home mt-8 border p-5 sm:p-7">
-        <p className="tabular font-display text-[length:var(--text-figure)] leading-[var(--leading-figure)] sm:text-[length:var(--text-figure-lg)]">
-          {item.panel.value}
-        </p>
-        <p className="text-muted-foreground text-small mt-2 max-w-sm">
-          {item.panel.label}
-        </p>
-        {item.panel.supporting?.length ? (
-          <dl className="border-border mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-x-6 gap-y-4 border-t pt-5">
-            {item.panel.supporting.map((figure) => (
-              <div key={figure.label} className="flex min-w-0 flex-col">
-                <dt className="text-muted-foreground text-small order-2">
-                  {figure.label}
-                </dt>
-                <dd className="tabular font-display order-1 text-[length:var(--text-h2)] leading-[var(--leading-figure)]">
-                  {figure.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-      </div>
-
-      <div className="mt-10">
-        <Block label="Context">
-          <Paragraphs text={caseStudy.context} />
-        </Block>
-        <Block label="My role">
-          <BulletList items={caseStudy.role} />
-        </Block>
-        <Block label="Constraints">
-          <BulletList items={caseStudy.constraints} />
-        </Block>
-        <Block label="Decisions">
-          <BulletList items={caseStudy.decisions} />
-        </Block>
-        <Block label="Outcome">
-          <Paragraphs text={caseStudy.outcomeDetail} />
-        </Block>
-        <Block label="Contact">
-          <Paragraphs text={site.contact.caseStudyPrompt} />
-          <ContactLinks />
-        </Block>
-      </div>
-
-      <div className={cn(railGrid, "border-border mt-10 border-t pt-6")}>
-        <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-          {next ? (
-            <a
-              href={withBasePath(`/work/${next.slug}/`)}
-              className={`${textAction} w-full underline underline-offset-4 sm:w-auto`}
-            >
-              Next: {next.title}
-              <ArrowRight className="size-[16px] shrink-0" aria-hidden="true" />
-            </a>
-          ) : null}
-          <a
-            href={withBasePath("/#work")}
-            className={`${tap} text-muted-foreground hover:text-foreground underline underline-offset-4`}
-          >
-            Back to selected work
-          </a>
-          {item.link ? (
-            <a
-              href={item.link.href}
-              className={`${tap} text-muted-foreground hover:text-foreground gap-1 underline underline-offset-4`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {item.link.label} website
-              <ArrowUpRight
-                className="size-[16px] shrink-0"
-                aria-hidden="true"
-              />
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
-          ) : null}
+    <div className="ask page">
+      <article>
+        <div className="sky">
+          <div className="glow" aria-hidden="true" />
+          <div className="wrap lead">
+            <div>
+              <BackToChat />
+              <p className="co">{company}</p>
+              <h1>{title}</h1>
+              <p className="intro">{item.problem}</p>
+            </div>
+            <CasePicture slug={item.slug} />
+          </div>
         </div>
-      </div>
-    </article>
+        <div className="wrap study">
+          {/* A single figure is already in the picture. */}
+          {figures.length > 1 ? (
+            <div className="figrow">
+              {figures.map(({ value, label }) => (
+                <div key={label}>
+                  <b>{value}</b>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <section>
+            <h2>What was going on</h2>
+            <div>
+              {list(caseStudy.context).map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </div>
+          </section>
+          <section>
+            <h2>What shaped it</h2>
+            <div>
+              <Lines items={caseStudy.constraints} />
+            </div>
+          </section>
+          <section>
+            <h2>What we decided</h2>
+            <div>
+              <Lines items={caseStudy.decisions} />
+            </div>
+          </section>
+          <section>
+            <h2>What happened</h2>
+            <div>
+              <p className="key">{happened}</p>
+              {more.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </div>
+          </section>
+          <section>
+            <h2>What I did</h2>
+            <div>
+              <p className="key">{item.contribution}</p>
+              <Lines items={caseStudy.role} />
+            </div>
+          </section>
+          <section className="askb no-print">
+            <h2>Ask me about it</h2>
+            <div className="chips">
+              {questions.map(({ id, q }) => (
+                <a key={id} href={withBasePath(`/#q-${id}`)}>
+                  {q}
+                </a>
+              ))}
+            </div>
+          </section>
+        </div>
+      </article>
+      {next ? (
+        <a className="nextc" href={withBasePath(`/work/${next.slug}/`)}>
+          <div className="wrap">
+            <span>Next case study</span>
+            <b>{next.title}</b>
+            <Go />
+          </div>
+        </a>
+      ) : null}
+    </div>
   );
 }

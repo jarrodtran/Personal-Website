@@ -3,19 +3,22 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  color-scheme: light dark;
-  --background: light-dark(#ffffff, #0a0a0a);
-  --foreground: light-dark(#111111, #f2f2f2);
-  --muted: light-dark(#f5f5f5, #171717);
-  --muted-foreground: light-dark(#555555, #a3a3a3);
-  --border: light-dark(#e5e5e5, #262626);
-  --border-control: light-dark(#8a8a8a, #6b6b6b);
-  --surface: light-dark(#fafafa, #121212);
+  /* Black is the design, whatever the device prefers. Light is a choice made in the header. */
+  color-scheme: dark;
+  --background: light-dark(#ffffff, #000000);
+  --foreground: light-dark(#0a0a0a, #f5f5f5);
+  --muted: light-dark(#f3f3f5, #161618);
+  --muted-foreground: light-dark(#5c5c63, #a1a1a6);
+  --border: light-dark(#dededf, #242426);
+  --border-control: light-dark(#85858b, #727278);
+  --surface: light-dark(#fdfdfd, #0b0b0c);
   --card: var(--surface);
   --accent: var(--foreground);
-  --accent-hover: light-dark(#333333, #d4d4d4);
+  --accent-hover: light-dark(#333336, #d4d4d8);
   --accent-foreground: var(--background);
-  --ring: var(--foreground);
+  --ring: var(--hot);
+  /* The one color. */
+  --hot: light-dark(#1f6ea6, #6cabdd);
 }
 
 .light {
@@ -26,31 +29,18 @@
   color-scheme: dark;
 }
 
-.theme-sun {
+.theme-moon,
+.light .theme-sun {
   display: none;
 }
 
-.dark .theme-sun {
+.light .theme-moon {
   display: block;
 }
 
-.dark .theme-moon {
-  display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not(.light) .theme-sun {
-    display: block;
-  }
-
-  html:not(.light) .theme-moon {
-    display: none;
-  }
-}
-
 @theme inline {
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
@@ -67,9 +57,6 @@
 
 @theme static {
   --container-prose: 40rem;
-  --container-home: 54rem;
-  --container-study: 60rem;
-  --container-site: 72rem;
   --text-body: 1.125rem;
   --text-small: 0.9375rem;
   --text-small--line-height: 1.5;
@@ -79,12 +66,9 @@
   --leading-body: 1.65;
   --spacing-section: 2.75rem;
   --text-404: 2.25rem;
-  --text-figure: 3rem;
-  --text-figure-lg: 3.75rem;
   --leading-title: 1.25;
   --leading-copy: 1.625;
   --leading-hero: 1.15;
-  --leading-figure: 1;
   --leading-404: calc(2.5 / 2.25);
 }
 
@@ -114,22 +98,6 @@ html {
   }
 }
 
-@keyframes reveal {
-  from {
-    translate: 0 0.625rem;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
@@ -154,16 +122,8 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
-
-.font-mono-label {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: -0.035em;
 }
 
 .measure {
@@ -205,10 +165,9 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-main p a,
-main li a:not(#work a),
-main dd a,
-footer a {
+main p a:not(.ask a),
+main li a:not(.ask a),
+main dd a {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -317,7 +276,7 @@ footer a {
 
 /*
  * Print: one light sheet. Recruiters print the home page or save a case study
- * as PDF, so drop the sticky header, the footer, and every button, keep ink on
+ * as PDF, so drop the header, the footer, the chat, and every control, keep ink on
  * white even when the screen theme is dark, and never split an employer or a
  * case-study block across pages.
  */
@@ -329,7 +288,11 @@ footer a {
 
   header,
   footer,
-  button,
+  /* The four numbers and the career line are buttons on screen, content on paper. */
+  button:not(.facts button, .path button),
+  .chat,
+  .who,
+  .every,
   [role="status"] {
     display: none !important;
   }
@@ -358,21 +321,23 @@ footer a {
     font-size: 24pt;
   }
 
-  .reveal {
-    animation: none !important;
-  }
-
   h2,
   h3 {
     break-after: avoid;
   }
 
-  #work li,
+  .caselist a,
+  .facts button,
+  .path li,
   article section {
-    break-inside: avoid;
+    break-inside: avoid !important;
   }
 
-  main a[href^="http"]::after {
+  .out a:not([href^="http"]) {
+    display: none;
+  }
+
+  :is(main, .site-end) a[href^="http"]::after {
     content: " (" attr(href) ")";
     color: var(--muted-foreground);
     font-size: 0.8em;
@@ -390,18 +355,6 @@ footer a {
     padding-block: 0.6rem;
   }
 
-  .resume .rail-grid {
-    display: block;
-  }
-
-  .resume [data-hairline] {
-    display: none;
-  }
-
-  .resume .rail-label {
-    margin-bottom: 0.5rem;
-  }
-
   /* A whole role is taller than what is left of page one, so keep bullets
      and headings intact instead of the role. */
   .resume .resume-role li {
@@ -414,10 +367,6 @@ footer a {
     break-after: avoid;
   }
 
-  .resume .measure {
-    max-width: none;
-  }
-
   /* Type sizes are in rem, so scale the root to print at about 11pt. */
   html:has(.resume) {
     font-size: 70%;
@@ -426,15 +375,4 @@ footer a {
   .resume a[href]::after {
     content: none !important;
   }
-}
-
-/* Library page faces (loaded on /library/ only; see app/library/page.tsx). */
-.font-library-mono {
-  font-family: var(--font-library-mono, ui-monospace), ui-monospace, monospace;
-}
-
-.font-library-italic {
-  font-family: var(--font-library-italic, var(--font-display)), Georgia, serif;
-  font-style: italic;
-  font-weight: 300;
 }

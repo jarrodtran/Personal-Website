@@ -97,25 +97,16 @@ describe("theme with JavaScript disabled", () => {
     return styles;
   }
 
-  it("uses the dark palette when the OS is dark", async () => {
-    const home = await paint("/", "dark");
-    expect(home.htmlClass).not.toMatch(/\bdark\b/);
-    expect(home.background).toBe(hexToRgb(palette.dark.bg));
-    expect(home.color).toBe(hexToRgb(palette.dark.fg));
-
-    expect(home.sun).not.toBe("none");
-    expect(home.moon).toBe("none");
-
-    const notFound = await paint("/404.html", "dark");
-    expect(notFound.background).toBe(hexToRgb(palette.dark.bg));
-    expect(notFound.color).toBe(hexToRgb(palette.dark.fg));
-  });
-
-  it("keeps the light palette when the OS is light", async () => {
-    const home = await paint("/", "light");
-    expect(home.background).toBe(hexToRgb(palette.light.bg));
-    expect(home.color).toBe(hexToRgb(palette.light.fg));
-    expect(home.sun).toBe("none");
-    expect(home.moon).not.toBe("none");
+  it("paints black, with the switch showing its sun, whatever the OS prefers", async () => {
+    for (const scheme of ["dark", "light"] as const) {
+      for (const path of ["/", "/resume/", "/404.html"]) {
+        const page = await paint(path, scheme);
+        const where = `${path} on a ${scheme} device`;
+        expect(page.background, where).toBe(hexToRgb(palette.dark.bg));
+        expect(page.color, where).toBe(hexToRgb(palette.dark.fg));
+        expect(page.sun, where).not.toBe("none");
+        expect(page.moon, where).toBe("none");
+      }
+    }
   });
 });

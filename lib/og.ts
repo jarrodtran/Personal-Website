@@ -7,31 +7,18 @@ export const ogSize = { width: 1200, height: 630 } as const;
 
 const fontsRoot = join(process.cwd(), "lib/fonts");
 
+const font = (name: string, file: string, weight: 400 | 600 | 700) => ({
+  name,
+  data: readFileSync(join(fontsRoot, file)),
+  style: "normal" as const,
+  weight,
+});
+
 export function loadOgFonts() {
   return [
-    {
-      name: "Newsreader",
-      data: readFileSync(join(fontsRoot, "Newsreader-Regular.ttf")),
-      style: "normal" as const,
-      weight: 400 as const,
-    },
-    {
-      name: "ArrowFallback",
-      data: readFileSync(join(fontsRoot, "ArrowFallback.ttf")),
-      style: "normal" as const,
-      weight: 400 as const,
-    },
-    {
-      name: "IBM Plex Sans",
-      data: readFileSync(join(fontsRoot, "IBMPlexSans-Regular.ttf")),
-      style: "normal" as const,
-      weight: 400 as const,
-    },
-    {
-      name: "IBM Plex Sans",
-      data: readFileSync(join(fontsRoot, "IBMPlexSans-SemiBold.ttf")),
-      style: "normal" as const,
-      weight: 600 as const,
-    },
+    font("Geist", "Geist-Regular.ttf", 400),
+    font("Geist", "Geist-SemiBold.ttf", 600),
+    font("Geist", "Geist-Bold.ttf", 700),
+    font("ArrowFallback", "ArrowFallback.ttf", 400),
   ];
 }

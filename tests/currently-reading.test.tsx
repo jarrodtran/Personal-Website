@@ -1,40 +1,42 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { BookDialog } from "@/components/library/book-dialog";
-import { Library } from "@/components/sections/library";
-import { libraryBooks } from "@/content/library";
+import LibraryPage from "@/app/library/page";
+import { buildAnswers } from "@/content/answers";
+import { currentlyReading, libraryBooks } from "@/content/library";
+import { chatData } from "@/lib/chat/data";
 
 const [book] = libraryBooks;
 const noop = () => {};
 
 describe("currently reading", () => {
-  it("shows the book on the home page and links to its panel", () => {
-    const html = renderToStaticMarkup(<Library reading={[book]} />);
+  it("tells the chat which books are being read, with a cover when there is one", () => {
+    const { reading } = chatData();
+    expect(reading.map(({ title }) => title)).toEqual(
+      currentlyReading().map(({ title }) => title),
+    );
+    for (const { src } of reading) {
+      if (src) expect(src).toMatch(/\/library\/covers\//);
+    }
+  });
+
+  it("answers with those books, and says so plainly when there are none", () => {
+    const data = chatData();
+    const answer = (reading: typeof data.reading) =>
+      buildAnswers({ ...data, reading }).answers.find(({ id }) => id === "read")
+        ?.a ?? "";
+    for (const { title } of data.reading) {
+      expect(answer(data.reading)).toContain(title);
+    }
+    expect(answer([])).toContain("Nothing listed right now");
+  });
+
+  it("shows them at the top of the library, linked to their panels", () => {
+    const html = renderToStaticMarkup(<LibraryPage />);
     expect(html.split("Currently reading").length - 1).toBe(1);
-    expect(html).toContain(`/library/#book-${book.slug}`);
-    expect(html).toContain(book.title);
-  });
-
-  it("labels two books once, not once per book", () => {
-    const html = renderToStaticMarkup(
-      <Library reading={libraryBooks.slice(0, 2)} />,
-    );
-    expect(html.split("Currently reading").length - 1).toBe(1);
-  });
-
-  it("uses the small covers, and the title for a book without one", () => {
-    const coverless = { ...book, cover: undefined };
-    const html = renderToStaticMarkup(<Library reading={[book]} />);
-    expect(html).not.toMatch(/\/covers\/[\w-]+\.jpg/);
-    expect(renderToStaticMarkup(<Library reading={[coverless]} />)).toContain(
-      `>${book.title}</span>`,
-    );
-  });
-
-  it("says nothing on the home page when no book is listed", () => {
-    expect(renderToStaticMarkup(<Library reading={[]} />)).not.toContain(
-      "Currently reading",
-    );
+    for (const { slug } of currentlyReading()) {
+      expect(html).toContain(`href="#book-${slug}"`);
+    }
   });
 
   it("labels the book's panel only while it is being read", () => {

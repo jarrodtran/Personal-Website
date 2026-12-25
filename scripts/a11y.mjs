@@ -46,6 +46,13 @@ const browser = await chromium.launch();
 console.log(`a11y: Chromium ${browser.version()}`);
 const failures = [];
 
+/**
+ * Black is the default whatever the device prefers. Load the page as someone
+ * who chose this theme in the header.
+ */
+const chooseTheme = (page, theme) =>
+  page.addInitScript((value) => localStorage.setItem("theme", value), theme);
+
 const viewports = {
   desktop: { width: 1280, height: 800 },
   phone: { width: 390, height: 844 },
@@ -83,7 +90,25 @@ for (const route of axeRoutes) {
   for (const [device, viewport] of Object.entries(viewports)) {
     for (const colorScheme of ["light", "dark"]) {
       const page = await browser.newPage({ viewport, colorScheme });
+      await chooseTheme(page, colorScheme);
       await page.goto(`${origin}${route}`);
+      await page.waitForFunction(
+        (theme) => document.documentElement.classList.contains(theme),
+        colorScheme,
+      );
+      // Let entrance fades finish, or axe measures text halfway through one.
+      await page.evaluate(() =>
+        Promise.all(
+          document
+            .getAnimations()
+            .filter(
+              ({ effect, timeline }) =>
+                timeline === document.timeline &&
+                Number.isFinite(effect.getComputedTiming().endTime),
+            )
+            .map(({ finished }) => finished.catch(() => {})),
+        ),
+      );
       await page.addScriptTag({ content: axe.source });
       const { violations } = await page.evaluate(() =>
         window.axe.run(document, {
@@ -276,68 +301,63 @@ if (!shortHeader.clickable) {
 }
 await shortMenu.close();
 
-const hiddenReveals = (page) =>
-  page.$$eval(
-    ".reveal",
-    (elements) =>
-      elements.filter((element) => {
-        const style = getComputedStyle(element);
-        return (
-          style.opacity !== "1" ||
-          style.visibility !== "visible" ||
-          style.clipPath !== "none"
-        );
-      }).length,
-  );
-const animatedReveals = (page) =>
-  page.$$eval(
-    ".reveal",
-    (elements) =>
-      elements.filter((element) => element.getAnimations().length > 0).length,
-  );
-
 const motion = await browser.newPage({ viewport: viewports.desktop });
 await motion.goto(origin);
 const title = await motion.title();
 if (title.length === 0 || title.length > 60) {
   failures.push(`page title: ${title.length} characters, not 1 to 60`);
 }
-if ((await hiddenReveals(motion)) > 0) {
-  failures.push("reveal: content starts hidden");
-}
-await motion.evaluate(() =>
-  window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
-);
-await motion.evaluate(
-  () =>
-    new Promise((resolve) =>
-      requestAnimationFrame(() => requestAnimationFrame(resolve)),
-    ),
-);
-const offset = await motion.$$eval(
-  ".reveal",
-  (elements) =>
-    elements.filter((element) => getComputedStyle(element).translate !== "none")
-      .length,
-);
-if (offset > 0) {
-  failures.push(`reveal: ${offset} elements stay offset after scrolling past`);
-}
-if ((await hiddenReveals(motion)) > 0) {
-  failures.push("reveal: content is hidden after scrolling");
-}
 await motion.close();
 
-const still = await browser.newPage({
+const ready = (page) =>
+  page.waitForFunction(
+    () => document.querySelector(".chat")?.dataset.ready !== undefined,
+  );
+
+// The chat: reachable by keyboard, announced once, and still when asked.
+const chat = await browser.newPage({
   viewport: viewports.desktop,
   reducedMotion: "reduce",
 });
-await still.goto(origin);
-const moving = await animatedReveals(still);
+await chat.goto(origin);
+await ready(chat);
+await chat.focus("#qin");
+await chat.keyboard.type("how big is your team");
+await chat.keyboard.press("Enter");
+const said = await chat
+  .waitForFunction(
+    () => /15 people/.test(document.querySelector("#said").textContent),
+    undefined,
+    { timeout: 15000 },
+  )
+  .then(
+    () => true,
+    () => false,
+  );
+if (!said) failures.push("chat: a typed question's answer is not announced");
+const moving = await chat.evaluate(
+  () =>
+    document
+      .getAnimations()
+      .filter(
+        (animation) =>
+          animation.playState === "running" &&
+          animation.effect.getComputedTiming().activeDuration > 50,
+      ).length,
+);
 if (moving > 0) {
-  failures.push(`reveal: ${moving} elements animate under reduced motion`);
+  failures.push(`chat: ${moving} animations run under reduced motion`);
 }
-await still.close();
+await chat.addScriptTag({ content: axe.source });
+const { violations: chatViolations } = await chat.evaluate(() =>
+  window.axe.run(document, {
+    runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  }),
+);
+for (const { id, nodes } of chatViolations) {
+  failures.push(`chat after a question: ${id} on ${nodes[0].target.join(" ")}`);
+}
+await chat.close();
 
 const page = await browser.newPage({ viewport: viewports.phone });
 await page.goto(origin);
@@ -355,77 +375,28 @@ if (phoneLinks < 4) {
   failures.push(`phone nav: only ${phoneLinks} primary links are visible`);
 }
 
-const primary = page.getByRole("navigation", { name: "Primary", exact: true });
-await page.goto(origin);
-const active = primary.locator('[aria-current="location"]');
-await page.locator("#work").evaluate((section) => {
-  window.scrollBy({
-    top: section.getBoundingClientRect().top - window.innerHeight * 0.4,
-    behavior: "instant",
-  });
-});
-const markedWork = await primary
-  .locator('a[href="#work"][aria-current="location"]')
-  .waitFor({ state: "attached", timeout: 2000 })
-  .then(
-    () => true,
-    () => false,
-  );
-if (!markedWork) {
-  failures.push("primary nav: scrolling to Work does not mark it as current");
-}
-await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-if (await active.count()) {
-  const cleared = await active
-    .waitFor({ state: "detached", timeout: 2000 })
-    .then(
-      () => true,
-      () => false,
-    );
-  if (!cleared)
-    failures.push("primary nav: current location remains marked at the top");
-}
 await page.close();
 
-const clipboardContext = await browser.newContext({
-  viewport: viewports.desktop,
-  permissions: ["clipboard-read", "clipboard-write"],
-});
-const contact = await clipboardContext.newPage();
-await contact.goto(origin);
-const email = await contact
-  .locator('#about a[href^="mailto:"]:not([href*="?"])')
-  .textContent();
-const copyButton = contact.locator("#about button");
-const announces = (text) =>
-  contact
-    .waitForFunction(
-      (expected) =>
-        document.querySelector('#about [role="status"]').textContent ===
-        expected,
-      text,
-      { timeout: 2000 },
-    )
-    .then(
-      () => true,
-      () => false,
+for (const [route, label, value] of [
+  ["work/", "Case studies", "page"],
+  [caseStudyPath, "Case studies", "true"],
+  ["library/", "Library", "page"],
+]) {
+  const inner = await browser.newPage({ viewport: viewports.desktop });
+  await inner.goto(`${origin}${route}`);
+  const marked = await inner
+    .locator('header nav[aria-label="Primary"] a[aria-current]')
+    .evaluateAll((links) =>
+      links.map((link) => [
+        link.textContent.trim(),
+        link.getAttribute("aria-current"),
+      ]),
     );
-await copyButton.click();
-if (
-  !(await announces("Email address copied")) ||
-  (await contact.evaluate(() => navigator.clipboard.readText())) !== email
-) {
-  failures.push("copy email: a successful copy is not announced");
+  if (JSON.stringify(marked) !== JSON.stringify([[label, value]])) {
+    failures.push(`primary nav: /${route} marks ${JSON.stringify(marked)}`);
+  }
+  await inner.close();
 }
-await contact.evaluate(() => {
-  navigator.clipboard.writeText = () =>
-    Promise.reject(new DOMException("Denied", "NotAllowedError"));
-});
-await copyButton.click();
-if (!(await announces("Couldn't copy the email address"))) {
-  failures.push("copy email: a failed copy is not announced");
-}
-await clipboardContext.close();
 
 await browser.close();
 server.close();
@@ -442,11 +413,10 @@ console.log(
     "every visible link and button is at least 44px tall at 390px",
     "nothing scrolls sideways at 390px",
     "page title within 60 characters",
-    "reveals never hide content and stay still under reduced motion",
+    "a typed question is answered, announced, and still under reduced motion",
     "every primary link is visible at phone width, with no menu button",
-    "primary navigation marks the section in view and clears it at the top",
+    "primary navigation marks the page you are on",
     "header controls stay on screen at 200% text",
     "the phone header scrolls away and its last link stays reachable at 200% text",
-    "copy email announces success and failure",
   ].join("\n  "),
 );

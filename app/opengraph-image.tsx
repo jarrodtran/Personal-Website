@@ -25,11 +25,9 @@ export default function OpenGraphImage() {
       <div
         style={{
           display: "flex",
-          fontFamily: "IBM Plex Sans",
+          fontFamily: "Geist",
           fontSize: 24,
           fontWeight: 600,
-          letterSpacing: 3,
-          textTransform: "uppercase",
           color: ogColors.accent,
         }}
       >
@@ -38,9 +36,10 @@ export default function OpenGraphImage() {
       <div
         style={{
           display: "flex",
-          fontFamily: "Newsreader, ArrowFallback",
+          fontFamily: "Geist, ArrowFallback",
+          fontWeight: 700,
           fontSize: 72,
-          letterSpacing: -1.8,
+          letterSpacing: -3,
           lineHeight: 1.08,
           maxWidth: 1000,
         }}
@@ -53,7 +52,7 @@ export default function OpenGraphImage() {
           width: "100%",
           borderTop: `2px solid ${ogColors.border}`,
           paddingTop: 28,
-          fontFamily: "IBM Plex Sans",
+          fontFamily: "Geist",
           fontSize: 24,
           color: ogColors.muted,
         }}
