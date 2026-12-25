@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
-import { chromium, type Browser } from "playwright-core";
+import type { Browser } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { site, siteUrl } from "@/content/site";
 import { writingSubscribeUrl } from "@/lib/writing";
@@ -10,6 +10,7 @@ import {
   LAYOUT_WIDTHS,
   TEXT_SCALES,
   collectLayoutViolations,
+  engine,
   formatLayoutFailure,
   listTopLevelPageRoutes,
   requireOutBuild,
@@ -33,7 +34,7 @@ describe("390px tap targets and first screen", () => {
     const server = await startOutServer();
     origin = server.origin;
     close = server.close;
-    browser = await chromium.launch();
+    browser = await engine.launch();
   });
 
   afterAll(async () => {
@@ -47,37 +48,40 @@ describe("390px tap targets and first screen", () => {
     expect(layoutRoutes.length).toBeGreaterThan(0);
     const failures: string[] = [];
     for (const route of layoutRoutes) {
-      for (const width of LAYOUT_WIDTHS) {
-        for (const textScale of TEXT_SCALES) {
-          for (const colorScheme of COLOR_SCHEMES) {
-            const page = await browser.newPage({
-              viewport: { width, height: width },
-              colorScheme,
-            });
-            await chooseTheme(page, colorScheme);
-            try {
-              await page.goto(`${origin}${route}`, {
-                waitUntil: "networkidle",
+      // Widths side by side, or this one test takes most of its time limit.
+      await Promise.all(
+        LAYOUT_WIDTHS.map(async (width) => {
+          for (const textScale of TEXT_SCALES) {
+            for (const colorScheme of COLOR_SCHEMES) {
+              const page = await browser.newPage({
+                viewport: { width, height: width },
+                colorScheme,
               });
-              await settleLayoutPage(page, colorScheme, textScale);
-              const violations = await page.evaluate(collectLayoutViolations);
-              for (const violation of violations) {
-                failures.push(
-                  formatLayoutFailure(
-                    route,
-                    width,
-                    textScale,
-                    colorScheme,
-                    violation,
-                  ),
-                );
+              await chooseTheme(page, colorScheme);
+              try {
+                await page.goto(`${origin}${route}`, {
+                  waitUntil: "networkidle",
+                });
+                await settleLayoutPage(page, colorScheme, textScale);
+                const violations = await page.evaluate(collectLayoutViolations);
+                for (const violation of violations) {
+                  failures.push(
+                    formatLayoutFailure(
+                      route,
+                      width,
+                      textScale,
+                      colorScheme,
+                      violation,
+                    ),
+                  );
+                }
+              } finally {
+                await page.close();
               }
-            } finally {
-              await page.close();
             }
           }
-        }
-      }
+        }),
+      );
     }
     expect(failures).toEqual([]);
   }, 360_000);
@@ -133,7 +137,7 @@ describe("390px tap targets and first screen", () => {
   });
 
   async function open(path: string) {
-    const browser = await chromium.launch();
+    const browser = await engine.launch();
     const page = await browser.newPage({
       viewport: { width: 390, height: 844 },
       colorScheme: "light",
@@ -243,7 +247,7 @@ describe("390px tap targets and first screen", () => {
   });
 
   it("aligns the hero name with the nav column at 1280px", async () => {
-    const browser = await chromium.launch();
+    const browser = await engine.launch();
     const page = await browser.newPage({
       viewport: { width: 1280, height: 800 },
       colorScheme: "light",
@@ -264,7 +268,7 @@ describe("390px tap targets and first screen", () => {
   });
 
   async function headerLayout(width: number, colorScheme: "light" | "dark") {
-    const browser = await chromium.launch();
+    const browser = await engine.launch();
     const page = await browser.newPage({
       viewport: { width, height: width <= 390 ? 844 : 800 },
       colorScheme,
@@ -364,7 +368,7 @@ describe("390px tap targets and first screen", () => {
   )(
     "keeps the #$hash heading clear of the header at $width $colorScheme",
     async ({ hash, width, height, colorScheme }) => {
-      const browser = await chromium.launch();
+      const browser = await engine.launch();
       const page = await browser.newPage({
         viewport: { width, height },
         colorScheme,
@@ -469,7 +473,7 @@ describe("390px tap targets and first screen", () => {
   });
 
   it("keeps the header out of the way and every nav link reachable at 320x256 with 200% text", async () => {
-    const browser = await chromium.launch();
+    const browser = await engine.launch();
     const page = await browser.newPage({
       viewport: { width: 320, height: 256 },
       colorScheme: "light",
@@ -525,7 +529,7 @@ describe("390px tap targets and first screen", () => {
   ])(
     "keeps the header theme icon at 20px at $width with 200% text",
     async ({ width, height }) => {
-      const browser = await chromium.launch();
+      const browser = await engine.launch();
       const page = await browser.newPage({
         viewport: { width, height },
         colorScheme: "light",
@@ -601,7 +605,7 @@ describe("390px tap targets and first screen", () => {
   ])(
     "keeps every essay page icon at 16px at $width with $text% text",
     async ({ width, height, text }) => {
-      const browser = await chromium.launch();
+      const browser = await engine.launch();
       const page = await browser.newPage({
         viewport: { width, height },
         colorScheme: "light",

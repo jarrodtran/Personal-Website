@@ -2,6 +2,7 @@
 
 import { Moon, Sun } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useTheme } from "next-themes";
 
 export function ThemeToggle() {
@@ -29,7 +30,8 @@ export function ThemeToggle() {
   }, [resolvedTheme]);
 
   function toggle() {
-    // .swap crossfades the colors (ask.css) for as long as the change takes.
+    // The browser fades a picture of the old page into the new one. .swap turns
+    // off each element's own color transition meanwhile (ask.css).
     const root = document.documentElement;
     root.classList.add("swap");
     window.clearTimeout(swapTimer.current);
@@ -37,7 +39,15 @@ export function ThemeToggle() {
       () => root.classList.remove("swap"),
       750,
     );
-    setTheme(pressed ? "light" : "dark");
+    const change = () => setTheme(pressed ? "light" : "dark");
+    if (
+      !document.startViewTransition ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      change();
+      return;
+    }
+    document.startViewTransition(() => flushSync(change));
   }
 
   return (

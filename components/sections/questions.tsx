@@ -1,11 +1,12 @@
 import { buildAnswers, type ChatData } from "@/content/answers";
 import { site } from "@/content/site";
+import { withBasePath } from "@/lib/base-path";
 import { allHtml, chipsHtml, tabsHtml } from "@/lib/chat/html";
 
 /** Every question the chat can answer, by topic. The chat script runs the tabs. */
 export function Questions({ data }: { data: ChatData }) {
   const content = buildAnswers(data);
-  const { title, note } = site.sections.questions;
+  const { title, note, readAll } = site.sections.questions;
   const open = content.topics[0][0];
   return (
     <section className="every" id="every" aria-labelledby="h-every">
@@ -31,7 +32,7 @@ export function Questions({ data }: { data: ChatData }) {
           }}
         />
         <details>
-          <summary>See them all on one page</summary>
+          <summary>See every question at once</summary>
           <div
             className="all"
             id="all"
@@ -39,6 +40,9 @@ export function Questions({ data }: { data: ChatData }) {
           />
         </details>
         <p className="hint">{note}</p>
+        <a className="readall" href={withBasePath("/answers/")}>
+          {readAll}
+        </a>
       </div>
     </section>
   );

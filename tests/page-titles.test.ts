@@ -162,6 +162,7 @@ describe("route tab titles", () => {
     ).toEqual([
       `${siteUrl}/`,
       ...(writingListed ? [`${siteUrl}/writing/`] : []),
+      `${siteUrl}/answers/`,
       ...routes.slice(1).map((route) => `${siteUrl}${route}`),
       `${siteUrl}/resume/`,
       `${siteUrl}/library/`,

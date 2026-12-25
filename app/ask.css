@@ -34,17 +34,17 @@ body {
   --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E");
 }
 
-/* Switching themes crossfades instead of snapping. */
+/*
+ * Switching themes crossfades the whole page (theme-toggle.tsx). Colors must
+ * not also transition one by one: Safari restarts an inherited color at every
+ * level, which left the text white on white until the fade was over.
+ */
 :root.swap :is(body, body *, ::before, ::after) {
-  transition:
-    background-color 0.7s ease,
-    color 0.7s ease,
-    border-color 0.7s ease !important;
+  transition: none !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  :root.swap :is(body, body *, ::before, ::after) {
-    transition: none !important;
-  }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.7s;
 }
 
 .site-wrap,
@@ -862,6 +862,12 @@ body {
     color: var(--mute);
     max-width: 62ch;
   }
+  .readall {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.9375rem;
+  }
 
   /* Motion: slow, small, opacity and position only */
   @media (prefers-reduced-motion: no-preference) {
@@ -1171,6 +1177,9 @@ body {
     border-radius: 999px;
     text-decoration: none;
     border: 1px solid var(--rule2);
+    min-width: 44px;
+    justify-content: center;
+    overflow-wrap: anywhere;
   }
   .lk a:hover {
     background: color-mix(in srgb, var(--fx) 8%, transparent);
@@ -1743,12 +1752,6 @@ body {
     margin-top: 16px;
   }
 
-  /* The edge fades are gradients, which can't crossfade, so they step aside while the mode changes */
-  :root.swap & .logw::before,
-  :root.swap & .logw::after {
-    opacity: 0 !important;
-    transition: none !important;
-  }
   @media (max-width: 640px) {
     .chat:not(.used):not(.kb) {
       height: clamp(350px, calc(100dvh - 306px), 620px);
@@ -2044,6 +2047,7 @@ body {
     border-top: 1px solid var(--rule);
     padding-block: clamp(32px, 4vw, 56px);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px 48px;
   }
   .study h2 {
@@ -2090,6 +2094,14 @@ body {
   .lines b {
     color: var(--ink);
     font-weight: 700;
+  }
+  .qa h3 {
+    color: var(--ink);
+  }
+  .qa + .qa {
+    margin-top: 40px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
   }
   .study .askb > div {
     max-width: none !important;

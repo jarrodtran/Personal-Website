@@ -1,8 +1,8 @@
-import { chromium, type Browser, type Page } from "playwright-core";
+import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildAnswers } from "@/content/answers";
 import { chatData } from "@/lib/chat/data";
-import { requireOutBuild, startOutServer } from "./browser-layout";
+import { engine, requireOutBuild, startOutServer } from "./browser-layout";
 
 requireOutBuild("chat page test needs a production build in out/");
 
@@ -17,7 +17,7 @@ describe("chat on the built site", { timeout: 60_000 }, () => {
 
   beforeAll(async () => {
     ({ origin, close } = await startOutServer());
-    browser = await chromium.launch();
+    browser = await engine.launch();
   });
 
   afterAll(async () => {
@@ -102,6 +102,27 @@ describe("chat on the built site", { timeout: 60_000 }, () => {
     await page.press("#qin", "Enter");
     await lastQuestion(page).toContain("<img src=x");
     expect(await page.locator("#log img[src=x]").count()).toBe(0);
+    await page.close();
+  });
+
+  it("changes every text color at once when the theme is switched", async () => {
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 800 },
+    });
+    await page.goto(`${origin}/`, { waitUntil: "load" });
+    await ready(page);
+    await page.getByRole("button", { name: "Toggle color theme" }).click();
+    await page.waitForFunction(() =>
+      document.documentElement.classList.contains("light"),
+    );
+    // Read straight after the change. A color still on its way is unreadable
+    // on the new background.
+    const colors = await page.evaluate(() =>
+      ["body", "h1", ".whob button", "#log .m.a p", ".mark"].map(
+        (selector) => getComputedStyle(document.querySelector(selector)!).color,
+      ),
+    );
+    expect(new Set(colors)).toEqual(new Set(["rgb(10, 10, 10)"]));
     await page.close();
   });
 
