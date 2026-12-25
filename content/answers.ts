@@ -605,7 +605,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "What did you do in your first stretch at Tesla?",
       k: "first stretch special projects 2018 tesla program manager fremont warehouse on wheels platform opex operating expenses 3.5m",
       f: ["cells", "cars", "left"],
-      a: '<p>New programs, for three years in Fremont. The main ones:</p><ul class="pts"><li><b>The 4680 battery cell:</b> from pilot to launch readiness.</li><li><b>Model 3 and Model Y:</b> each ramped to 10,000 units a week.</li><li><b>Warehouse on Wheels:</b> a platform I designed and launched. It managed $3.5M a month in operating expenses.</li></ul>',
+      a: '<p>New programs, for three years in Fremont. The main ones:</p><ul class="pts"><li><b>The 4680 battery cell:</b> from pilot to launch readiness.</li><li><b>Model 3 and Model Y:</b> two years of production planning and recovery, starting at launch.</li><li><b>Warehouse on Wheels:</b> a platform I designed and launched. It managed $3.5M a month in operating expenses.</li></ul>',
     },
     {
       id: "cells",
