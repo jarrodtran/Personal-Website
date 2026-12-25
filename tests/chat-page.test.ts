@@ -2,6 +2,7 @@ import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildAnswers } from "@/content/answers";
 import { chatData } from "@/lib/chat/data";
+import { homeListsEssays } from "./built-essays";
 import { engine, requireOutBuild, startOutServer } from "./browser-layout";
 
 requireOutBuild("chat page test needs a production build in out/");
@@ -152,7 +153,8 @@ describe("chat on the built site", { timeout: 60_000 }, () => {
   it("sends old home anchors to the page that replaced them", async () => {
     for (const [anchor, target] of [
       ["work", "/work/"],
-      ["writing", "/writing/"],
+      // Once the home page lists essays, /#writing is a section of it again.
+      ["writing", homeListsEssays(process.cwd()) ? "/" : "/writing/"],
       ["library", "/library/"],
     ]) {
       const page = await open(`/#${anchor}`);

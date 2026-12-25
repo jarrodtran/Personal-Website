@@ -225,7 +225,7 @@ describe("390px tap targets and first screen", () => {
     }
   }, 180_000);
 
-  it("opens with the greeting, the introduction and the chat, and no empty Writing section", async () => {
+  it("opens with the greeting, the introduction and the chat, and a Writing section only when it lists essays", async () => {
     const { browser, page } = await open("/");
     const view = await page.evaluate(() => ({
       hero: document.getElementById("top")!.innerText.replace(/\s+/g, " "),
@@ -235,6 +235,7 @@ describe("390px tap targets and first screen", () => {
           ?.closest(".ask")
           ?.parentElement?.querySelector("section h2")?.textContent ?? "",
       writing: document.querySelectorAll("#writing").length,
+      essays: document.querySelectorAll("#writing ol > li").length,
     }));
     await browser.close();
     const { headline, invitation, lede } = site.positioning;
@@ -242,8 +243,10 @@ describe("390px tap targets and first screen", () => {
       true,
     );
     expect(view.hero).toContain("Pick a question or type your own.");
-    expect(view.nextTitle).toBe(site.sections.facts.title);
-    expect(view.writing).toBe(0);
+    expect(view.nextTitle).toBe(
+      view.essays > 0 ? site.writing.latestTitle : site.sections.facts.title,
+    );
+    expect(view.writing).toBe(view.essays > 0 ? 1 : 0);
   });
 
   it("aligns the hero name with the nav column at 1280px", async () => {

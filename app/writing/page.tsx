@@ -4,6 +4,7 @@ import { EssayList } from "@/components/essay-list";
 import { SubscribeBlock } from "@/components/subscribe";
 import { NoEssays } from "@/components/sections/writing";
 import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 import {
   ARCHIVE_GROUP_AFTER,
   loadWritingResult,
@@ -24,7 +25,11 @@ export async function generateMetadata(): Promise<Metadata> {
   // Stay out of search until the first essay is listed.
   return posts.length === 0
     ? { title: "Writing", robots: { index: false, follow: true } }
-    : { title: "Writing", alternates: { canonical: "/writing/" } };
+    : pageMetadata({
+        title: "Writing",
+        description: site.writing.archiveIntro,
+        path: "/writing/",
+      });
 }
 
 function byYear(posts: WritingPost[]): Array<[string, WritingPost[]]> {
