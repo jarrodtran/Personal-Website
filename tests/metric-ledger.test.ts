@@ -72,6 +72,20 @@ const sourcedFigures: Record<string, string> = {
   "540": "burden cost estimates times hours saved",
   "$2.5B": "iPhone output in India, year to March 2022, from press reports",
   "$7.5B": "iPhone output in India, year to March 2023, from press reports",
+  // Amazon: Jarrod confirmed the first two on 2026-12-25. Items a shift and the
+  // Warehouse on Wheels cost per vehicle are from his 2022 résumé.
+  "100+": "Amazon associates led",
+  "1.3M": "square feet at Amazon OAK3",
+  "20,000": "Amazon items a shift, low end",
+  "40,000": "Amazon items a shift, high end",
+  $117: "Warehouse on Wheels cost per vehicle, before",
+  $93: "Warehouse on Wheels cost per vehicle, after",
+  "10,000":
+    "Tesla's combined Model 3 and Y output a week, ir.tesla.com Q4 2020",
+  $7B: "India iPhone output, year to March 2023, Bloomberg 2023-04-13",
+  // Public facts, not claims about Jarrod.
+  "46": "millimeters across, the first half of the name of the 4680 cell",
+  "80": "millimeters tall, the second half of the name of the 4680 cell",
 };
 
 describe("number ledger", () => {

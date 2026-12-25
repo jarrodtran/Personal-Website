@@ -395,7 +395,8 @@ export const site: SiteContent = {
         },
         {
           value: "40+",
-          label: "countries importing iPhones from India, up from 6, while I owned production strategy",
+          label:
+            "countries importing iPhones from India, up from 6, while I owned production strategy",
           answer: "india",
         },
         {
