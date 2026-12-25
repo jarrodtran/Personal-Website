@@ -30,7 +30,8 @@ function withoutBasePath(pathname: string): string {
 /**
  * Height of the home page when the chat design was built, at 100% and 200%
  * text, with no essays yet. The page may grow by HEIGHT_ROOM before someone has
- * to decide it is worth the scroll. rule:home-height
+ * to decide it is worth the scroll. The Writing section comes and goes with the
+ * live feed, so it is measured without it. rule:home-height
  */
 const HOME_HEIGHT_100 = {
   320: 3884,
@@ -135,18 +136,20 @@ describe("home page layout", () => {
         Math.round(
           document.querySelector(selector)?.getBoundingClientRect().left ?? -1,
         );
-      return {
+      const layout = {
         h1: document.querySelector("#top h1")?.textContent,
         brandLeft: left("header a"),
         lefts: ["#top h1", "#h-short", "#h-path", "#h-every"].map(left),
         headings: [...document.querySelectorAll("main h2")].map(
           (heading) => heading.textContent,
         ),
-        height: document.getElementById("content")?.scrollHeight ?? -1,
         sideways:
           document.documentElement.scrollWidth -
           document.documentElement.clientWidth,
       };
+      document.getElementById("writing")?.remove();
+      const height = document.getElementById("content")?.scrollHeight ?? -1;
+      return { ...layout, height };
     });
     await browser.close();
     return home;
@@ -175,7 +178,7 @@ describe("home page layout", () => {
     expect((await readHome(320, 844, 200)).sideways).toBe(0);
   });
 
-  it("keeps the home page about as short as it was designed", async () => {
+  it("keeps the home page, apart from its essays, about as short as it was designed", async () => {
     for (const [text, heights] of [
       [100, HOME_HEIGHT_100],
       [200, HOME_HEIGHT_200],
