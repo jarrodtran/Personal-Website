@@ -1600,6 +1600,13 @@ body {
     border-top: 0;
     padding-top: 6px;
   }
+  .saved {
+    margin: -4px 0 0;
+    padding: 0 34px 14px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--mute);
+  }
   form input {
     flex: 1;
     min-width: 0;
@@ -1767,6 +1774,9 @@ body {
     }
     form {
       padding: 10px 12px 12px;
+    }
+    .saved {
+      padding: 0 16px 12px;
     }
     .tour {
       padding-left: 14px;

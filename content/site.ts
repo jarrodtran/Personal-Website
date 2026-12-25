@@ -116,6 +116,15 @@ export interface SiteContent {
     questions: { title: string; note: string };
     library: { title: string };
   };
+  chat: {
+    /**
+     * Web app address of the sheet that keeps questions the chat can't answer.
+     * Empty saves nothing and hides the notice. docs/unanswered-questions.md
+     */
+    unansweredUrl: string;
+    /** Shown under the question box while questions are being saved. */
+    unansweredNotice: string;
+  };
   knowsAbout: string[];
   nav: { label: string; href: string }[];
   contact: {
@@ -413,6 +422,11 @@ export const site: SiteContent = {
     library: {
       title: "Library",
     },
+  },
+  chat: {
+    unansweredUrl: "",
+    unansweredNotice:
+      "If I can’t answer a question, I save it without your name so I can add it later. Please leave out personal details.",
   },
   knowsAbout: [
     "AI product",

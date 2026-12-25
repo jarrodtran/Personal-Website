@@ -36,6 +36,8 @@ export interface ChatData {
   reading: { title: string; author: string; src?: string }[];
   /** Contact addresses, from content/site.ts. */
   links: { email: string; linkedin: string; x: string; substack: string };
+  /** Where questions without an answer are saved. Absent saves nothing. */
+  unansweredUrl?: string;
   /** The newest essay, once there is one. */
   latest?: { title: string; href: string };
 }
