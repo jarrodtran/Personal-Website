@@ -82,6 +82,28 @@ describe("chat on the built site", { timeout: 60_000 }, () => {
     await page.close();
   });
 
+  it("opens the new home of an answer that was folded into another", async () => {
+    const page = await open("/#q-back");
+    await lastQuestion(page).toContain(question("left"));
+    await page.close();
+  });
+
+  it("answers a subject it does not cover in words that fit, with buttons that work", async () => {
+    const page = await open("/");
+    await ready(page);
+    await page.fill("#qin", "what is your salary");
+    await page.press("#qin", "Enter");
+    const log = page.locator("#log");
+    await expect
+      .poll(() => log.textContent(), { timeout: 20_000 })
+      .toContain("I don’t talk about pay");
+    await page.fill("#qin", "why did you leave apple");
+    await page.press("#qin", "Enter");
+    await log.locator(".none .cats button").first().click();
+    await lastQuestion(page).toContain(question("left"));
+    await page.close();
+  });
+
   it("says so when it has no answer, and offers an email with the question in it", async () => {
     const page = await open("/");
     await ready(page);

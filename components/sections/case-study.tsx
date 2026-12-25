@@ -11,7 +11,7 @@ export const caseQuestions: Record<string, string[]> = {
   "tesla-energy-ai-product": ["adopt", "no", "hours", "team"],
   "tesla-energy-portfolio": ["inputs", "cut", "tariff", "megapack"],
   "apple-iphone-india": ["hard", "snags", "risk", "left"],
-  "waymo-engineering-ops": ["agree", "dash", "safety", "results"],
+  "waymo-engineering-ops": ["agree", "dash", "waymo", "results"],
 };
 
 const list = (text: string | string[]) => (Array.isArray(text) ? text : [text]);

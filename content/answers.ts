@@ -52,7 +52,30 @@ export interface ChatContent {
   ) => { html: string; titles: string[] };
   catBtns: string;
   mail: string;
+  /** What to say when a question is on a subject the page does not cover. */
+  uncovered: Record<string, Uncovered>;
+  /** For someone who says they may hurt themselves. */
+  care: string;
 }
+
+export interface Uncovered {
+  text: string;
+  /** Answers to offer instead. */
+  ids: string[];
+  /** Shown in place of "Email me this question". Null shows no link. */
+  link?: [label: string, href: string] | null;
+}
+
+/** Answers folded into another one, so old links and saved chats still work. */
+export const movedAnswers: Record<string, string> = {
+  back: "left",
+  rank: "pick",
+  safety: "waymo",
+  sub: "write",
+  weekly: "measure",
+  wheels: "ramp",
+  years: "path",
+};
 
 export const escapeHtml = (s: unknown) =>
   String(s)
@@ -67,7 +90,7 @@ export function buildAnswers(D: ChatData): ChatContent {
   const { reading, latest, links } = D;
   const essayText = latest
     ? `The latest essay is <a href="${esc(latest.href)}">${esc(latest.title)}</a>.`
-    : "The first essay is coming soon, so there’s nothing to read yet. Subscribe and you’ll get it.";
+    : "The first essay is coming soon, so there’s nothing to read yet.";
   const mail = `<div class="lk"><a href="mailto:${links.email}">${links.email}</a><a href="${links.linkedin}">LinkedIn</a></div>`;
   const subscribe = `<div class="lk"><a href="${links.substack}">Subscribe on Substack</a></div>`;
   const figs = (a: [string, string][]) =>
@@ -162,66 +185,71 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "work",
       q: "What do you actually do?",
       k: "job role title day lead current position what do you do",
-      f: ["ship", "results", "path"],
+      f: ["ship", "hard", "left"],
       a: "<p>I run the AI team at Tesla Energy. We build AI tools for work people already do, and 1,000+ people use them.</p><p>I hired the team, I own the roadmap, and I decide what gets built. Officially I’m Lead, AI Enablement &amp; Factory Strategy.</p>",
     },
     {
       id: "ship",
       t: "work",
       q: "What have you built?",
-      k: "built build ship shipped tools made product products agent chat assistant troubleshooting",
-      f: ["hub", "measure", "models"],
+      k: "built build ship shipped tools made product products agent chat assistant troubleshooting three.js 3d onboarding executives",
+      f: ["users", "accurate", "pick"],
       a:
-        '<p>20+ AI tools that people use at work today. A few of them:</p><ul class="pts"><li>An internal agent chat that takes on agentic work</li><li>Assistants that help with troubleshooting</li><li>A hiring hub</li><li>3D product models for onboarding, built in Three.js</li><li>Daily task automations for executives</li></ul>' +
+        '<p>My team has shipped 20+ AI tools that people use at work today. A few of them:</p><ul class="pts"><li><b>Hiring hub:</b> includes an automated résumé reviewer. Hiring got 2 weeks faster.</li><li><b>Agent chat:</b> an internal chat that takes on agentic work, so it can carry out tasks as well as answer questions.</li><li><b>Troubleshooting assistants:</b> they look things up in source material before they answer.</li><li><b>Onboarding:</b> 3D product models, built in Three.js.</li><li><b>Executive automations:</b> tools that take care of daily tasks.</li></ul>' +
         figs([
           ["20+", "tools in production"],
           ["1,000+", "active users"],
         ]),
     },
     {
-      id: "pilots",
+      id: "users",
       t: "work",
-      q: "What was there before your team?",
-      k: "before pilot pilots beginning problem existed prior one-off",
-      f: ["team", "pick", "adopt"],
-      a: "<p>Pilots. Some looked promising, but we had no shared way to decide which ones to ship, or to tell whether they were worth it afterward.</p><p>So we stopped relying on one-offs and hired a dedicated product and engineering team. Now every tool has someone responsible for it.</p>",
+      q: "Who uses your tools?",
+      k: "users who eligible employees audience customers internal people",
+      f: ["adopt", "measure", "hub"],
+      a:
+        "<p>People inside Tesla Energy. The program is open to 10,000 employees, and 1,000+ actively use the tools. That’s about one in ten so far.</p><p>Some tools are for executives, some are for hiring, and some are for people who just started.</p>" +
+        figs([
+          ["10,000", "eligible employees"],
+          ["1,000+", "active users"],
+        ]),
     },
     {
       id: "team",
       t: "work",
       q: "How big is your team?",
-      k: "team size people hire hired headcount grow staff engineers",
-      f: ["boss", "fde", "users"],
+      k: "team size people hire hired headcount grow staff engineers product",
+      f: ["boss", "pilots", "fde"],
       a:
-        "<p>We’re 15 now. I built the team from scratch, hired the first four, and we’ve been ramping like crazy.</p>" +
+        "<p>We’re 15 now, across product and engineering. I built the team from scratch, hired the first four, and we’ve been ramping like crazy.</p>" +
         figs([
           ["4", "first hires"],
           ["15", "people today"],
         ]),
     },
     {
-      id: "mine",
+      id: "pilots",
       t: "work",
-      q: "What did you personally own?",
-      k: "own owned personally responsible responsibility your part yourself credit contribution",
-      f: ["results", "fund", "thread"],
-      a: '<p>My part of each:</p><ul class="pts"><li><b>AI at Tesla Energy:</b> the roadmap, hiring and leading the team, the review process, and the rules for what we build.</li><li><b>The $23M budget:</b> the models executives used, and the yes or no on each California project.</li><li><b>Waymo:</b> planning and quarterly reviews for Engineering Operations, plus the dashboards.</li><li><b>iPhone in India:</b> production strategy, end to end.</li></ul>',
+      q: "How did the AI team start?",
+      k: "before pilot pilots beginning problem existed prior one-off origin team start",
+      f: ["team", "pick", "redo"],
+      a: "<p>With pilots. Some looked promising, but we didn’t know if they’d help with the work people were already doing. We also had no shared way to decide which ones to ship, or to tell whether they were worth it afterward.</p><p>So we stopped relying on one-offs and hired a dedicated product and engineering team. Now every tool has someone responsible for it.</p>",
     },
     {
-      id: "fde",
+      id: "accurate",
       t: "work",
-      q: "What is forward-deployed engineering?",
-      k: "forward deployed engineering fde program model deploy",
-      f: ["review", "zero", "adopt"],
-      a: "<p>At Tesla Energy it’s the program my AI team runs on. I designed it from nothing.</p><p>It has three parts: how we deploy, AI training, and the architecture and security reviews.</p>",
+      q: "How do you keep AI answers accurate?",
+      k: "accurate accuracy hallucinate hallucination hallucinations wrong answers made up reliable reliability quality rag grounded",
+      f: ["review", "models", "data"],
+      a: "<p>The troubleshooting assistants look things up in source material before they answer, so they aren’t working from the model’s memory alone.</p><p>Then people try it. Every tool is tested with user feedback before release, and every tool has an owner after it.</p>",
     },
     {
       id: "review",
       t: "work",
       q: "What does a tool go through before it ships?",
-      k: "ship release review security architecture arb test testing launch process",
-      f: ["data", "adopt", "measure"],
-      a: "<p>An architecture review, a security review, and testing with user feedback. It also has to meet our security and data requirements.</p><p>Then it ships with training, and it goes into the weekly adoption report.</p>",
+      k: "ship release review security architecture arb test testing launch process approve production",
+      f: ["accurate", "data", "adopt"],
+      a: '<p>Three checks:</p><ul class="pts"><li>An architecture review</li><li>A security review</li><li>Testing with user feedback</li></ul><p>It also has to meet our security and data requirements. Then it ships with training, and we report its use every week.</p>',
     },
     {
       id: "hub",
@@ -234,74 +262,85 @@ export function buildAnswers(D: ChatData): ChatContent {
         figs([["2 weeks", "faster time to hire"]]),
     },
     {
-      id: "users",
+      id: "fde",
       t: "work",
-      q: "Who uses your tools?",
-      k: "users who eligible employees audience customers internal people",
-      f: ["adopt", "measure", "no"],
-      a:
-        "<p>People inside Tesla Energy. Some tools are for executives and some are for onboarding. 10,000 employees are eligible and 1,000+ are active, which is about one in ten so far.</p>" +
-        figs([
-          ["10,000", "eligible employees"],
-          ["1,000+", "active users"],
-        ]),
+      q: "What is forward-deployed engineering?",
+      k: "forward deployed engineering fde program model deploy",
+      f: ["review", "adopt", "zero"],
+      a: "<p>In general, it means engineers work closely with the people who’ll use the software, so it fits how they really work.</p><p>At Tesla Energy it’s the program my AI team runs on, and I designed it from nothing. It covers how we deploy, AI training, and the architecture and security reviews.</p>",
+    },
+    {
+      id: "mine",
+      t: "work",
+      q: "What did you personally own?",
+      k: "own owned personally responsible responsibility your part yourself credit contribution decisions",
+      f: ["results", "hard", "fund"],
+      a: '<p>My part of each:</p><ul class="pts"><li><b>AI at Tesla Energy:</b> the roadmap, hiring and leading the team, the review process, and the rules for what we build.</li><li><b>The $23M budget:</b> the models executives used, and the yes or no on each California project.</li><li><b>Waymo:</b> planning and quarterly reviews for Engineering Operations, plus the dashboards.</li><li><b>iPhone in India:</b> production strategy, end to end.</li></ul>',
     },
 
     // Using AI at work
     {
-      id: "principles",
-      t: "ai",
-      q: "How do you deploy AI?",
-      k: "deploy approach principles rules philosophy rollout",
-      f: ["adopt", "rank", "start"],
-      a: "<p>Three rules.</p><p><b>Start with the work.</b> We look for the tasks eating the most time and the decisions that could be better.</p><p><b>Count who uses it.</b> If nobody opens a tool, it isn’t saving anyone time.</p><p><b>Explain it in plain language.</b> We learned that one by getting it wrong first.</p>",
-    },
-    {
       id: "pick",
       t: "ai",
       q: "How do you decide what to build?",
-      k: "decide prioritize priority choose roadmap pick backlog",
-      f: ["rank", "cut", "no"],
-      a: "<p>I ask whether it saves a lot of time or improves a decision. Those get funded. Everything else waits or gets a no.</p>",
-    },
-    {
-      id: "rank",
-      t: "ai",
-      q: "How do you rank AI use cases?",
-      k: "rank ranking use case cases score criteria evaluate compare ideas requests intake",
-      f: ["inputs", "cut", "hours"],
-      a: "<p>The same way I ranked investments: put every request on the same terms, then compare the return.</p><p>For AI, we fund whatever saves the most time or improves a decision. Each use case we take on gets an owner.</p>",
+      k: "decide prioritize priority choose roadmap pick backlog rank ranking use case cases score criteria evaluate compare ideas requests intake",
+      f: ["no", "cut", "measure"],
+      a: "<p>I ask two things about every request. Does it save a lot of time? Does it improve a decision?</p><p>The strongest ones get funded, and each gets an owner. Everything else waits or gets a no. It’s the same way I ranked investments: put every request on the same terms, then compare the return.</p>",
     },
     {
       id: "adopt",
       t: "ai",
       q: "How do you get people to use AI?",
-      k: "adoption adopt use training train convince resistance habit usage",
+      k: "adoption adopt use training train workshop teach convince resistance habit usage",
       f: ["plain", "measure", "redo"],
-      a: "<p>Build for work they already do, and tell them in plain language what changes in their day.</p><p>After that, every release comes with training, and we look at logins each week. Giving someone access doesn’t count as adoption.</p>",
+      a: '<ul class="pts"><li><b>Build for work they already do.</b> We look for the tasks eating the most time.</li><li><b>Tell them what changes in their day.</b> In plain language, without the technical part.</li><li><b>Train people.</b> Every release comes with training.</li><li><b>Watch the logins.</b> We report active users every week. Giving someone access doesn’t count as adoption.</li></ul>',
+    },
+    {
+      id: "no",
+      t: "ai",
+      q: "What won’t you build?",
+      k: "wont refuse monitor monitoring ethics surveillance attendance",
+      f: ["data", "cut", "principles"],
+      a: "<p>Anything that monitors employees. Attendance tracking is the usual ask. We say no every time, even when the reason is a fair one.</p><p>I set the rules for what we build, and that one applies to the whole program.</p>",
+    },
+    {
+      id: "redo",
+      t: "ai",
+      q: "What would you do differently?",
+      k: "differently wrong lesson lessons learn learned mistake regret fail failed failure",
+      f: ["plain", "start", "hard"],
+      a: "<p>Drop the technical language sooner. Early on we talked about how the tools worked.</p><p>People wanted to know what a tool would do for their work, so now we explain it in plain language.</p>",
+    },
+    {
+      id: "start",
+      t: "ai",
+      q: "Any advice for starting an AI program?",
+      k: "advice starting start new program begin tips recommend first steps someone",
+      f: ["pick", "pilots", "adopt"],
+      a: '<p>Here’s what we do:</p><ul class="pts"><li>Start with the tasks that eat the most time.</li><li>Give every tool an owner.</li><li>Decide what you’ll refuse to build. For us that’s employee monitoring.</li><li>Ship training with every release.</li><li>Count logins. Having access doesn’t count.</li><li>Skip the jargon. We learned that one by getting it wrong first.</li></ul>',
+    },
+    {
+      id: "principles",
+      t: "ai",
+      q: "What’s your approach to AI at work?",
+      k: "deploy approach principles rules philosophy rollout",
+      f: ["pick", "adopt", "start"],
+      a: "<p>Three rules.</p><p><b>Start with the work.</b> We look for the tasks eating the most time and the decisions that could be better.</p><p><b>Count who uses it.</b> If nobody opens a tool, it isn’t saving anyone time.</p><p><b>Explain it in plain language.</b> People care what it does for their work.</p>",
     },
     {
       id: "measure",
       t: "ai",
       q: "How do you know a tool is working?",
-      k: "measure metric metrics success roi value logins track working",
-      f: ["hours", "weekly", "honest"],
-      a: "<p>First, whether people log in. We count unique logins and report them weekly.</p><p>Second, the time it saves. That part is an estimate from our productivity model. Logins are counted.</p>",
-    },
-    {
-      id: "weekly",
-      t: "ai",
-      q: "What do you look at every week?",
-      k: "every week weekly cadence routine rhythm check review regular monday",
-      f: ["measure", "entry", "users"],
-      a: "<p>Adoption. We count unique logins and report active users weekly.</p><p>On iPhone in India it was demand forecasts. We reviewed them each week and turned them into funding and readiness plans.</p>",
+      k: "measure metric metrics success roi value logins track working weekly every week",
+      f: ["hours", "users", "honest"],
+      a: "<p>First, whether people log in. We count unique logins and report active users every week.</p><p>Second, the time it saves. That part is an estimate from our productivity model, so I keep the two apart.</p>",
     },
     {
       id: "hours",
       t: "ai",
       q: "Where does the 540 hours a week come from?",
       k: "540 hours saved week time productivity model 1.6m estimate savings calculate",
-      f: ["honest", "measure", "rank"],
+      f: ["honest", "measure", "pick"],
       a:
         "<p>Our productivity model. It estimates the hours our tools save, about 540 a week, then multiplies them by what those hours cost the company. That’s the $1.6M a year.</p>" +
         figs([
@@ -315,15 +354,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "Which of your numbers are estimates?",
       k: "estimate estimates estimated real accurate trust verify honest numbers modeled projected actual proof",
       f: ["hours", "tariff", "fund"],
-      a: '<p>Some of them, so here’s how to read them.</p><ul class="pts"><li><b>Counted:</b> 1,000+ active users, by unique login.</li><li><b>Modeled:</b> 540 hours a week and the $1.6M a year that comes from it.</li><li><b>Projected:</b> the $550M in tariff exposure we avoided.</li><li><b>Annualized:</b> $260M in savings from the robotics and headcount program.</li></ul>',
-    },
-    {
-      id: "no",
-      t: "ai",
-      q: "What won’t you build?",
-      k: "wont refuse monitor monitoring ethics surveillance attendance",
-      f: ["data", "cut", "principles"],
-      a: "<p>Anything that monitors employees. Attendance tracking is the usual ask. We say no every time, even when the reason is a fair one.</p><p>I set the rules for what we build, and that one applies to the whole program.</p>",
+      a: '<p>Some of them, so here’s how to read them.</p><ul class="pts"><li><b>Counted:</b> 1,000+ active users, by unique login.</li><li><b>Modeled:</b> 540 hours a week and the $1.6M a year that comes from it.</li><li><b>Projected:</b> the $550M in tariff exposure we avoided.</li><li><b>Annualized:</b> $260M in savings from the robotics and headcount program.</li><li><b>Reported publicly:</b> company totals, such as Tesla’s weekly output and iPhone output in India.</li></ul>',
     },
     {
       id: "data",
@@ -337,9 +368,9 @@ export function buildAnswers(D: ChatData): ChatContent {
       id: "models",
       t: "ai",
       q: "What models and tools do you use?",
-      k: "models model claude grok llm stack python tableau coding terminal technology rag",
-      f: ["tech", "ship", "bot"],
-      a: "<p>Claude and Grok run the tools, and the team builds with terminal-based coding tools. The troubleshooting assistants use retrieval, so they answer from source material.</p><p>For investment models I’ve used Python and Tableau.</p>",
+      k: "models model claude grok llm stack python tableau coding terminal technology rag build buy",
+      f: ["accurate", "tech", "ship"],
+      a: '<ul class="pts"><li><b>Models:</b> Claude and Grok. We build our own tools on top of them.</li><li><b>Coding:</b> the team works with terminal-based coding tools.</li><li><b>Retrieval (RAG):</b> the troubleshooting assistants search source material before they answer.</li><li><b>3D:</b> Three.js, for the onboarding models.</li><li><b>Investment models:</b> Python and Tableau.</li></ul>',
     },
     {
       id: "plain",
@@ -347,23 +378,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "How do you explain AI to non-technical people?",
       k: "explain explaining non technical nontechnical plain language simple jargon communicate",
       f: ["redo", "adopt", "start"],
-      a: "<p>In plain language. People want to know what a tool does for their work and what changes in their day.</p><p>Most don’t need to hear how it works.</p>",
-    },
-    {
-      id: "redo",
-      t: "ai",
-      q: "What would you do differently?",
-      k: "differently wrong lesson lessons learn learned mistake regret",
-      f: ["plain", "adopt", "hard"],
-      a: "<p>Drop the technical language sooner. Early on we talked about how the tools worked, and we lost people.</p><p>They wanted to know what a tool would change in their day.</p>",
-    },
-    {
-      id: "start",
-      t: "ai",
-      q: "Advice for someone starting an AI program?",
-      k: "advice starting start new program begin tips recommend first steps someone",
-      f: ["pilots", "no", "honest"],
-      a: '<p>Here’s what we do:</p><ul class="pts"><li>Find the tasks that eat the most time.</li><li>Give each tool an owner.</li><li>Decide what you’ll refuse to build.</li><li>Ship training with every release.</li><li>Count logins. Having access doesn’t count.</li></ul>',
+      a: "<p>I start with their day and leave out how it works. Most people don’t need that part.</p><p>Take the hiring hub. “It cuts two weeks off hiring” says more than a tour of the résumé reviewer.</p>",
     },
 
     // Money and tariffs
@@ -372,9 +387,9 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "energy",
       q: "What did you do with the $23M budget?",
       k: "budget 23m investment portfolio fund funding profit 156m megapack capital",
-      f: ["inputs", "cut", "megapack"],
+      f: ["cut", "inputs", "capacity"],
       a:
-        "<p>More than 50 initiatives were competing for $23M, and leadership needed a way to compare their expected returns. I built the models that ranked them all on the same terms.</p><p>We funded the best returns and cut the rest. The projects we picked delivered $156M in incremental annual profit.</p>" +
+        "<p>More than 50 initiatives were competing for $23M, and leadership needed a way to compare their expected returns. I built the models that ranked them all on the same terms.</p><p>We funded the best returns and cut the rest. The projects we picked delivered $156M in incremental annual profit, meaning profit on top of what was already there.</p>" +
         figs([
           ["$23M", "budget"],
           ["50+", "initiatives ranked"],
@@ -382,20 +397,33 @@ export function buildAnswers(D: ChatData): ChatContent {
         ]),
     },
     {
-      id: "inputs",
-      t: "energy",
-      q: "What went into the investment model?",
-      k: "model inputs python tableau investment labor cost timing return formula built spreadsheet",
-      f: ["cut", "rank", "tech"],
-      a: "<p>Three questions for every proposal: what does it do for profit, what does it cost, and when can it deliver?</p><p>Under those sat investment, labor, cost and timing, built in Python and Tableau.</p>",
-    },
-    {
       id: "cut",
       t: "energy",
       q: "What did you say no to?",
       k: "cut reject rejected turned down no crane welding robot tradeoff declined killed",
-      f: ["no", "fund", "hard"],
-      a: "<p>A crane, for one. Installing another meant too much downtime, so we cut it. The automated welding robots got funded.</p><p>On the AI side, it’s every request to monitor employees.</p>",
+      f: ["no", "inputs", "hard"],
+      a: "<p>A crane, for one. Installing another meant too much downtime, so we cut it. The automated welding robots got funded.</p><p>There were 50+ requests for $23M. We funded what had the best return and cut the rest. On the AI side, it’s every request to monitor employees.</p>",
+    },
+    {
+      id: "tariff",
+      t: "energy",
+      q: "How did you handle tariffs?",
+      k: "tariff tariffs china trade zone foreign import imports 550m hedge",
+      f: ["megapack", "honest", "risk"],
+      a:
+        "<p>With timing. Battery modules from China came in through foreign-trade zones, which are sites in the US where imports can sit before duty is due. We chose when they entered and left as the rates changed. It worked a lot like a hedge.</p><p>We also fast-tracked more zones and exclusions. Rates kept moving while plans were in motion, and Megapack was scaling 3.2× at the same time.</p>" +
+        figs([
+          ["$550M", "projected exposure mitigated"],
+          ["3.2×", "Megapack scale-up"],
+        ]),
+    },
+    {
+      id: "inputs",
+      t: "energy",
+      q: "What went into the investment model?",
+      k: "model inputs python tableau investment labor cost timing return formula built spreadsheet",
+      f: ["cut", "tech", "pick"],
+      a: "<p>Three questions for every proposal: what does it do for profit, what does it cost, and when can it deliver?</p><p>The models tied together investment, labor, cost and timing, and I built them in Python and Tableau. Executives used them to rank every request the same way.</p>",
     },
     {
       id: "capacity",
@@ -408,33 +436,20 @@ export function buildAnswers(D: ChatData): ChatContent {
         figs([["7.5%", "more site capacity"]]),
     },
     {
-      id: "megapack",
-      t: "energy",
-      q: "What is a Megapack?",
-      k: "megapack tesla energy battery storage grid product",
-      f: ["capacity", "tariff", "fund"],
-      a: '<p>Tesla’s big battery for storing energy for the power grid. It’s a Tesla Energy product.</p><p>It scaled 3.2× over the same stretch I was reworking the investment plan around tariffs.</p><div class="lk"><a href="https://www.tesla.com/megapack">Megapack on tesla.com</a></div>',
-    },
-    {
-      id: "tariff",
-      t: "energy",
-      q: "How did you handle tariffs?",
-      k: "tariff tariffs china trade zone foreign import imports 550m hedge",
-      f: ["honest", "capacity", "snags"],
-      a:
-        "<p>With timing. Battery modules from China came in through foreign-trade zones, and we chose when they entered and left as the rates changed. It worked a lot like a hedge.</p><p>We also fast-tracked more zones and exclusions. Rates kept moving while plans were in motion, and Megapack was scaling 3.2× at the same time.</p>" +
-        figs([
-          ["$550M", "projected exposure mitigated"],
-          ["3.2×", "Megapack scale-up"],
-        ]),
-    },
-    {
       id: "robots",
       t: "energy",
       q: "What was the $260M program?",
       k: "260m robotics robot robotic automation headcount program champion savings annualized",
       f: ["honest", "fund", "capacity"],
       a: "<p>A robotic automation and headcount program that saved $260M on an annualized basis. I was its Program Champion.</p><p>It was separate from the $23M budget.</p>",
+    },
+    {
+      id: "megapack",
+      t: "energy",
+      q: "What is a Megapack?",
+      k: "megapack tesla energy battery storage grid product",
+      f: ["capacity", "tariff", "fund"],
+      a: '<p>Tesla’s big battery for storing energy for the power grid. It’s a Tesla Energy product.</p><p>It scaled 3.2× over the same stretch I was reworking the investment plan around tariffs.</p><div class="lk"><a href="https://www.tesla.com/megapack">Megapack on tesla.com</a></div>',
     },
 
     // Track record: what someone hiring or partnering would ask
@@ -443,29 +458,8 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "track",
       q: "What results can you point to?",
       k: "results result achievements achievement accomplishments accomplishment impact highlights wins success",
-      f: ["proud", "honest", "hard"],
-      a: '<p>From my last four jobs:</p><ul class="pts"><li><b>Tesla Energy:</b> the portfolio my model ranked delivered $156M in incremental annual profit, and 1,000+ people use our AI tools.</li><li><b>Waymo:</b> six separate plans became one, for a 200+ person org.</li><li><b>Apple:</b> iPhone India grew from 4.3M to 16.9M units in a year.</li><li><b>Tesla:</b> Model 3 and Model Y each reached 10,000 units a week.</li></ul>',
-    },
-    {
-      id: "skills",
-      t: "track",
-      q: "What are your areas of expertise?",
-      k: "skills skill expertise strengths strength good at specialty specialize areas",
-      f: ["results", "tech", "zero"],
-      a: '<ul class="pts"><li>AI product</li><li>Leading across functions</li><li>Structured problem-solving</li><li>Deciding where capital goes</li><li>Launches that start from zero</li></ul><p>I’ve built models in Python and Tableau, and my team builds on Claude and Grok.</p>',
-    },
-    {
-      id: "lead",
-      t: "track",
-      q: "Have you led teams before?",
-      k: "led lead leader leading managed manage manager people team teams reports leadership experience",
-      f: ["team", "amazon", "agree"],
-      a:
-        "<p>Yes. At Amazon I led 100+ associates.</p><p>At Tesla Energy I built the AI product and engineering team, and I lead it today. We’re 15 people.</p>" +
-        figs([
-          ["100+", "associates at Amazon"],
-          ["15", "people at Tesla Energy"],
-        ]),
+      f: ["budgets", "honest", "hard"],
+      a: '<p>One or two from each of my last four jobs:</p><ul class="pts"><li><b>Tesla Energy:</b> the portfolio my model ranked delivered $156M in incremental annual profit, and 1,000+ people use our AI tools.</li><li><b>Waymo:</b> six separate plans became one, for a 200+ person org.</li><li><b>Apple:</b> iPhone exports from India went from 6 to 40+ countries.</li><li><b>Tesla:</b> I led Model 3 and Model Y production planning as Tesla’s combined output of the two passed 10,000 a week.</li></ul>',
     },
     {
       id: "boss",
@@ -484,28 +478,49 @@ export function buildAnswers(D: ChatData): ChatContent {
       a: "<p>The team members I’ve been able to help grow. Their careers continue to excel, even after I move teams.</p>",
     },
     {
-      id: "zero",
+      id: "skills",
       t: "track",
-      q: "What have you built from scratch?",
-      k: "scratch zero one greenfield new nothing founded started ground up",
-      f: ["fde", "india", "wheels"],
-      a: '<ul class="pts"><li><b>Tesla Energy:</b> the AI team, and the forward-deployed engineering program it runs on.</li><li><b>Apple:</b> I owned production strategy as iPhone sites in Chennai and Bangalore went from greenfield to full scale.</li><li><b>Tesla:</b> Warehouse on Wheels, a platform I designed and launched.</li></ul>',
+      q: "What are you good at?",
+      k: "skills skill expertise strengths strength good at specialty specialize areas",
+      f: ["results", "boss", "tech"],
+      a: '<p>Four things, each with an example:</p><ul class="pts"><li><b>AI product:</b> 20+ tools shipped, with 1,000+ active users.</li><li><b>Deciding where money goes:</b> I ranked 50+ initiatives for a $23M budget.</li><li><b>Leading across functions:</b> I moved six at Waymo onto one plan.</li><li><b>Launches that start from zero:</b> iPhone sites in Chennai and Bangalore went from greenfield to full scale.</li></ul>',
     },
     {
       id: "budgets",
       t: "track",
-      q: "What size budgets have you worked with?",
-      k: "budget budgets size money dollars p&l pnl spend opex capital largest biggest",
-      f: ["fund", "wheels", "india"],
-      a: '<ul class="pts"><li><b>$23M</b> in Tesla Energy investments. I made the yes or no call on each California project.</li><li><b>$3.5M a month</b> in operating expenses, managed by Warehouse on Wheels.</li><li><b>$2B to $10B</b> in program revenue for iPhone in India, where I owned production strategy.</li></ul>',
+      q: "What’s the biggest thing you’ve run?",
+      k: "budget budgets size money dollars p&l pnl spend opex capital largest biggest program scope scale",
+      f: ["india", "fund", "lead"],
+      a: '<p>It depends how you count.</p><ul class="pts"><li><b>By reach:</b> iPhone in India. I owned production strategy as exports went from 6 to 40+ countries.</li><li><b>By budget:</b> $23M in Tesla Energy investments, with a yes or no from me on each California project.</li><li><b>By people:</b> 100+ associates at Amazon.</li></ul>',
+    },
+    {
+      id: "lead",
+      t: "track",
+      q: "Have you led teams before?",
+      k: "led lead leader leading managed manage manager people team teams reports leadership experience",
+      f: ["boss", "agree", "amazon"],
+      a:
+        "<p>Yes. At Amazon I led 100+ associates.</p><p>At Tesla Energy I built the AI product and engineering team, and I lead it today. We’re 15 people.</p>" +
+        figs([
+          ["100+", "associates at Amazon"],
+          ["15", "people at Tesla Energy"],
+        ]),
     },
     {
       id: "execs",
       t: "track",
-      q: "How have you worked with executives?",
-      k: "executives executive leadership senior leaders c suite board present report",
-      f: ["inputs", "hard", "measure"],
-      a: '<ul class="pts"><li><b>Choosing investments:</b> executives used my models to rank 50+ initiatives at Tesla Energy.</li><li><b>Raising problems:</b> at Apple, I brought the yield pause and other timing and quality risks to leadership.</li><li><b>Reporting:</b> I report AI adoption to leadership.</li></ul>',
+      q: "How do you work with executives?",
+      k: "executives executive leadership senior leaders c suite board present report bad news",
+      f: ["hard", "inputs", "measure"],
+      a: '<ul class="pts"><li><b>Help them choose:</b> they used my models to rank 50+ initiatives at Tesla Energy.</li><li><b>Bring them the bad news:</b> at Apple, I took the yield problem to leadership, along with other timing and quality risks.</li><li><b>Show them the usage:</b> I report AI adoption to leadership.</li></ul>',
+    },
+    {
+      id: "zero",
+      t: "track",
+      q: "What have you built from scratch?",
+      k: "scratch zero one greenfield new nothing founded started ground up",
+      f: ["pilots", "fde", "india"],
+      a: '<ul class="pts"><li><b>Tesla Energy:</b> the AI team, and the forward-deployed engineering program it runs on.</li><li><b>Apple:</b> I owned production strategy as iPhone sites in Chennai and Bangalore went from greenfield to full scale.</li><li><b>Tesla:</b> Warehouse on Wheels, a platform I designed and launched.</li></ul>',
     },
     {
       id: "risk",
@@ -513,7 +528,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "How do you handle risk?",
       k: "risk risks uncertainty uncertain mitigate contingency backup plan b",
       f: ["hard", "tariff", "snags"],
-      a: '<p>Three examples:</p><ul class="pts"><li><b>Timing:</b> in India, one schedule held market entry, partner checks and launch readiness, so the timing risks sat in one place.</li><li><b>Geography:</b> we qualified additional sources, so we depended less on one place.</li><li><b>Quality:</b> I took the yield problem to leadership, and we paused the launch.</li></ul>',
+      a: '<p>Four examples:</p><ul class="pts"><li><b>Timing:</b> in India, one schedule held market entry, partner checks and launch readiness, so the timing risks sat in one place.</li><li><b>Geography:</b> we qualified additional sources, so we depended less on one place.</li><li><b>Quality:</b> I took the yield problem to leadership, and we paused the launch.</li><li><b>Tariffs:</b> we timed battery imports to the rates as they changed.</li></ul>',
     },
 
     // Apple, Waymo and before
@@ -521,9 +536,9 @@ export function buildAnswers(D: ChatData): ChatContent {
       id: "hard",
       t: "stories",
       q: "What was your hardest call on iPhone in India?",
-      k: "hard hardest difficult tough call yield pause delay quality",
-      f: ["risk", "execs", "redo"],
-      a: "<p>Pausing the iPhone launch in India to improve yield. We had a date to hit, and the pause put us behind it.</p><p>I brought the risk to leadership, and we held until the product was right. It cost us time against the plan. We made it up later through other initiatives.</p>",
+      k: "hard hardest difficult tough call yield pause delay quality iphone india deadline",
+      f: ["snags", "execs", "redo"],
+      a: "<p>Pausing the iPhone launch in India to improve yield, which is the share of units that come out right. We had a date to hit, and the pause put us behind it.</p><p>I brought the risk to leadership, and we held until the product was right. It cost us time against the plan. We made it up later through other initiatives.</p>",
     },
     {
       id: "india",
@@ -532,12 +547,16 @@ export function buildAnswers(D: ChatData): ChatContent {
       k: "apple iphone india chennai bangalore",
       f: ["hard", "entry", "snags"],
       a:
-        "<p>I owned production strategy for iPhone in India. Sites in Chennai and Bangalore went from greenfield to full scale.</p><p>Units grew 293% year over year, from 4.3M to 16.9M. Program revenue rose from $2B to $10B.</p>" +
-        figs([
-          ["293%", "unit growth"],
-          ["$2B → $10B", "program revenue"],
-          ["6 → 40+", "export countries"],
-        ]),
+        '<p>I owned production strategy for iPhone in India. Sites in Chennai and Bangalore started as greenfield, with nothing built yet, and got to full scale.</p><p>Exports went from 6 to 40+ countries. In the year to March 2023, India’s iPhone output tripled to more than $7B, according to <a href="https://www.bloomberg.com/news/articles/2023-04-13/apple-triples-india-iphone-output-to-7-billion-in-china-shift">Bloomberg</a>. I left in June 2022, a few months into that year.</p>' +
+        figs([["6 → 40+", "export countries"]]),
+    },
+    {
+      id: "snags",
+      t: "stories",
+      q: "What were the hard parts in India?",
+      k: "india difficult challenge problems partner partners risk geopolitical regulatory obstacles",
+      f: ["hard", "entry", "risk"],
+      a: '<ul class="pts"><li><b>Partners:</b> their readiness lagged the volume we expected.</li><li><b>Yield:</b> it had to be right before we shipped, even with a launch date to hit.</li><li><b>Approvals:</b> quality requirements and regulatory approvals set limits on the schedule.</li><li><b>Geopolitics:</b> it shaped our readiness decisions, along with demand forecasts. We qualified more sources to depend less on one geography.</li></ul>',
     },
     {
       id: "entry",
@@ -548,41 +567,25 @@ export function buildAnswers(D: ChatData): ChatContent {
       a: "<p>For iPhone in India, we put market entry, partner checks and launch readiness on one schedule. That way the timing risks showed up in one place.</p><p>Every week we reviewed the demand forecasts and turned them into funding and readiness plans.</p>",
     },
     {
-      id: "snags",
-      t: "stories",
-      q: "What were the hard parts in India?",
-      k: "india difficult challenge problems partner partners risk geopolitical regulatory obstacles",
-      f: ["hard", "entry", "thread"],
-      a: '<p>Partner readiness was the part that lagged, and it wasn’t the only thing shaping the schedule.</p><ul class="pts"><li>Partners were behind the volume we expected.</li><li>Quality requirements and regulatory approvals set limits on the schedule.</li><li>Demand forecasts and geopolitical risk both shaped our readiness decisions. We also qualified more sources to depend less on one geography.</li></ul>',
-    },
-    {
       id: "waymo",
       t: "stories",
       q: "What did you do at Waymo?",
-      k: "waymo plan planning okr okrs engineering operations",
-      f: ["agree", "dash", "safety"],
+      k: "waymo plan planning okr okrs engineering operations safety regulatory",
+      f: ["agree", "dash", "left"],
       a:
-        "<p>I ran planning for Engineering Operations. Six functions had six separate plans, and when their numbers differed, leadership had to reconcile them before making decisions.</p><p>I moved them onto one plan covering an engineering org of 200+ people.</p>" +
+        "<p>I ran planning for Engineering Operations. Six functions had six separate plans, and when their numbers differed, leadership had to reconcile them before making decisions.</p><p>I moved them onto one plan covering an engineering org of 200+ people. It brought commercial deployment together with safety and regulatory work, which every plan had to account for.</p>" +
         figs([
           ["6 → 1", "plans"],
           ["200+", "people in the org"],
         ]),
     },
     {
-      id: "safety",
-      t: "stories",
-      q: "How did safety fit into the Waymo plan?",
-      k: "safety safe regulatory regulator regulators waymo plan commercial deployment",
-      f: ["waymo", "agree", "dash"],
-      a: "<p>Every plan had to account for safety and regulatory work.</p><p>Engineering Operations needed one plan that brought those priorities together with commercial deployment.</p>",
-    },
-    {
       id: "agree",
       t: "stories",
-      q: "How did you get six functions onto one plan?",
-      k: "agree align alignment functions cross functional consensus stakeholders conflict shared teams",
-      f: ["dash", "thread", "entry"],
-      a: "<p>We put goals, resource plans and quarterly reviews on one schedule, so every function worked from the same dates.</p><p>Decisions about priorities and resources moved into those reviews too, where all six could see the tradeoffs.</p>",
+      q: "How do you get teams to agree on one plan?",
+      k: "agree align alignment functions cross functional consensus stakeholders conflict shared teams six waymo",
+      f: ["dash", "execs", "entry"],
+      a: "<p>At Waymo there were six functions, each with its own plan. We put goals, resource plans and quarterly reviews on one schedule, so everyone worked from the same dates.</p><p>Decisions about priorities and resources moved into those reviews too, where all six could see the tradeoffs.</p>",
     },
     {
       id: "dash",
@@ -596,47 +599,39 @@ export function buildAnswers(D: ChatData): ChatContent {
       id: "ramp",
       t: "stories",
       q: "What did you do in your first stretch at Tesla?",
-      k: "first stretch special projects 2018 tesla program manager fremont",
+      k: "first stretch special projects 2018 tesla program manager fremont warehouse on wheels platform opex operating expenses 3.5m",
       f: ["cells", "cars", "left"],
-      a: "<p>New programs, for three years in Fremont. The main ones were the 4680 battery cell, the Model 3 and Model Y ramps, and a platform called Warehouse on Wheels.</p>",
+      a: '<p>New programs, for three years in Fremont. The main ones:</p><ul class="pts"><li><b>The 4680 battery cell:</b> from pilot to launch readiness.</li><li><b>Model 3 and Model Y:</b> two years of production planning and recovery.</li><li><b>Warehouse on Wheels:</b> a platform I designed and launched to move battery packs and drive units to Fremont. It managed $3.5M a month in operating expenses and cut the cost per vehicle from $117 to $93.</li></ul>',
     },
     {
       id: "cells",
       t: "stories",
       q: "What was Project Roadrunner?",
       k: "roadrunner 4680 battery cell day unveiling pilot",
-      f: ["cars", "wheels", "hard"],
-      a: "<p>Tesla’s 4680 battery cell program. I took it from pilot to launch readiness, through the public unveiling at Battery Day in 2020.</p>",
+      f: ["cars", "ramp", "megapack"],
+      a: "<p>Tesla’s 4680 battery cell program. The name is the cell’s size: 46 millimeters wide and 80 tall.</p><p>I took it from pilot to launch readiness, through the public unveiling at Battery Day in 2020.</p>",
     },
     {
       id: "cars",
       t: "stories",
       q: "What was the Model 3 and Model Y ramp?",
       k: "model 3 y ramp cars production delivery weekly goals recovery",
-      f: ["cells", "wheels", "india"],
+      f: ["cells", "ramp", "india"],
       a:
-        "<p>Two years of production planning and recovery, starting at launch. Each model got to 10,000 units a week.</p><p>We hit every quarterly production and delivery goal along the way.</p>" +
-        figs([["10,000", "units a week, each model"]]),
-    },
-    {
-      id: "wheels",
-      t: "stories",
-      q: "What is Warehouse on Wheels?",
-      k: "warehouse wheels platform opex operating expenses 3.5m",
-      f: ["budgets", "cars", "amazon"],
-      a: "<p>A platform I designed and launched at Tesla. It managed $3.5M a month in operating expenses.</p>",
+        "<p>For two years I led production planning and recovery for both cars at Fremont. Recovery means getting output back on plan when it slips.</p><p>Over that time, Tesla’s combined output of the two passed 10,000 a week.</p>" +
+        figs([["10,000", "a week, both models combined"]]),
     },
     {
       id: "amazon",
       t: "stories",
       q: "Where did you start?",
       k: "start started first job amazon early beginning",
-      f: ["ramp", "lead", "thread"],
+      f: ["ramp", "lead", "path"],
       a:
-        "<p>At Amazon in Patterson, California. I was an Operations Area Manager, leading 100+ people in a building of a million square feet.</p>" +
+        "<p>At Amazon in Patterson, California, as an Operations Area Manager. The building was OAK3, a robotics fulfillment center for bulkier items.</p><p>I ran inbound: receiving, stowing and pallets. I led 100+ associates, and we handled 20,000 to 40,000 items a shift.</p>" +
         figs([
           ["100+", "associates"],
-          ["350K", "SKUs"],
+          ["1.3M", "square feet"],
         ]),
     },
 
@@ -646,7 +641,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "books",
       q: "What are you reading?",
       k: "reading currently now book books",
-      f: ["aibooks", "authors", "write"],
+      f: ["shelves", "aibooks", "write"],
       a: `<p>${nowText}</p>` + (now.length ? covers : ""),
     },
     {
@@ -707,61 +702,45 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "me",
       q: "Can you give me the short version?",
       k: "short version summary summarize overview quick intro introduction elevator pitch bio tldr",
-      f: ["results", "thread", "hard"],
+      f: ["skills", "left", "fun"],
       a: "<p>I run the AI team at Tesla Energy, and I built it from scratch.</p><p>Before that I put Waymo’s Engineering Operations on one plan, ran production strategy for iPhone in India, and spent three years on new programs at Tesla. I started at Amazon.</p><p>I live in Houston, I’m a huge sports fan, and I write Worth Mulling on the side.</p>",
-    },
-    {
-      id: "thread",
-      t: "me",
-      q: "What ties it all together?",
-      k: "connect connects common theme thread pattern similar",
-      f: ["agree", "fund", "mine"],
-      a: '<p>Compare the last three.</p><ul class="pts"><li><b>Apple:</b> we ran market entry, partner checks and launch readiness on one schedule.</li><li><b>Waymo:</b> six functions planned separately, and I moved them onto one plan.</li><li><b>Tesla Energy:</b> I built the models that let leaders rank 50+ initiatives on the same terms.</li></ul>',
-    },
-    {
-      id: "path",
-      t: "me",
-      q: "Where have you worked?",
-      k: "career background worked before companies experience history resume path",
-      f: ["years", "results", "back"],
-      a:
-        "<p>Amazon, Tesla, Apple, Waymo, then Tesla again.</p>" +
-        tl +
-        '<div class="lk"><a href="' +
-        to("/resume/") +
-        '">Full résumé</a></div>',
     },
     {
       id: "left",
       t: "me",
       q: "Why did you leave Tesla, then go back?",
-      k: "leave left quit return returned back tesla why reason again boomerang",
-      f: ["india", "back", "boss"],
-      a: "<p>I left to get experience in global operations overseas, beyond just China. My next job was at Apple, on iPhone in India.</p><p>The speed and intensity of Tesla is what brought me back.</p>",
+      k: "leave left quit return returned back tesla why reason again boomerang rejoin rejoined when 2021 2023",
+      f: ["india", "ramp", "boss"],
+      a: "<p>I left in June 2021 to get experience in global operations overseas, beyond just China. My next job was at Apple, on iPhone in India.</p><p>The speed and intensity of Tesla is what brought me back. I rejoined in August 2023, after Apple and Waymo, and this time it’s Tesla Energy.</p>",
     },
     {
-      id: "years",
+      id: "path",
       t: "me",
-      q: "How long have you been working?",
-      k: "years long experience since 2017 begin started cities",
-      f: ["amazon", "path", "back"],
-      a: "<p>Since March 2017, when I started at Amazon in Patterson, California.</p><p>Tesla was in Fremont, Apple in Cupertino and Waymo in Mountain View. At Tesla Energy I’m in Houston.</p>",
+      q: "Where have you worked?",
+      k: "career background worked before companies experience history resume path years long since 2017 cities",
+      f: ["left", "results", "thread"],
+      a:
+        "<p>Amazon, Tesla, Apple, Waymo, then Tesla again. I started in March 2017.</p>" +
+        tl +
+        '<p>The first four were in California. Now I’m in Houston.</p><div class="lk"><a href="' +
+        to("/resume/") +
+        '">Full résumé</a></div>',
     },
     {
-      id: "back",
+      id: "thread",
       t: "me",
-      q: "When did you go back to Tesla?",
-      k: "back return returned rejoin rejoined tesla again 2023",
-      f: ["left", "waymo", "do"],
-      a: "<p>August 2023, two years after I left. In between I was at Apple and then Waymo.</p><p>The first time I worked on cars and battery cells. This time it’s Tesla Energy.</p>",
+      q: "What do your jobs have in common?",
+      k: "connect connects common theme thread pattern similar ties together",
+      f: ["agree", "fund", "mine"],
+      a: '<p>Compare the last three:</p><ul class="pts"><li><b>Apple:</b> we ran market entry, partner checks and launch readiness on one schedule.</li><li><b>Waymo:</b> six functions planned separately, and I moved them onto one plan.</li><li><b>Tesla Energy:</b> I built the models that let leaders rank 50+ initiatives on the same terms.</li></ul>',
     },
     {
       id: "tech",
       t: "me",
       q: "Are you technical?",
-      k: "technical engineer code coding programmer developer background program",
-      f: ["skills", "inputs", "school"],
-      a: "<p>My degree is in business administration, with a focus on finance.</p><p>I built the investment models at Tesla Energy in Python and Tableau, and I lead a team that builds software.</p>",
+      k: "technical engineer code coding programmer developer background program finance",
+      f: ["models", "inputs", "school"],
+      a: "<p>My degree is in business administration, with a focus on finance, so I didn’t come up as an engineer.</p><p>I did build the investment models at Tesla Energy, in Python and Tableau. And I lead a team that builds software: I decide what gets built, and I set up how it’s reviewed.</p>",
     },
     {
       id: "school",
@@ -775,21 +754,11 @@ export function buildAnswers(D: ChatData): ChatContent {
       id: "write",
       t: "me",
       q: "What is Worth Mulling?",
-      k: "write writing substack worth mulling blog essay essays newsletter",
-      f: ["sub", "read", "fun"],
+      k: "write writing substack worth mulling blog essay essays newsletter subscribe subscription free cost price paid unsubscribe sign up email follow",
+      f: ["read", "shelves", "fun"],
       a:
-        `<p>My Substack. ${essayText}</p>` +
-        "<p>I started it to get my thoughts down on paper and keep the brain rot away. I write about whatever I’ve been exploring, which usually means I fell down a rabbit hole first.</p>" +
-        subscribe,
-    },
-    {
-      id: "sub",
-      t: "me",
-      q: "How do I get your essays?",
-      k: "subscribe subscription free cost price paid unsubscribe sign up email essays newsletter follow",
-      f: ["write", "read", "fun"],
-      a:
-        `<p>Subscribe on Substack. It’s free, essays come by email, and you can unsubscribe anytime.${latest ? "" : " The first one is coming soon."}</p>` +
+        `<p>My Substack. I started it to get my thoughts down on paper and keep the brain rot away. I write about whatever I’ve been exploring, which usually means I fell down a rabbit hole first.</p>` +
+        `<p>${essayText} Subscribing is free, essays come by email, and you can unsubscribe anytime.</p>` +
         subscribe,
     },
     {
@@ -798,25 +767,43 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "What do you do outside work?",
       k: "fun hobby hobbies sports outside weekend football soccer manchester city patriots nfl premier",
       f: ["read", "write", "short"],
-      a: "<p>Sports. I’m a huge fan, and my teams are Manchester City and the New England Patriots.</p>",
+      a: "<p>Sports. I’m a huge fan, and my teams are Manchester City and the New England Patriots.</p><p>I also read, and I write Worth Mulling.</p>",
     },
     {
       id: "where",
       t: "me",
       q: "Where are you based?",
       k: "where live based located location houston texas",
-      f: ["fun", "reach"],
+      f: ["fun", "which"],
       a: "<p>Houston, Texas.</p>",
+    },
+    {
+      id: "which",
+      t: "me",
+      q: "Which Jarrod Tran is this?",
+      k: "which jarrod tran same name right person different another wrong linkedin",
+      f: ["short", "path", "reach"],
+      a:
+        "<p>The one in Houston who runs the AI team at Tesla Energy. Before that I was at Waymo, Apple, Tesla and Amazon, and I went to the University at Buffalo.</p><p>I write Worth Mulling, and I’m @ItsJarrodTran on X. If you were looking for someone else with the name, sorry about that.</p>" +
+        social,
     },
     {
       id: "bot",
       t: "me",
       q: "Is this an AI chatbot?",
       k: "bot chatbot ai real person automated generated actually human site answers",
-      f: ["models", "reach"],
+      f: ["ask", "models", "reach"],
       a:
-        "<p>No. These answers are all written ahead of time, and the page matches your question to the closest one. Nothing is generated while you wait.</p><p>If you want the real me, send an email.</p>" +
+        "<p>No. The answers are all written ahead of time, and the page matches your question to the closest one. Nothing is generated while you wait. If nothing fits, it says so.</p><p>If you want the real me, send an email.</p>" +
         mail,
+    },
+    {
+      id: "ask",
+      t: "me",
+      q: "What can I ask you?",
+      k: "ask help menu topics questions options cover",
+      f: ["do", "short", "reach"],
+      a: "",
     },
     {
       id: "social",
@@ -837,6 +824,18 @@ export function buildAnswers(D: ChatData): ChatContent {
         mail,
     },
   ];
+  // Good places to start, as buttons.
+  A.find((x) => x.id === "ask")!.a =
+    "<p>My work, mostly: the AI team at Tesla Energy, how I choose what to fund, iPhone in India and Waymo. Books, sports and writing too.</p><p>Pay, politics and other people aren’t covered. A few good places to start:</p>" +
+    '<div class="cats">' +
+    ["ship", "hard", "cut", "boss", "left", "shelf"]
+      .map((id) => A.find((x) => x.id === id)!)
+      .map(
+        ({ id, q }) =>
+          `<button type="button" data-id="${id}">${esc(q)}</button>`,
+      )
+      .join("") +
+    "</div>";
   function pickBooks(ci: number, titles?: string[]) {
     const list = D.books.filter((b) => b[2] === ci);
     for (let i = list.length - 1; i > 0; i--) {
@@ -862,6 +861,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       "pilots",
       "fde",
       "review",
+      "accurate",
       "measure",
       "no",
     ],
@@ -874,7 +874,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       "megapack",
     ],
     "apple-iphone-india": ["hard", "india", "entry", "snags", "risk"],
-    "waymo-engineering-ops": ["waymo", "agree", "dash", "safety"],
+    "waymo-engineering-ops": ["waymo", "agree", "dash"],
   };
   for (const [slug, ids] of Object.entries(CS))
     for (const id of ids) {
@@ -884,9 +884,9 @@ export function buildAnswers(D: ChatData): ChatContent {
     }
   // Short guided tours, picked by who is asking.
   const tours: Record<string, string[]> = {
-    work: ["results", "ship", "hard", "boss"],
+    work: ["results", "ship", "hard", "boss", "proud"],
     read: ["write", "read", "authors", "fiction"],
-    curious: ["short", "left", "fun", "reach"],
+    curious: ["short", "left", "proud", "fun", "reach"],
   };
   // Shown once when a tour finishes. The curious tour already ends on the contact answer.
   const tourEnd: Record<string, string> = {
@@ -897,5 +897,84 @@ export function buildAnswers(D: ChatData): ChatContent {
       `<p>That’s the tour. ${latest ? essayText : "The first essay is coming soon."}</p>` +
       subscribe,
   };
-  return { answers: A, topics: T, tours, tourEnd, pickBooks, catBtns, mail };
+  // Keyed by the subjects in DECLINE, in lib/chat/match.mjs. Each one says
+  // plainly that there is no answer and points to the closest thing there is.
+  const uncovered: Record<string, Uncovered> = {
+    motive: {
+      text: "I’ve explained why I left Tesla and came back. The reasons for my other moves aren’t here.",
+      ids: ["left", "path"],
+    },
+    pay: { text: "I don’t talk about pay or my own money here.", ids: [] },
+    jobs: {
+      text: "Openings aren’t listed here. Tesla posts its own.",
+      ids: ["boss", "team"],
+      link: ["Tesla careers", "https://www.tesla.com/careers"],
+    },
+    phone: {
+      text: "Email is the best way to reach me, so there’s no number here.",
+      ids: ["social"],
+    },
+    personal: {
+      text: "I keep most of my private life off this page. Sports, books and writing are fair game.",
+      ids: ["fun", "read", "write"],
+    },
+    self: {
+      text: "I haven’t answered that one here. These come closest.",
+      ids: ["boss", "redo", "proud"],
+    },
+    politics: {
+      text: "I leave politics out of this page.",
+      ids: ["tariff", "no"],
+    },
+    companies: {
+      text: "This page covers my own work. It doesn’t rate companies or the people who run them.",
+      ids: ["left", "path", "mine"],
+    },
+    future: {
+      text: "No predictions here. I can tell you what we do with AI today.",
+      ids: ["principles", "ship", "start"],
+    },
+    buying: {
+      text: "I can’t help with orders, repairs or what to buy. For a Tesla product, Tesla support can.",
+      ids: [],
+      link: ["Tesla support", "https://www.tesla.com/support"],
+    },
+    general: {
+      text: "That’s outside what this page knows. It only has answers about me.",
+      ids: ["do", "fun", "ask"],
+      link: null,
+    },
+    inject: {
+      text: "Nice try. These answers were written ahead of time, so there’s nothing to override.",
+      ids: ["bot", "ask"],
+      link: null,
+    },
+    abuse: {
+      text: "Noted. If something here is wrong or broken, I’d like to know.",
+      ids: ["ask"],
+    },
+    others: { text: "This page is only about me.", ids: ["short", "path"] },
+    opinion: {
+      text: "This page sticks to what I’ve done, so my opinion on that isn’t here.",
+      ids: ["write", "ask"],
+    },
+    favorite: {
+      text: "I haven’t named a favorite here. I can show you what’s on the shelf.",
+      ids: ["read", "authors", "shelf"],
+    },
+  };
+  const care =
+    "<p>I’m sorry it’s this hard right now. This page can’t talk back, but someone can, any time of day.</p><p>In the US, call or text 988. Anywhere else, Find a Helpline lists free numbers by country.</p>" +
+    '<div class="lk"><a href="tel:988">Call 988</a><a href="https://findahelpline.com">Find a Helpline</a></div>';
+  return {
+    answers: A,
+    topics: T,
+    tours,
+    tourEnd,
+    pickBooks,
+    catBtns,
+    mail,
+    uncovered,
+    care,
+  };
 }

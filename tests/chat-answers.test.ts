@@ -1,6 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildAnswers, escapeHtml } from "@/content/answers";
+import { buildAnswers, escapeHtml, movedAnswers } from "@/content/answers";
 import {
   findBannedFraming,
   getAnswerCopy,
@@ -14,6 +14,11 @@ const data = chatData();
 const content = buildAnswers(data);
 const ids = new Set(content.answers.map(({ id }) => id));
 const copy = getAnswerCopy();
+/** Replies to questions without an answer. Visitors read these too. */
+const replies = [
+  ...Object.entries(content.uncovered).map(([id, { text }]) => ({ id, text })),
+  { id: "care", text: content.care.replace(/<[^>]+>/g, " ") },
+];
 
 describe("chat answers", () => {
   it("gives every answer its own id, a topic and some text", () => {
@@ -42,12 +47,25 @@ describe("chat answers", () => {
     }
   });
 
+  it("points replies and folded answers at answers that exist", () => {
+    for (const [topic, { ids: offered }] of Object.entries(content.uncovered))
+      for (const id of offered)
+        expect(ids.has(id), `${topic} -> ${id}`).toBe(true);
+    for (const [from, to] of Object.entries(movedAnswers)) {
+      expect(ids.has(from), from).toBe(false);
+      expect(ids.has(to), `${from} -> ${to}`).toBe(true);
+    }
+  });
+
   // rule:banned-copy
   // rule:no-em-dashes
   it("has no banned phrase or long dash", () => {
     const phrases = loadBannedPhrases(path.resolve(__dirname, ".."));
     for (const { id, q, text } of copy) {
       expect(findPhraseHits(`${q} ${text}`, phrases), id).toEqual([]);
+    }
+    for (const { id, text } of replies) {
+      expect(findPhraseHits(text, phrases), id).toEqual([]);
     }
   });
 
@@ -59,10 +77,13 @@ describe("chat answers", () => {
         id,
       ).toEqual([]);
     }
+    for (const { id, text } of replies) {
+      expect(findBannedFraming(text), id).toEqual([]);
+    }
   });
 
   it("makes no claim about being available, and never links GitHub", () => {
-    const all = copy.map(({ text }) => text).join("\n");
+    const all = [...copy, ...replies].map(({ text }) => text).join("\n");
     expect(all).not.toMatch(/open to work|open to new|available for|relocat/i);
     expect(JSON.stringify(content.answers)).not.toContain(
       site.contact.github ?? "github.com/",

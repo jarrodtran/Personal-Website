@@ -274,6 +274,12 @@ export async function settleLayoutPage(
     (theme) => document.documentElement.classList.contains(theme),
     colorScheme,
   );
+  // The library shelf hides its off-screen books once its script runs. A busy
+  // machine can reach network idle before that, so wait for the first turn.
+  await page.waitForFunction(() => {
+    const book = document.querySelector<HTMLElement>("[data-shelf] > li");
+    return !book || book.style.getPropertyValue("--ry") !== "";
+  });
   if (textScale === 200) {
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "200%";
