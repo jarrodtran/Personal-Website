@@ -60,6 +60,8 @@ export interface SelectedWorkItem {
 export interface SiteContent {
   positioning: {
     name: string;
+    /** What the home page chat is called. JT is Jarrod’s initials and nickname. */
+    chatName: string;
     /** First line of the home headline. */
     headline: string;
     /** Second line of the home headline, above the chat. */
@@ -139,6 +141,7 @@ export interface SiteContent {
 export const site: SiteContent = {
   positioning: {
     name: "Jarrod Tran",
+    chatName: "ChatJT",
     headline: "Hi, I’m Jarrod.",
     invitation: "Ask me anything.",
     lede: "I run the AI team at Tesla Energy and write Worth Mulling on the side.",
@@ -419,7 +422,7 @@ export const site: SiteContent = {
       title: "Questions and answers",
       description:
         "Jarrod Tran answers questions about AI at Tesla Energy, his work at Apple and Waymo, his books and Worth Mulling.",
-      intro: "Everything the chat can tell you, written out.",
+      intro: "Everything ChatJT can tell you, written out.",
     },
     library: {
       title: "Library",

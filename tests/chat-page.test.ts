@@ -59,7 +59,7 @@ describe("chat on the built site", { timeout: 60_000 }, () => {
 
     await page.getByRole("link", { name: "Case studies" }).first().click();
     await page.waitForURL(/\/work\/$/);
-    await page.getByRole("link", { name: "Back to the chat" }).click();
+    await page.getByRole("link", { name: "Back to ChatJT" }).click();
     await ready(page);
     await expect
       .poll(() => page.locator("#log").textContent())
