@@ -9,9 +9,9 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources 5 0 R /Annots [<< /Type /Annot /Subtype /Link /Rect [105.53 700.50 201.69 709.20] /Border [0 0 0] /A << /Type /Action /S /URI /URI (mailto:jarrodtran@outlook.com) >> >> << /Type /Annot /Subtype /Link /Rect [209.20 700.50 309.73 709.20] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://www.linkedin.com/in/jarrodtran/) >> >> << /Type /Annot /Subtype /Link /Rect [317.23 700.50 375.25 709.20] /Border [0 0 0] /A << /Type /Action /S /URI /URI (https://jarrodtran.com) >> >>] >>
 endobj
 4 0 obj
-<< /Filter /FlateDecode /Length 8859 >>
+<< /Filter /FlateDecode /Length 8760 >>
 stream
-xР"o▌0.0667 0.0667 0.0667 rg
+x-"╥▌0.0667 0.0667 0.0667 rg
 BT /F1 26.00 Tf 1 0 0 1 48.00 735.00 Tm (Jarrod Tran) Tj ET
 0.0667 0.0667 0.0667 rg
 BT /F2 11.00 Tf 1 0 0 1 48.00 717.00 Tm (AI Product Leader | Enterprise AI, Strategy & Operations) Tj ET
@@ -30,137 +30,134 @@ BT /F2 9.00 Tf 1 0 0 1 309.73 702.00 Tm (   ) Tj ET
 0.3333 0.3333 0.3333 rg
 BT /F2 9.00 Tf 1 0 0 1 317.23 702.00 Tm (jarrodtran.com) Tj ET
 0.0667 0.0667 0.0667 rg
-BT /F1 11.00 Tf 1 0 0 1 48.00 673.00 Tm (Summary) Tj ET
+BT /F1 11.00 Tf 1 0 0 1 48.00 673.00 Tm (Experience) Tj ET
 0.8980 0.8980 0.8980 RG
 0.70 w
 48.00 669.00 m 564.00 669.00 l S
 0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 48.00 655.20 Tm (AI product leader who takes enterprise AI from pilot to daily use. At Tesla Energy, I built the forward-deployed) Tj ET
+BT /F1 10.50 Tf 1 0 0 1 48.00 648.00 Tm (Tesla Energy | Lead, AI Enablement & Factory Strategy) Tj ET
+0.3333 0.3333 0.3333 rg
+BT /F2 9.50 Tf 1 0 0 1 416.84 648.00 Tm (Houston, TX | Aug 2023 to Present) Tj ET
+0.3333 0.3333 0.3333 rg
+BT /F2 9.00 Tf 1 0 0 1 48.00 634.00 Tm (Rejoined Tesla in 2023 after Apple and Waymo.) Tj ET
+0.3333 0.3333 0.3333 rg
+BT /F1 9.00 Tf 1 0 0 1 48.00 619.50 Tm (AI enablement) Tj ET
 0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 48.00 642.40 Tm (engineering program and team behind 20+ production AI tools on Claude and Grok, with 1,000+ active users, and the) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 48.00 606.50 Tm (Х) Tj ET
 0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 48.00 629.60 Tm (investment model behind $156M in incremental annual profit. Earlier: iPhone India production strategy at Apple,) Tj ET
+BT /F2 9.75 Tf 1 0 0 1 61.00 606.50 Tm (Built Tesla Energy's forward-deployed engineering \(FDE\) and software engineering program for AI from nothing:) Tj ET
 0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 48.00 616.80 Tm (Engineering Operations planning at Waymo, and battery and vehicle programs at Tesla.) Tj ET
+BT /F2 9.75 Tf 1 0 0 1 61.00 594.10 Tm (deployment model, training, and architecture and security reviews. Hired the first 4 and grew the team to 15.) Tj ET
 0.0667 0.0667 0.0667 rg
-BT /F1 11.00 Tf 1 0 0 1 48.00 593.80 Tm (Experience) Tj ET
+BT /F2 10.00 Tf 1 0 0 1 48.00 580.30 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 580.30 Tm (Shipped 20+ production AI tools with 1,000+ active users, built on Claude and Grok models with terminal-based) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 567.90 Tm (coding tools and tested with user feedback: RAG-based troubleshooting assistants, an internal agent chat, a hiring) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 555.50 Tm (hub that cut time to hire by 2 weeks, and executive task automations.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 541.70 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 541.70 Tm (Own the roadmap for a program open to 10,000 eligible employees: rank use cases, assign owners, pair releases) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 529.30 Tm (with training and weekly adoption reports, and set the rules every tool has to meet.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 515.50 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 515.50 Tm (Freed an estimated 540 hours per week, worth $1.6M a year, by funding the tools that save the most time.) Tj ET
+0.3333 0.3333 0.3333 rg
+BT /F1 9.00 Tf 1 0 0 1 48.00 500.60 Tm (Strategy and investment) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 487.60 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 487.60 Tm (Built the Python and Tableau model executives used to rank 50+ initiatives for a $23M budget; the funded portfolio) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 475.20 Tm (delivered $156M in incremental annual profit. Ran a site investment adding 7.5% California Megapack capacity.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 461.40 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 461.40 Tm (Redesigned the Megapack investment plan, mitigating $550M in tariff exposure during a 3.2x scale-up. For modules) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 449.00 Tm (from China, timed foreign-trade zone entry and exit to tariff changes and fast-tracked more zones and exclusions.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 435.20 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 435.20 Tm (Program Champion for a separate headcount and robotics program that delivered $260M in annualized savings.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F1 10.50 Tf 1 0 0 1 48.00 413.80 Tm (Waymo | Strategy & Operations Manager) Tj ET
+0.3333 0.3333 0.3333 rg
+BT /F2 9.50 Tf 1 0 0 1 382.00 413.80 Tm (Mountain View, CA | Oct 2022 to May 2023) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 399.40 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 399.40 Tm (Moved six separately planned functions \(hardware, software, fleet, Product, Legal and Engineering\) onto one) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 387.00 Tm (Engineering Operations plan, with shared OKRs, resource plans and reviews for a 200+ person engineering org.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 373.20 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 373.20 Tm (Replaced manual and emailed reporting with dashboards and automations for fleet health and milestones.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F1 10.50 Tf 1 0 0 1 48.00 351.80 Tm (Apple | Strategic Operations Program Manager) Tj ET
+0.3333 0.3333 0.3333 rg
+BT /F2 9.50 Tf 1 0 0 1 405.22 351.80 Tm (Cupertino, CA | Jun 2021 to Jun 2022) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 337.40 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 337.40 Tm (Owned iPhone India production strategy, taking sites in Chennai and Bangalore from greenfield to full-scale) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 325.00 Tm (production and exports from 6 to 40+ countries. India's iPhone output tripled to $7B+ in the year to March 2023.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 311.20 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 311.20 Tm (Took a yield risk to leadership and paused the launch until the product was right, then made up the time.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F1 10.50 Tf 1 0 0 1 48.00 289.80 Tm (Tesla | Program Manager, Special Projects) Tj ET
+0.3333 0.3333 0.3333 rg
+BT /F2 9.50 Tf 1 0 0 1 411.03 289.80 Tm (Fremont, CA | Jun 2018 to Jun 2021) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 275.40 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 275.40 Tm (Took Project Roadrunner, Tesla's 4680 battery cell program, from pilot to launch readiness through its public) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 263.00 Tm (unveiling at Tesla's 2020 Battery Day.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 249.20 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 249.20 Tm (Led Model 3 and Model Y production planning and recovery at Fremont for two years, as Tesla's combined output of) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 236.80 Tm (the two passed 10,000 vehicles a week.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 223.00 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 223.00 Tm (Designed and launched Warehouse on Wheels, a $3.5M per month platform that moved battery packs and drive) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 210.60 Tm (units to Fremont around the clock, and cut its cost per vehicle from $117 to $93.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F1 10.50 Tf 1 0 0 1 48.00 189.20 Tm (Amazon | Operations Area Manager) Tj ET
+0.3333 0.3333 0.3333 rg
+BT /F2 9.50 Tf 1 0 0 1 405.23 189.20 Tm (Patterson, CA | Mar 2017 to Apr 2018) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 174.80 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 174.80 Tm (Ran inbound stow, receive and pallet operations at OAK3, a 1.3M sq ft Amazon Robotics non-sort fulfillment center,) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 162.40 Tm (leading 100+ associates who received and stowed 20,000 to 40,000 items a shift.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 10.00 Tf 1 0 0 1 48.00 148.60 Tm (Х) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 148.60 Tm (Used shift data to find the root causes of performance problems and put lasting fixes in place, and developed) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F2 9.75 Tf 1 0 0 1 61.00 136.20 Tm (associates for leadership roles.) Tj ET
+0.0667 0.0667 0.0667 rg
+BT /F1 11.00 Tf 1 0 0 1 48.00 111.80 Tm (Education) Tj ET
 0.8980 0.8980 0.8980 RG
 0.70 w
-48.00 589.80 m 564.00 589.80 l S
+48.00 107.80 m 564.00 107.80 l S
 0.0667 0.0667 0.0667 rg
-BT /F1 10.50 Tf 1 0 0 1 48.00 568.80 Tm (Tesla Energy | Lead, AI Enablement & Factory Strategy) Tj ET
-0.3333 0.3333 0.3333 rg
-BT /F2 9.50 Tf 1 0 0 1 416.84 568.80 Tm (Houston, TX | Aug 2023 to Present) Tj ET
-0.3333 0.3333 0.3333 rg
-BT /F2 9.00 Tf 1 0 0 1 48.00 554.80 Tm (Rejoined Tesla in 2023 after Apple and Waymo.) Tj ET
-0.3333 0.3333 0.3333 rg
-BT /F1 9.00 Tf 1 0 0 1 48.00 540.30 Tm (AI enablement) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 527.30 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 527.30 Tm (Architected Tesla Energy's forward-deployed engineering \(FDE\) and software engineering program for AI from) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 514.90 Tm (nothing: deployment model, AI training, architecture \(ARB\) and security reviews. Hired the first 4 and grew the team) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 502.50 Tm (to 15.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 488.70 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 488.70 Tm (Shipped 20+ production AI tools with 1,000+ active users, built on Claude and Grok models with terminal-based) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 476.30 Tm (coding tools and tested with user feedback: RAG-based troubleshooting assistants, an internal agent chat, a hiring) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 463.90 Tm (hub that cut time to hire by 2 weeks, and executive task automations.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 450.10 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 450.10 Tm (Own the roadmap for a program open to 10,000 eligible employees: rank use cases, assign owners, pair releases) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 437.70 Tm (with training and weekly adoption reports, and decline employee monitoring.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 423.90 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 423.90 Tm (Freed an estimated 540 hours per week, worth $1.6M a year, by funding the tools that save the most time.) Tj ET
-0.3333 0.3333 0.3333 rg
-BT /F1 9.00 Tf 1 0 0 1 48.00 409.00 Tm (Strategy and investment) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 396.00 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 396.00 Tm (Built the Python and Tableau model executives used to rank 50+ initiatives for a $23M budget; the funded portfolio) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 383.60 Tm (delivered $156M in incremental annual profit. Ran MegaUnleash, adding 7.5% California Megapack capacity.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 369.80 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 369.80 Tm (Redesigned the Megapack investment plan, mitigating $550M in tariff exposure during a 3.2x scale-up. For modules) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 357.40 Tm (from China, timed foreign-trade zone entry and exit to tariff changes and fast-tracked more zones and exclusions.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 343.60 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 343.60 Tm (Program Champion for a separate headcount and robotics program that delivered $260M in annualized savings.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F1 10.50 Tf 1 0 0 1 48.00 322.20 Tm (Waymo | Strategy & Operations Manager) Tj ET
-0.3333 0.3333 0.3333 rg
-BT /F2 9.50 Tf 1 0 0 1 382.00 322.20 Tm (Mountain View, CA | Oct 2022 to May 2023) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 307.80 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 307.80 Tm (Moved six separately planned functions \(hardware, software, fleet, Product, Legal and Engineering\) onto one) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 295.40 Tm (Engineering Operations plan, with shared OKRs, resource plans and reviews for a 200+ person engineering org.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 281.60 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 281.60 Tm (Replaced manual and emailed reporting with dashboards and automations for fleet health and milestones.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F1 10.50 Tf 1 0 0 1 48.00 260.20 Tm (Apple | Strategic Operations Program Manager) Tj ET
-0.3333 0.3333 0.3333 rg
-BT /F2 9.50 Tf 1 0 0 1 405.22 260.20 Tm (Cupertino, CA | Jun 2021 to Jun 2022) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 245.80 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 245.80 Tm (Owned iPhone India production strategy, taking sites in Chennai and Bangalore from greenfield to full-scale) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 233.40 Tm (production as units grew 293% year over year \(4.3M to 16.9M\), program revenue rose from $2B to $10B, and) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 221.00 Tm (exports expanded from 6 to 40+ countries.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 207.20 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 207.20 Tm (Delayed launch to raise yield, then caught up through other initiatives.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F1 10.50 Tf 1 0 0 1 48.00 185.80 Tm (Tesla | Program Manager, Special Projects) Tj ET
-0.3333 0.3333 0.3333 rg
-BT /F2 9.50 Tf 1 0 0 1 411.03 185.80 Tm (Fremont, CA | Jun 2018 to Jun 2021) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 171.40 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 171.40 Tm (Took Project Roadrunner, Tesla's 4680 battery cell program, from pilot to launch readiness through its public) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 159.00 Tm (unveiling at Tesla's 2020 Battery Day.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 145.20 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 145.20 Tm (Led Model 3 and Model Y production planning and recovery for two years from launch, ramping each model to) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 132.80 Tm (10,000 units per week and hitting every quarterly production and delivery goal.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 10.00 Tf 1 0 0 1 48.00 119.00 Tm (Х) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F2 9.75 Tf 1 0 0 1 61.00 119.00 Tm (Designed and launched Warehouse on Wheels, a platform managing $3.5M per month in operating expenses.) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F1 10.50 Tf 1 0 0 1 48.00 97.60 Tm (Amazon | Operations Area Manager) Tj ET
-0.3333 0.3333 0.3333 rg
-BT /F2 9.50 Tf 1 0 0 1 405.23 97.60 Tm (Patterson, CA | Mar 2017 to Apr 2018) Tj ET
-0.0667 0.0667 0.0667 rg
-BT /F1 11.00 Tf 1 0 0 1 48.00 72.60 Tm (Education) Tj ET
-0.8980 0.8980 0.8980 RG
-0.70 w
-48.00 68.60 m 564.00 68.60 l S
-0.0667 0.0667 0.0667 rg
-BT /F1 10.50 Tf 1 0 0 1 48.00 47.60 Tm (University at Buffalo | B.S. Business Administration, Finance | Cum Laude) Tj ET
-ща%└
+BT /F1 10.50 Tf 1 0 0 1 48.00 86.80 Tm (University at Buffalo | B.S. Business Administration, Finance | Cum Laude) Tj ET
+w╢└
 endstream
 endobj
 5 0 obj
@@ -182,12 +179,12 @@ xref
 0000000089 00000 n 
 0000000146 00000 n 
 0000000725 00000 n 
-0000009657 00000 n 
-0000009710 00000 n 
-0000009812 00000 n 
-0000009909 00000 n 
+0000009558 00000 n 
+0000009611 00000 n 
+0000009713 00000 n 
+0000009810 00000 n 
 trailer
 << /Size 9 /Root 1 0 R /Info 8 0 R >>
 startxref
-9973
+9874
 %%EOF

@@ -43,13 +43,14 @@ describe("résumé PDF builder", () => {
     expect(normalizeText("Tesla’s 3.2× “scale”")).toBe('Tesla\'s 3.2x "scale"');
   });
 
-  it("prints no Amazon bullets but keeps them in the data", () => {
-    const amazon = resume.roles.find((role) => role.company === "Amazon");
-    expect(amazon?.bullets.length).toBeGreaterThan(0);
-    const printed = toPdfResume(resume).roles.find(
-      (role: { company: string }) => role.company === "Amazon",
-    );
-    expect(printed?.bullets).toEqual([]);
+  it("prints every role's bullets", () => {
+    const printed = toPdfResume(resume).roles;
+    resume.roles.forEach((role, index) => {
+      expect(role.bullets.length).toBeGreaterThan(0);
+      expect(
+        printed[index].bullets.map(({ text }: { text: string }) => text),
+      ).toEqual(role.bullets.map(({ text }) => normalizeText(text)));
+    });
   });
 
   it("renders the shared data on one page", () => {
@@ -81,7 +82,7 @@ describe("résumé PDF builder", () => {
   it("throws when content overflows the sheet", () => {
     const long = {
       ...resume,
-      summary: Array.from({ length: 12 }, () => resume.summary[0]),
+      roles: [...resume.roles, ...resume.roles],
     };
     expect(() => render(documentBlocks(toPdfResume(long)))).toThrow(
       /overflows/,

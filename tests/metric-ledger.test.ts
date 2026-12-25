@@ -22,7 +22,6 @@ function resumeText(): string {
     resume.name,
     resume.headline,
     ...resume.contact.map((part) => part.text),
-    ...resume.summary,
     ...(resume.skills ?? []).flatMap((s) => [s.label, ...s.items]),
     ...resume.roles.flatMap((role) => [
       role.heading ?? role.company,
@@ -68,15 +67,11 @@ function flatResume(): string {
 
 /** Site figures not in public/resume.pdf, with Jarrod-confirmed sources. */
 const sourcedFigures: Record<string, string> = {
-  "293%": "unit growth from 4.3M to 16.9M",
   "50": '"more than 50 initiatives", the résumé\'s 50+',
   "1": "six Waymo plans into one, from the résumé",
   "540": "burden cost estimates times hours saved",
-  // Amazon is title and dates only on the one-page résumé. Jarrod confirmed
-  // these in the November 2026 résumé rewrite.
-  "100+": "Amazon associates led, confirmed by Jarrod",
-  "1M": "Amazon fulfillment center square feet, confirmed by Jarrod",
-  "350K": "Amazon SKUs handled, confirmed by Jarrod",
+  "$2.5B": "iPhone output in India, year to March 2022, from press reports",
+  "$7.5B": "iPhone output in India, year to March 2023, from press reports",
 };
 
 describe("number ledger", () => {
@@ -116,12 +111,9 @@ describe("number ledger", () => {
     for (const role of resume.roles) {
       expect(printed).toContain(plain(role.title));
       expect(printed).toContain(plain(role.dates));
-      for (const bullet of role.pdfTitleOnly ? [] : role.bullets) {
+      for (const bullet of role.bullets) {
         expect(printed).toContain(plain(bullet.text));
       }
-    }
-    for (const paragraph of resume.summary) {
-      expect(printed).toContain(plain(paragraph));
     }
   });
 

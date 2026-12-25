@@ -18,9 +18,6 @@
       "href": "https://jarrodtran.com"
     }
   ],
-  "summary": [
-    "AI product leader who takes enterprise AI from pilot to daily use. At Tesla Energy, I built the forward-deployed engineering program and team behind 20+ production AI tools on Claude and Grok, with 1,000+ active users, and the investment model behind $156M in incremental annual profit. Earlier: iPhone India production strategy at Apple, Engineering Operations planning at Waymo, and battery and vehicle programs at Tesla."
-  ],
   "roles": [
     {
       "company": "Tesla",
@@ -32,7 +29,7 @@
       "summary": "I own Tesla Energy’s AI enablement strategy and the product team that ships it: roadmap, rules, and what I report to leadership.",
       "bullets": [
         {
-          "text": "Architected Tesla Energy’s forward-deployed engineering (FDE) and software engineering program for AI from nothing: deployment model, AI training, architecture (ARB) and security reviews. Hired the first 4 and grew the team to 15.",
+          "text": "Built Tesla Energy’s forward-deployed engineering (FDE) and software engineering program for AI from nothing: deployment model, training, and architecture and security reviews. Hired the first 4 and grew the team to 15.",
           "metric": "15",
           "group": "AI enablement"
         },
@@ -41,7 +38,7 @@
           "metric": "1,000+"
         },
         {
-          "text": "Own the roadmap for a program open to 10,000 eligible employees: rank use cases, assign owners, pair releases with training and weekly adoption reports, and decline employee monitoring.",
+          "text": "Own the roadmap for a program open to 10,000 eligible employees: rank use cases, assign owners, pair releases with training and weekly adoption reports, and set the rules every tool has to meet.",
           "metric": "10,000"
         },
         {
@@ -49,8 +46,7 @@
           "metric": "$1.6M"
         },
         {
-          "text": "Built the Python and Tableau model executives used to rank 50+ initiatives for a $23M budget; the funded portfolio delivered $156M in incremental annual profit. Ran MegaUnleash, adding 7.5% California Megapack capacity.",
-          "webText": "Built the Python and Tableau model executives used to rank 50+ initiatives for a $23M budget; the funded portfolio delivered $156M in incremental annual profit. Ran the site investment, adding 7.5% California Megapack capacity.",
+          "text": "Built the Python and Tableau model executives used to rank 50+ initiatives for a $23M budget; the funded portfolio delivered $156M in incremental annual profit. Ran a site investment adding 7.5% California Megapack capacity.",
           "metric": "$156M",
           "group": "Strategy and investment"
         },
@@ -86,11 +82,11 @@
       "location": "Cupertino, CA",
       "bullets": [
         {
-          "text": "Owned iPhone India production strategy, taking sites in Chennai and Bangalore from greenfield to full-scale production as units grew 293% year over year (4.3M to 16.9M), program revenue rose from $2B to $10B, and exports expanded from 6 to 40+ countries.",
-          "metric": "293%"
+          "text": "Owned iPhone India production strategy, taking sites in Chennai and Bangalore from greenfield to full-scale production and exports from 6 to 40+ countries. India’s iPhone output tripled to $7B+ in the year to March 2023.",
+          "metric": "40+"
         },
         {
-          "text": "Delayed launch to raise yield, then caught up through other initiatives."
+          "text": "Took a yield risk to leadership and paused the launch until the product was right, then made up the time."
         }
       ]
     },
@@ -105,11 +101,11 @@
           "text": "Took Project Roadrunner, Tesla’s 4680 battery cell program, from pilot to launch readiness through its public unveiling at Tesla’s 2020 Battery Day."
         },
         {
-          "text": "Led Model 3 and Model Y production planning and recovery for two years from launch, ramping each model to 10,000 units per week and hitting every quarterly production and delivery goal.",
+          "text": "Led Model 3 and Model Y production planning and recovery at Fremont for two years, as Tesla’s combined output of the two passed 10,000 vehicles a week.",
           "metric": "10,000"
         },
         {
-          "text": "Designed and launched Warehouse on Wheels, a platform managing $3.5M per month in operating expenses.",
+          "text": "Designed and launched Warehouse on Wheels, a $3.5M per month platform that moved battery packs and drive units to Fremont around the clock, and cut its cost per vehicle from $117 to $93.",
           "metric": "$3.5M"
         }
       ]
@@ -121,11 +117,13 @@
       "location": "Patterson, CA",
       "bullets": [
         {
-          "text": "Led 100+ associates in a 1M sq ft fulfillment center handling 350K SKUs.",
+          "text": "Ran inbound stow, receive and pallet operations at OAK3, a 1.3M sq ft Amazon Robotics non-sort fulfillment center, leading 100+ associates who received and stowed 20,000 to 40,000 items a shift.",
           "metric": "100+"
+        },
+        {
+          "text": "Used shift data to find the root causes of performance problems and put lasting fixes in place, and developed associates for leadership roles."
         }
-      ],
-      "pdfTitleOnly": true
+      ]
     }
   ],
   "education": [

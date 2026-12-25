@@ -92,10 +92,10 @@ export function CasePicture({ slug }: { slug: string }) {
       return (
         <Bars
           rows={[
-            { value: "4.3M", label: "units", amount: 4.3 },
-            { value: "16.9M", label: "units a year later", amount: 16.9 },
+            { value: "$2.5B", label: "year to March 2022", amount: 2.5 },
+            { value: "$7.5B", label: "year to March 2023", amount: 7.5 },
           ]}
-          caption="Up 293% year over year. Drawn to scale."
+          caption="iPhone output in India, from press reports. Drawn to scale."
         />
       );
     case "waymo-engineering-ops":
