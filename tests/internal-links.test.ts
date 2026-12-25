@@ -175,11 +175,12 @@ describe("internal links in the built export", () => {
 
   it("writes every chat answer out on /answers/, where search engines can read it", () => {
     const words = (html: string) =>
-      html
-        .replace(/<script[\s\S]*?<\/script>/g, " ")
-        .replace(/<[^>]+>/g, " ")
-        .replace(/\s+/g, " ");
-    const page = words(readFileSync(join(OUT, "answers/index.html"), "utf8"));
+      html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    // Only <main>: the scripts after it repeat the answers as data.
+    const html = readFileSync(join(OUT, "answers/index.html"), "utf8");
+    const page = words(
+      html.slice(html.indexOf("<main"), html.indexOf("</main>")),
+    );
     const missing = answers
       // The random book picker only works in the chat.
       .filter(({ a }) => !a.includes("<button"))
