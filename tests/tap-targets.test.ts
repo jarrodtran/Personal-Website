@@ -442,6 +442,29 @@ describe("390px tap targets and first screen", () => {
     expect(form.button.w).toBeGreaterThanOrEqual(44);
   });
 
+  it("sets the signup form beside its pitch when there is room, and under it on a phone", async () => {
+    for (const [width, beside] of [
+      [1280, true],
+      [390, false],
+    ] as const) {
+      const page = await browser.newPage({ viewport: { width, height: 800 } });
+      await page.goto(`${origin}/writing/`, { waitUntil: "networkidle" });
+      const { pitch, form } = await page.evaluate(() => {
+        const block = document.querySelector("[data-testid=subscribe]")!;
+        const box = (selector: string) => {
+          const { top, bottom, left, right } = block
+            .querySelector(selector)!
+            .getBoundingClientRect();
+          return { top, bottom, left, right };
+        };
+        return { pitch: box("h2 + p"), form: box("form") };
+      });
+      await page.close();
+      if (beside) expect(form.left).toBeGreaterThanOrEqual(pitch.right);
+      else expect(form.top).toBeGreaterThanOrEqual(pitch.bottom);
+    }
+  });
+
   it("resolves the footer résumé, email, Substack, X, LinkedIn, and the next case-study link", async () => {
     const { browser, page } = await open("/");
     const home = await page.evaluate(() => {
