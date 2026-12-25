@@ -53,6 +53,15 @@ export default function ResumePage() {
           <BackToChat />
           <h1>{resume.name}</h1>
           <p className="co">{resume.headline}</p>
+          {/* On screen the contact block closes the page; on paper it sits
+              under the name, as on any résumé. */}
+          <ul role="list" className="resume-contact" data-print-contact="">
+            {resume.contact.map((part) => (
+              <li key={part.text}>
+                {part.href ? <a href={part.href}>{part.text}</a> : part.text}
+              </li>
+            ))}
+          </ul>
           <div className="lk no-print">
             <a
               href={withBasePath(site.contact.resumeHref)}

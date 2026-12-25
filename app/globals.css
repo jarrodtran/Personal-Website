@@ -375,4 +375,86 @@ main dd a {
   .resume a[href]::after {
     content: none !important;
   }
+
+  /* One sheet, two at most: the back link and the site's closing contact
+     block stay on screen; the contact line prints under the name instead. */
+  html .ask.resume .backl,
+  html .ask.resume .glow,
+  html .ask.resume .spot,
+  html:has(.resume) .site-end {
+    display: none !important;
+  }
+
+  /* The header glow hangs over the first role and prints as a blank patch
+     that hides its text, so the paper copy drops the decoration. */
+  html .ask.resume .sky::before {
+    content: none;
+  }
+
+  html .ask.resume .resume-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  html .ask.resume .resume-contact a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Paper is narrower than the two-column breakpoint, so set the role
+     column by hand and close up the screen spacing. */
+  html .ask.resume .study section {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.75rem;
+  }
+
+  html .ask.resume .study section > div:last-child {
+    max-width: none;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  html .ask.resume .study h2 {
+    font-size: 1.375rem;
+  }
+
+  html .ask.resume .study .key {
+    font-size: 1.125rem;
+    margin-bottom: 0.5rem;
+  }
+
+  html .ask.resume .study p {
+    margin-bottom: 0.5rem;
+  }
+
+  html .ask.resume .lines li {
+    padding: 0.3rem 0;
+  }
+
+  /* Only the current role is taller than a page; keep the rest whole so a
+     company never prints apart from its dates. */
+  html .ask.resume .study .resume-role ~ .resume-role,
+  html .ask.resume .study section:last-child {
+    break-inside: avoid;
+  }
+
+  /* The rule above keeping headings with what follows also matches both
+     columns of each role (company and content). A grid takes its break
+     after from the items in its last row, so it would forbid every break
+     between roles. Breaks between roles are the ones we want. */
+  html .ask.resume .study .resume-role > * {
+    break-after: auto;
+  }
+}
+
+/* The résumé contact line is for paper only. */
+@media screen {
+  .resume-contact {
+    display: none;
+  }
 }
