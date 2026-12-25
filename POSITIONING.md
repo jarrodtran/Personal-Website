@@ -4,7 +4,7 @@ Jarrod Tran’s personal site serves two readers: people who read Worth Mulling,
 
 Case studies, the résumé, the library and the essays each have their own page. Every page closes with the same invitation and email address. /writing/ is the full essay archive.
 
-The answers live in `content/answers.ts`. Every fact in them comes from the résumé, `content/site.ts`, or something Jarrod said himself. When the chat has no answer it says so and offers an email. It never guesses, and it is not an AI model.
+The answers live in `content/answers.ts`. Every fact in them comes from the résumé, `content/site.ts`, or something Jarrod said himself. When the chat has no answer it says so, in words that fit the subject where it can, and offers an email or the closest answers. It never guesses, and it is not an AI model.
 
 Use one public narrative. Keep the prose personal and specific. Work examples should explain the decision Jarrod owned, how he made it, and what happened. Keep employers, dates, and official titles factual. The current role is Lead, AI Enablement & Factory Strategy. Use the official title as written and avoid factory and heavy operational framing elsewhere in visitor copy.
 

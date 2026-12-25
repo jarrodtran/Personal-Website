@@ -77,6 +77,9 @@ const sourcedFigures: Record<string, string> = {
   "100+": "Amazon associates led, confirmed by Jarrod",
   "1M": "Amazon fulfillment center square feet, confirmed by Jarrod",
   "350K": "Amazon SKUs handled, confirmed by Jarrod",
+  // Public facts, not claims about Jarrod.
+  "46": "millimeters across, the first half of the name of the 4680 cell",
+  "80": "millimeters tall, the second half of the name of the 4680 cell",
 };
 
 describe("number ledger", () => {
