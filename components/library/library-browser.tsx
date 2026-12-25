@@ -37,9 +37,9 @@ const VIEW_EVENT = "library-view-change";
 
 function readHashSlug(): string | null {
   const { hash } = window.location;
-  return hash.startsWith(HASH_PREFIX)
-    ? decodeURIComponent(hash.slice(HASH_PREFIX.length))
-    : null;
+  // Slugs are plain a-z, 0-9 and dashes, so nothing needs decoding. A mangled
+  // link matches no book and leaves the shelf as it is.
+  return hash.startsWith(HASH_PREFIX) ? hash.slice(HASH_PREFIX.length) : null;
 }
 
 function subscribeHash(onChange: () => void) {
