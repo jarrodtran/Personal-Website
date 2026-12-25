@@ -113,7 +113,9 @@ export interface SiteContent {
       facts: { value: string; label: string; answer: string }[];
     };
     career: { title: string; intro: string };
-    questions: { title: string; note: string };
+    questions: { title: string; note: string; readAll: string };
+    /** The /answers/ page: the whole chat as plain text. */
+    answers: { title: string; description: string; intro: string };
     library: { title: string };
   };
   chat: {
@@ -399,9 +401,9 @@ export const site: SiteContent = {
           answer: "fund",
         },
         {
-          value: "293%",
+          value: "40+",
           label:
-            "unit growth for iPhone India while I owned production strategy",
+            "countries importing iPhones from India, up from 6, while I owned production strategy",
           answer: "india",
         },
         {
@@ -418,6 +420,13 @@ export const site: SiteContent = {
     questions: {
       title: "Every question",
       note: "Each answer has its own link you can send to someone. Typed questions are matched to the closest answer on this page. If there isn’t one, you can email me the question.",
+      readAll: "Read every answer on one page",
+    },
+    answers: {
+      title: "Questions and answers",
+      description:
+        "Jarrod Tran answers questions about AI at Tesla Energy, his work at Apple and Waymo, his books and Worth Mulling.",
+      intro: "Everything the chat can tell you, written out.",
     },
     library: {
       title: "Library",

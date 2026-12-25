@@ -23,6 +23,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm verify
+      # Safari's engine, on the same build.
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: pnpm exec vitest run --fileParallelism=false tests/chat-page.test.ts tests/library-interactions.test.ts
+        env:
+          BROWSER: webkit
       - run: pnpm build
         env:
           BASE_PATH: /Personal-Website

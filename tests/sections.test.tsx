@@ -345,6 +345,7 @@ describe("home page", () => {
     const html = renderToStaticMarkup(<Ask data={data} />);
     const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? "";
     expect(links(fallback).map(({ href }) => href)).toEqual([
+      "/answers/",
       "/work/",
       "/resume/",
     ]);

@@ -1,9 +1,11 @@
 import {
   escapeHtml as esc,
   buildAnswers,
+  movedAnswers,
   type Answer,
   type ChatData,
   type TopicKey,
+  type Uncovered,
 } from "@/content/answers";
 import {
   chipsHtml,
@@ -127,6 +129,8 @@ interface Match {
   html?: string;
   cat?: number;
   near?: string[];
+  /** With no answer: the subject, if it is one with its own reply. */
+  topic?: string;
 }
 
 function readStore(): Pick<State, "turns" | "hist" | "nudged" | "tab"> {
@@ -152,7 +156,7 @@ export function startChat(data: ChatData): () => void {
     { answers: A, topics: T, mail } = content;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
     document.getElementById(id) as T;
-  const byId = (id: string) => A.find((x) => x.id === id);
+  const byId = (id: string) => A.find((x) => x.id === (movedAnswers[id] ?? id));
   const nudgeHtml =
     "<p>Getting a good picture? If you want to keep talking, email is the best way to reach me.</p>" +
     mail;
@@ -221,13 +225,14 @@ export function startChat(data: ChatData): () => void {
   const link = (id: string) => location.href.split("#")[0] + "#q-" + id;
   const wordsIn = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
-  // No answer yet: say so plainly and offer an email with the question already in it.
+  // No answer: say so plainly, in words that fit the subject when it is clear,
+  // and offer an email with the question already in it.
   const none = [
     "There isn’t an answer for that one here yet.",
     "That one isn’t covered here.",
   ];
   let nn = 0;
-  function fallback(text: string) {
+  function fallback(text: string, topic?: Uncovered) {
     let to = `mailto:${data.links.email}`;
     try {
       to +=
@@ -236,7 +241,16 @@ export function startChat(data: ChatData): () => void {
         "&body=" +
         encodeURIComponent([...text].slice(0, 400).join(""));
     } catch {}
-    return `<p>${none[nn++ % none.length]} Email is the best way to ask me directly.</p><div class="lk"><a href="${esc(to)}">Email me this question</a><a href="${data.links.linkedin}">LinkedIn</a></div>`;
+    const say = topic
+      ? topic.text
+      : `${none[nn++ % none.length]} Email is the best way to ask me directly.`;
+    const links =
+      topic?.link === null
+        ? ""
+        : topic?.link
+          ? `<a href="${topic.link[1]}">${topic.link[0]}</a>`
+          : `<a href="${esc(to)}">Email me this question</a><a href="${data.links.linkedin}">LinkedIn</a>`;
+    return `<p>${say}</p>` + (links && `<div class="lk">${links}</div>`);
   }
 
   // ---- Scrolling. One smooth glide per question, then the log stays put so the text never moves while it is read.
@@ -1300,11 +1314,14 @@ export function startChat(data: ChatData): () => void {
   async function answer(v: string, o: AskOptions = {}) {
     let r: Match = {},
       near: Answer[] = [],
+      topic: Uncovered | undefined,
       searched = false;
     try {
       const match = await loadMatcher();
       r = match(v);
-      if (!r.item && !r.html && r.cat === undefined) near = match.near(v);
+      topic = r.topic ? content.uncovered[r.topic] : undefined;
+      if (topic) near = topic.ids.flatMap((id) => byId(id) ?? []);
+      else if (!r.item && !r.html && r.cat === undefined) near = match.near(v);
       searched = true;
     } catch {}
     if (signal.aborted) return;
@@ -1325,7 +1342,7 @@ export function startChat(data: ChatData): () => void {
         none: true,
         near: near.map((x) => x.id),
         html:
-          fallback(v) +
+          fallback(v, topic) +
           (near.length
             ? `<p class="as">Or try one of these:</p><div class="cats">${near.map((x) => `<button type="button" data-id="${x.id}">${esc(x.q)}</button>`).join("")}</div>`
             : ""),

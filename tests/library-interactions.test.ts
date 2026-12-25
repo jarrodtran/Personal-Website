@@ -1,8 +1,9 @@
 import axe from "axe-core";
-import { chromium, type Browser, type Page } from "playwright-core";
+import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   collectLayoutViolations,
+  engine,
   formatLayoutFailure,
   requireOutBuild,
   settleLayoutPage,
@@ -28,7 +29,7 @@ describe("library interactions", { timeout: 30_000 }, () => {
     const server = await startOutServer();
     origin = server.origin;
     close = server.close;
-    browser = await chromium.launch();
+    browser = await engine.launch();
   });
 
   afterAll(async () => {

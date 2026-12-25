@@ -5,7 +5,7 @@ When the home page chat has no answer for a typed question, the site can save th
 ## What is saved
 
 - The date and the question. Email addresses, links and phone numbers are taken out in the visitor's browser first ([lib/chat/unanswered.ts](../lib/chat/unanswered.ts)).
-- Not saved: questions the chat answered, names, IP addresses, cookies, location or the time of day. Google handles the connection, so Google sees the visitor's IP address. The sheet does not.
+- Not saved: questions the chat answered, messages that suggest the visitor may hurt themselves (they get the care reply), names, IP addresses, cookies, location or the time of day. Google handles the connection, so Google sees the visitor's IP address. The sheet does not.
 - The script keeps at most 300 characters a question and 200 questions a day. Its address is public, so anyone could send it junk.
 
 ## Setup

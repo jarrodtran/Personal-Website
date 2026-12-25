@@ -2,7 +2,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { extname, join, normalize } from "node:path";
-import type { Page } from "playwright-core";
+import { chromium, webkit, type Page } from "playwright-core";
 
 export const LAYOUT_WIDTHS = [320, 390, 640, 767, 768, 1280] as const;
 export const TEXT_SCALES = [100, 200] as const;
@@ -10,6 +10,9 @@ export const COLOR_SCHEMES = ["light", "dark"] as const;
 
 export type TextScale = (typeof TEXT_SCALES)[number];
 export type ColorScheme = (typeof COLOR_SCHEMES)[number];
+
+/** Chromium, or Safari's engine with BROWSER=webkit. CI runs both. */
+export const engine = process.env.BROWSER === "webkit" ? webkit : chromium;
 
 export type LayoutViolation = {
   kind: "page-overflow" | "element-overflow" | "tap-target";
@@ -271,6 +274,12 @@ export async function settleLayoutPage(
     (theme) => document.documentElement.classList.contains(theme),
     colorScheme,
   );
+  // The library shelf hides its off-screen books once its script runs. A busy
+  // machine can reach network idle before that, so wait for the first turn.
+  await page.waitForFunction(() => {
+    const book = document.querySelector<HTMLElement>("[data-shelf] > li");
+    return !book || book.style.getPropertyValue("--ry") !== "";
+  });
   if (textScale === 200) {
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "200%";
