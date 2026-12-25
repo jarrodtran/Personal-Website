@@ -15,36 +15,15 @@ function readOut(relativePath: string): string {
   return readFileSync(path.join(root, relativePath), "utf8");
 }
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function assertRedirectPage(file: string, hash: "work", label: string) {
-  const html = readOut(file);
-  const target = withBasePath(`/#${hash}`);
-  const href = new RegExp(`href="${escapeRegExp(target)}"`);
-
-  expect(existsSync(path.join(root, file)), file).toBe(true);
-  expect(html, file).toMatch(/http-equiv=["']refresh["']/i);
-  expect(html, file).toContain(`url=${target}`);
-  expect(html, file).toContain(target);
-  expect(html, file).toMatch(href);
-  expect(html, file).toContain(label);
-  expect(html, file).toMatch(/noindex/i);
-  expect(html, file).not.toMatch(
-    /<script[^>]*>[\s\S]*location\.(href|replace)/i,
-  );
-
-  const canonicals = [
-    ...html.matchAll(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi),
-  ].map(([tag]) => tag);
-  expect(canonicals, file).toHaveLength(0);
-}
-
 // rule:legacy-redirects
-describe("exported /work/ redirect and /writing/ archive", () => {
-  it("writes /work/ index HTML that points at the current-base-path home anchor", () => {
-    assertRedirectPage("out/work/index.html", "work", "Go to Work");
+describe("exported /work/ and /writing/ pages", () => {
+  it("writes /work/ as the list of case studies, not a redirect", () => {
+    const html = readOut("out/work/index.html");
+    expect(html).not.toMatch(/http-equiv=["']refresh["']/i);
+    expect(html).not.toMatch(/noindex/i);
+    for (const slug of selectedWorkSlugs()) {
+      expect(html).toContain(`href="${withBasePath(`/work/${slug}/`)}"`);
+    }
   });
 
   it("writes /writing/ as the essay archive, not a redirect", () => {
@@ -64,7 +43,7 @@ describe("exported /work/ redirect and /writing/ archive", () => {
     const archive = readOut("out/writing/index.html");
     const hasEssays = !/noindex/i.test(archive);
     expect(sitemap.includes("/writing/")).toBe(hasEssays);
-    expect(sitemap).not.toMatch(/https:\/\/jarrodtran\.com\/work\/<\/loc>/);
+    expect(sitemap).toMatch(/https:\/\/jarrodtran\.com\/work\/<\/loc>/);
     expect(sitemap).toContain("/work/tesla-energy-ai-product/");
   });
 });

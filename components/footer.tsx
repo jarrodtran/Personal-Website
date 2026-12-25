@@ -1,61 +1,42 @@
-import { ArrowUpRight } from "lucide-react";
-import { ResumeLink } from "@/components/resume-link";
 import { site } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
-import { textAction } from "@/lib/ui";
 
-const profiles = [
-  { href: site.substack.url, label: "Substack" },
-  { href: site.contact.x, label: "X" },
+const links = [
   { href: site.contact.linkedin, label: "LinkedIn" },
-] as const;
+  { href: site.contact.x, label: "X" },
+  { href: site.substack.url, label: "Substack" },
+  ...site.nav,
+];
 
+/** The contact block and the small print that close every page. */
 export function Footer() {
-  const { email } = site.contact;
-
+  const { email, prompt, intro } = site.contact;
+  const [user, host] = email.split("@");
   return (
-    <footer className="border-border border-t">
-      <div className="text-muted-foreground text-small lg:max-w-site mx-auto flex max-w-5xl flex-col gap-6 px-5 py-10 sm:px-8">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <ul
-            role="list"
-            className="flex flex-wrap items-center gap-x-6 gap-y-1"
-          >
-            <li>
-              <a href={`mailto:${email}`} className={`${textAction} min-w-11`}>
-                Email
+    <>
+      <section className="site-end" id="contact" aria-labelledby="h-end">
+        <div className="site-wrap">
+          <h2 id="h-end">{prompt}</h2>
+          <p>{intro}</p>
+          <a className="addr" href={`mailto:${email}`}>
+            {user}@<wbr />
+            {host}
+          </a>
+          <div className="out">
+            {links.map(({ href, label }) => (
+              <a key={label} href={withBasePath(href)}>
+                {label}
               </a>
-            </li>
-            {profiles.map((profile) => (
-              <li key={profile.label}>
-                <a
-                  href={profile.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`${textAction} min-w-11 justify-center`}
-                >
-                  {profile.label}
-                  <ArrowUpRight
-                    className="size-[16px] shrink-0"
-                    aria-hidden="true"
-                  />
-                </a>
-              </li>
             ))}
-            <li>
-              <ResumeLink />
-            </li>
-            <li>
-              <a href={withBasePath("/library/")} className={textAction}>
-                Library
-              </a>
-            </li>
-          </ul>
-          <p>
-            © {new Date().getFullYear()} {site.positioning.name}
-          </p>
+          </div>
         </div>
-      </div>
-    </footer>
+      </section>
+      <footer className="site-foot">
+        <div className="site-wrap">
+          © {new Date().getFullYear()} {site.positioning.name},{" "}
+          {site.positioning.location}
+        </div>
+      </footer>
+    </>
   );
 }

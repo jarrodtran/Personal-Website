@@ -60,7 +60,7 @@ export function SubscribeForm({
         required
         autoComplete="email"
         placeholder="you@example.com"
-        className="border-border-control bg-background text-foreground placeholder:text-muted-foreground text-small min-h-11 min-w-0 flex-[1_1_12rem] border px-3"
+        className="border-border-control bg-background text-foreground placeholder:text-muted-foreground text-small min-h-11 min-w-0 flex-[1_1_12rem] rounded-full border px-5"
       />
       <button type="submit" className={cn(btnPrimary, "max-w-full")}>
         {site.writing.subscribe.action}

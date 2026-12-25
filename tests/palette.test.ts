@@ -21,7 +21,8 @@ const CSS_TO_PALETTE = [
   ["accent", "accent"],
   ["accent-hover", "accentHover"],
   ["accent-foreground", "accentForeground"],
-  ["ring", "fg"],
+  ["ring", "hot"],
+  ["hot", "hot"],
 ] as const;
 
 function readSiteFile(relativePath: string): string {
@@ -98,18 +99,32 @@ describe("shared palette lock", () => {
         expect(declaration.prop).not.toMatch(/^--|color-scheme/);
       });
     });
-    expect(css).toMatch(/color-scheme:\s*light dark/);
+    // Black is the default whatever the device prefers.
+    expect(css).toMatch(/:root\s*\{[^}]*color-scheme:\s*dark;/);
     expect(css).toMatch(/\.light\s*\{\s*color-scheme:\s*light;\s*\}/);
     expect(css).toMatch(/\.dark\s*\{\s*color-scheme:\s*dark;\s*\}/);
   });
 
-  it("maps icon and OG colors to the same pixels as before the extract", async () => {
-    const { iconColors, ogColors } = await import("@/lib/palette");
-    expect(iconColors.bg.toLowerCase()).toBe("#111111");
-    expect(iconColors.fg.toLowerCase()).toBe("#ffffff");
-    expect(ogColors.bg.toLowerCase()).toBe("#0a0a0a");
-    expect(ogColors.fg.toLowerCase()).toBe("#f2f2f2");
-    expect(ogColors.accent.toLowerCase()).toBe("#f2f2f2");
-    expect(ogColors.muted).toBe("rgba(242,242,242,0.72)");
+  it("keeps the page styles on tokens, with color literals only where they are declared", () => {
+    const literal: string[] = [];
+    postcss.parse(readSiteFile("app/ask.css")).walkDecls((declaration) => {
+      const { prop, value, parent } = declaration;
+      const selector =
+        parent?.type === "rule" && "selector" in parent
+          ? String(parent.selector)
+          : "";
+      const isToken = selector === "body" && prop.startsWith("--");
+      // A mask only uses the alpha of its color.
+      if (isToken || /mask/.test(prop)) return;
+      if (HEX_OR_RGB.test(value)) literal.push(`${selector} ${prop}: ${value}`);
+    });
+    expect(literal).toEqual([]);
+  });
+
+  it("draws the icon and the share cards in black and white", async () => {
+    const { iconColors, ogColors, palette } = await import("@/lib/palette");
+    expect(iconColors.bg).toBe(palette.dark.bg);
+    expect(ogColors.bg).toBe(palette.dark.bg);
+    expect(ogColors.fg).toBe(palette.dark.fg);
   });
 });

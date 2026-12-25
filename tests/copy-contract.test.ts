@@ -10,11 +10,13 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { resume } from "@/content/resume";
 import { site } from "@/content/site";
 import {
   BANNED_FRAMING_TOKENS,
   findBannedFraming,
   findRepeatedPhrases,
+  getAnswerCopy,
   getVisitorFacingCopy,
   getVisitorFacingStrings,
   stripOfficialTitles,
@@ -34,7 +36,6 @@ describe("visitor-facing copy contract", () => {
     expect(copy).toContain(site.positioning.headline);
     expect(copy).toContain(site.positioning.valueProp);
     expect(copy).toContain(site.contact.intro);
-    expect(copy).toContain(site.about.bio[0]);
     expect(copy).toContain("1,000+");
     expect(copy).toContain("$1.6M");
     expect(copy.includes("$156M") || copy.includes("$260M")).toBe(true);
@@ -103,12 +104,14 @@ describe("visitor-facing copy contract", () => {
     const title = site.positioning.currentRole;
     expect(title).toBe("Lead, AI Enablement & Factory Strategy");
     expect(site.experience[0].roles[0].title).toBe(title);
-    expect(site.about.bio.join(" ")).toContain(title);
+    expect(resume.roles[0].title).toBe(title);
+    const work = getAnswerCopy().find(({ id }) => id === "do");
+    expect(work?.text).toContain(title);
 
     const sources = [
       "content/site.ts",
       "app/layout.tsx",
-      "components/sections/about.tsx",
+      "content/answers.ts",
     ].map(readSiteFile);
     for (const source of sources) {
       expect(source).not.toMatch(/Manager, AI/);
@@ -116,10 +119,6 @@ describe("visitor-facing copy contract", () => {
     expect(readSiteFile("app/layout.tsx")).toContain(
       "jobTitle: site.positioning.currentRole",
     );
-    expect(readSiteFile("components/sections/hero.tsx")).not.toContain(
-      "currentRole",
-    );
-    expect(readSiteFile("components/sections/hero.tsx")).not.toContain(title);
   });
 
   it("keeps the document title short enough for a browser tab or search result", () => {
@@ -128,18 +127,12 @@ describe("visitor-facing copy contract", () => {
     expect(title.length).toBeLessThanOrEqual(60);
   });
 
-  it("does not ship section eyebrows or heading descriptions", () => {
-    expect(site.sections).not.toHaveProperty("writing");
-    for (const section of Object.values(site.sections)) {
-      expect(section).toEqual({ title: expect.any(String) });
-    }
-
-    const sectionFiles = ["about", "selected-work", "writing"].map((name) =>
-      readSiteFile(`components/sections/${name}.tsx`),
+  it("does not ship section eyebrows", () => {
+    const sectionFiles = ["facts", "career", "questions", "writing"].map(
+      (name) => readSiteFile(`components/sections/${name}.tsx`),
     );
     for (const source of sectionFiles) {
-      expect(source).not.toMatch(/eyebrow=/);
-      expect(source).not.toMatch(/description=\{site\.sections\./);
+      expect(source).not.toMatch(/eyebrow/);
     }
   });
 
@@ -148,22 +141,14 @@ describe("visitor-facing copy contract", () => {
       expect(item).not.toHaveProperty("image");
       expect(item.panel.value.length).toBeGreaterThan(0);
     }
-    expect(site.about).not.toHaveProperty("photo");
     expect(existsSync(path.join(root, "public/images"))).toBe(false);
     expect(existsSync(path.join(root, "public/avatar.webp"))).toBe(false);
     expect(existsSync(path.join(root, "public/avatar-og.png"))).toBe(false);
   });
 
-  it("ships one shared headline, value prop, and about story — not four public narratives", () => {
+  it("ships one shared headline and value prop, not one per audience", () => {
     expect(site.positioning.headline.length).toBeGreaterThan(0);
     expect(site.positioning.valueProp.length).toBeGreaterThan(0);
-    expect(site.about.bio.length).toBeGreaterThan(0);
-
-    const hero = readSiteFile("components/sections/hero.tsx");
-    expect(hero).toContain("site.positioning.name");
-    expect(hero).not.toContain("site.positioning.headline");
-    expect(hero).not.toContain("headlineVariants");
-
     const page = readSiteFile("app/page.tsx");
     expect(page).not.toContain("headlineVariants");
     expect(page).not.toMatch(/audience/i);
@@ -187,21 +172,21 @@ describe("visitor-facing copy contract", () => {
     }
   });
 
-  it("ships one display face and one text face", () => {
+  it("ships one typeface", () => {
     const layout = readSiteFile("app/layout.tsx");
-    expect(layout).toContain("import { IBM_Plex_Sans, Newsreader }");
-    expect(layout).not.toContain("IBM_Plex_Mono");
-    expect(layout).not.toContain("Instrument_Serif");
+    expect(layout).toContain('import { Geist } from "next/font/google"');
     expect(layout.match(/from "next\/font\/google"/g) ?? []).toHaveLength(1);
+    expect(readSiteFile("app/library/page.tsx")).not.toContain("next/font");
   });
 
   it("renders section headings from the same content module", () => {
     const files = [
-      ["components/sections/hero.tsx", "site.positioning.name"],
+      ["components/chat/ask.tsx", "positioning.headline"],
+      ["components/sections/facts.tsx", "site.sections.facts"],
+      ["components/sections/career.tsx", "site.sections.career"],
+      ["components/sections/questions.tsx", "site.sections.questions"],
       ["components/sections/writing.tsx", "site.substack.name"],
-      ["components/sections/about.tsx", "site.about.bio"],
-      ["components/sections/about.tsx", "site.sections.about"],
-      ["components/sections/selected-work.tsx", "site.sections.work"],
+      ["app/work/page.tsx", "site.sections.work"],
     ] as const;
 
     for (const [file, token] of files) {

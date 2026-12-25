@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { shade, SPINE_FALLBACK, type ShelfBook } from "@/lib/library";
 
-const label = "font-library-mono text-[0.6875rem] tracking-[0.22em] uppercase";
+const label = "text-small";
 const action = cn(
   label,
   "text-muted-foreground hover:text-foreground inline-flex min-h-11 min-w-11 items-center justify-center gap-2 transition-colors",
@@ -151,9 +151,7 @@ export function BookDialog({
             >
               {book.title}
             </h2>
-            <p className="font-display mt-3 text-[1.375rem] italic">
-              {book.author}
-            </p>
+            <p className="mt-3 text-[1.25rem]">{book.author}</p>
             <p className={cn(label, "text-muted-foreground tabular mt-5")}>
               {book.year ? `First published ${book.year} · ` : ""}
               {`${position + 1} of ${total}`}

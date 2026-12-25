@@ -1,30 +1,32 @@
-/** Palette A: the single hex source for CSS, the favicon, and OG images. */
+/** The single hex source for CSS, the favicon, and OG images. `hot` is the one color. */
 export const palette = {
   light: {
     bg: "#ffffff",
-    fg: "#111111",
-    muted: "#f5f5f5",
-    mutedForeground: "#555555",
-    border: "#e5e5e5",
-    borderControl: "#8a8a8a",
-    surface: "#fafafa",
-    card: "#fafafa",
-    accent: "#111111",
-    accentHover: "#333333",
+    fg: "#0a0a0a",
+    muted: "#f3f3f5",
+    mutedForeground: "#5c5c63",
+    border: "#dededf",
+    borderControl: "#85858b",
+    surface: "#fdfdfd",
+    card: "#fdfdfd",
+    accent: "#0a0a0a",
+    accentHover: "#333336",
     accentForeground: "#ffffff",
+    hot: "#1f6ea6",
   },
   dark: {
-    bg: "#0a0a0a",
-    fg: "#f2f2f2",
-    muted: "#171717",
-    mutedForeground: "#a3a3a3",
-    border: "#262626",
-    borderControl: "#6b6b6b",
-    surface: "#121212",
-    card: "#121212",
-    accent: "#f2f2f2",
-    accentHover: "#d4d4d4",
-    accentForeground: "#0a0a0a",
+    bg: "#000000",
+    fg: "#f5f5f5",
+    muted: "#161618",
+    mutedForeground: "#a1a1a6",
+    border: "#242426",
+    borderControl: "#727278",
+    surface: "#0b0b0c",
+    card: "#0b0b0c",
+    accent: "#f5f5f5",
+    accentHover: "#d4d4d8",
+    accentForeground: "#000000",
+    hot: "#6cabdd",
   },
 } as const;
 
@@ -40,10 +42,10 @@ export function withAlpha(hex: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-/** Favicon: light accent mark (#111111) with accent-foreground text. */
+/** Favicon: near-black mark with accent-foreground text. */
 export const iconColors = {
-  bg: palette.light.fg,
-  fg: palette.light.accentForeground,
+  bg: palette.dark.bg,
+  fg: palette.light.bg,
 } as const;
 
 /** OG images use the dark theme, with muted copy at 72% of foreground. */

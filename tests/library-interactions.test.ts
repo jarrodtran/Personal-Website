@@ -7,6 +7,7 @@ import {
   requireOutBuild,
   settleLayoutPage,
   startOutServer,
+  chooseTheme,
   type ColorScheme,
   type TextScale,
 } from "./browser-layout";
@@ -45,6 +46,7 @@ describe("library interactions", { timeout: 30_000 }, () => {
       viewport: { width, height: 844 },
       colorScheme,
     });
+    await chooseTheme(page, colorScheme);
     await page.goto(`${origin}/library/${hash}`, { waitUntil: "networkidle" });
     await settleLayoutPage(page, colorScheme, textScale);
     return page;
@@ -259,21 +261,12 @@ describe("library interactions", { timeout: 30_000 }, () => {
     }
   });
 
-  it("opens the right book on /library/ from a home page spine", async () => {
-    const page = await browser.newPage({
-      viewport: { width: 1280, height: 844 },
-    });
+  it("opens a book being read now from the top of the page", async () => {
+    const page = await open(1280, "dark", 100);
     try {
-      await page.goto(`${origin}/`, { waitUntil: "networkidle" });
-      const spine = page
-        .getByRole("list", { name: "Latest additions" })
-        .getByRole("link")
-        .first();
-      const name = (await spine.getAttribute("aria-label")) ?? "";
-      const title = name.slice(0, name.lastIndexOf(" by "));
-      expect(title).not.toBe("");
-      await spine.click();
-      await page.waitForURL(/\/library\/#book-[a-z0-9-]+$/);
+      const link = page.locator(".now a").first();
+      const title = await link.locator("b").textContent();
+      await link.click();
       await expect
         .poll(() => page.locator("dialog[open] h2").textContent())
         .toBe(title);

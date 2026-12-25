@@ -4,7 +4,9 @@ import { requireOutBuild, startOutServer } from "./browser-layout";
 
 const VIEWPORTS = [320, 390, 768, 1280] as const;
 
-async function waitForIdle(page: import("playwright-core").Page): Promise<void> {
+async function waitForIdle(
+  page: import("playwright-core").Page,
+): Promise<void> {
   await page.evaluate(
     () =>
       new Promise<void>((resolve) => {
@@ -52,7 +54,9 @@ describe("theme toggle aria-pressed matches visible dark mode (Playwright)", () 
             document.documentElement.classList.contains("dark"),
           );
           expect(htmlHasDark, `viewport ${width}: html.dark`).toBe(true);
-          const toggles = page.locator('button[aria-label="Toggle color theme"]');
+          const toggles = page.locator(
+            'button[aria-label="Toggle color theme"]',
+          );
           const count = await toggles.count();
           expect(count).toBeGreaterThan(0);
           for (let i = 0; i < count; i++) {

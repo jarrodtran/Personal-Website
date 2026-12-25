@@ -94,5 +94,6 @@ Visitor analytics are **on hold**. Options and the no-paid-Plausible rule are in
 - Production deploy leaves `BASE_PATH` empty (or omits it). The export is a root site (`/_next/`, `/icon.png`). `tests/base-path.test.ts` fails if the deploy build sets `BASE_PATH=/Personal-Website`.
 - `BASE_PATH=/Personal-Website` in pull-request CI is a prefixed-build check only. It is not a live preview. Do not copy that prefix into `deploy.yml`.
 - `next.config.ts` reads `BASE_PATH` through `normalizeBasePath`. Do not hardcode the repo name.
-- Leftover Jobhuntsite URLs `/writing/` and `/work/` meta-refresh to `/#writing` and `/#work`. Case studies stay at `/work/[slug]/`.
+- `/work/` lists the case studies, which stay at `/work/[slug]/`, and `/writing/` is the essay archive. Old home anchors such as `/#work` go to the page that replaced them (`components/old-anchors.tsx`).
+- The home page before the chat is kept on the `backup/pre-ask-jarrod` branch.
 - Do not edit DNS, the custom domain, or GitHub Pages settings from an agent PR.

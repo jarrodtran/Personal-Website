@@ -60,18 +60,19 @@ export interface SelectedWorkItem {
 export interface SiteContent {
   positioning: {
     name: string;
+    /** First line of the home headline. */
     headline: string;
-    /** First sentence of the hero, set in the display face. */
+    /** Second line of the home headline, above the chat. */
+    invitation: string;
+    /** First sentence of the introduction. The share card uses it alone. */
     lede: string;
-    /** The rest of the hero introduction, set at body size. */
+    /** The rest of the introduction. Hidden on phones, where the chat comes first. */
     intro: string;
     documentTitle: string;
     valueProp: string;
     status: string;
     location: string;
     currentRole: string;
-    /** Hero link to #work. The primary action while there are no essays. */
-    workAction: string;
   };
   /**
    * Public Substack. `url` is the only publication setting: subscribe href,
@@ -101,18 +102,18 @@ export interface SiteContent {
       onSubstack: string;
     };
   };
-  about: {
-    bio: string[];
-  };
   experience: Employer[];
   selectedWork: SelectedWorkItem[];
-  approach: {
-    title: string;
-    principles: { title: string; body: string }[];
-  };
   sections: {
-    work: { title: string };
-    about: { title: string };
+    work: { title: string; intro: string };
+    facts: {
+      title: string;
+      intro: string;
+      /** `answer` is the id of the chat answer that tells the story. */
+      facts: { value: string; label: string; answer: string }[];
+    };
+    career: { title: string; intro: string };
+    questions: { title: string; note: string };
     library: { title: string };
   };
   knowsAbout: string[];
@@ -128,25 +129,24 @@ export interface SiteContent {
     resumeFilename: string;
     calendar?: string;
     intro: string;
-    /** Closing line on every case study, above the contact links. */
-    caseStudyPrompt: string;
+    /** Heading above `intro` in the block that closes every page. */
+    prompt: string;
   };
 }
 
 export const site: SiteContent = {
   positioning: {
     name: "Jarrod Tran",
-    headline: "Jarrod Tran",
+    headline: "Hi, I’m Jarrod.",
+    invitation: "Ask me anything.",
     lede: "I run the AI team at Tesla Energy and write Worth Mulling on the side.",
-    intro:
-      "We build AI tools for work people already do, and 1,000+ people use them. Before Tesla Energy I was at Apple and Waymo. I live in Houston. Worth Mulling is where I think through whatever I’ve been chewing on lately.",
+    intro: "Skip the résumé skim and ask what you actually want to know.",
     documentTitle: "Jarrod Tran · Tesla Energy AI and Worth Mulling",
     valueProp:
       "Jarrod Tran leads AI enablement at Tesla Energy, after roles at Apple and Waymo. He lives in Houston and writes Worth Mulling.",
     status: "Worth Mulling",
     location: "Houston, TX",
     currentRole: currentTitle,
-    workAction: "Selected work",
   },
   substack: {
     name: "Worth Mulling",
@@ -170,13 +170,6 @@ export const site: SiteContent = {
       minutes: "min read",
       onSubstack: "Comment or share on Substack",
     },
-  },
-  about: {
-    bio: [
-      `At Tesla Energy I’m ${currentTitle}. I built the AI team from scratch, along with the program it runs on. Earlier I worked at Apple and Waymo, did a first stretch at Tesla, and started out at Amazon.`,
-      "I started Worth Mulling to get my thoughts down on paper and keep the brain rot away. I write about whatever I’ve been exploring, which usually means I fell down a rabbit hole first.",
-      "Outside of work I’m a huge sports fan. Manchester City and the New England Patriots are my teams.",
-    ],
   },
   experience: resumeExperience(),
   selectedWork: [
@@ -375,29 +368,47 @@ export const site: SiteContent = {
       },
     },
   ],
-  approach: {
-    title: "How I deploy AI",
-    principles: [
-      {
-        title: "Start with the work.",
-        body: "We look for the tasks eating the most time and the decisions that could be better, and build for those. The rest gets a no.",
-      },
-      {
-        title: "We count who uses it.",
-        body: "We report active users every week. If nobody opens a tool, it isn’t saving anyone time.",
-      },
-      {
-        title: "We explain it in plain language.",
-        body: "Early on we got too technical and lost people. What they want to know is what a tool changes in their day.",
-      },
-    ],
-  },
   sections: {
-    about: {
-      title: "About",
-    },
     work: {
-      title: "Selected work",
+      title: "Case studies",
+      intro:
+        "Four pieces of work: what was going on, what we decided, and what happened.",
+    },
+    facts: {
+      title: "The short version",
+      intro: "Four numbers, each with the story behind it one question away.",
+      facts: [
+        {
+          value: "1,000+",
+          label: "people use the 20+ AI tools my team has shipped",
+          answer: "users",
+        },
+        {
+          value: "$156M",
+          label:
+            "in incremental annual profit from the portfolio my model ranked",
+          answer: "fund",
+        },
+        {
+          value: "293%",
+          label:
+            "unit growth for iPhone India while I owned production strategy",
+          answer: "india",
+        },
+        {
+          value: "200+",
+          label: "people at Waymo planning six functions as one",
+          answer: "waymo",
+        },
+      ],
+    },
+    career: {
+      title: "How I got here",
+      intro: "Five stops, drawn to scale. Pick one and I’ll tell you about it.",
+    },
+    questions: {
+      title: "Every question",
+      note: "Each answer has its own link you can send to someone. Typed questions are matched to the closest answer on this page. If there isn’t one, you can email me the question.",
     },
     library: {
       title: "Library",
@@ -411,11 +422,10 @@ export const site: SiteContent = {
     "0→1 launches",
   ],
   nav: [
-    { label: "Work", href: "#work" },
-    { label: "About", href: "#about" },
+    { label: "Case studies", href: "/work/" },
     { label: "Writing", href: "/writing/" },
-    { label: "Library", href: "/library/" },
     { label: "Résumé", href: "/resume/" },
+    { label: "Library", href: "/library/" },
   ],
   contact: {
     email: "jarrodtran@outlook.com",
@@ -427,8 +437,7 @@ export const site: SiteContent = {
     resumeFilename: "Jarrod-Tran-Resume.pdf",
     intro:
       "If you want to talk about work, AI or a good book, email is the best way to reach me.",
-    caseStudyPrompt:
-      "Want to hear more about this one, or working on something similar? Send me an email.",
+    prompt: "Still have a question?",
   },
 };
 

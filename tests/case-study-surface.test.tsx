@@ -1,8 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { CaseStudyBody } from "@/components/sections/case-study";
-import { SelectedWork } from "@/components/sections/selected-work";
+import { CaseStudyBody, caseQuestions } from "@/components/sections/case-study";
+import { buildAnswers } from "@/content/answers";
+import WorkPage from "@/app/work/page";
 import { selectedWorkSlugs, site } from "@/content/site";
+import { chatData } from "@/lib/chat/data";
 
 const TAGS = [
   "AI Product",
@@ -59,8 +61,8 @@ describe("case study cards and pages drop tags and Team", () => {
     expect(site.selectedWork).toHaveLength(4);
   });
 
-  it("renders no tag row on Selected Work cards", () => {
-    assertNoTagsOrTeam(renderToStaticMarkup(<SelectedWork />), "cards");
+  it("renders no tag row on the case study list", () => {
+    assertNoTagsOrTeam(renderToStaticMarkup(<WorkPage />), "cards");
   });
 
   it("renders no tag row and no Team block on each case study page", () => {
@@ -72,25 +74,39 @@ describe("case study cards and pages drop tags and Team", () => {
     }
   });
 
-  it("closes every case study with the email address and LinkedIn, before the next link", () => {
+  it("tells every case study in the same order, then offers questions and the next one", () => {
     for (const item of site.selectedWork) {
       const html = renderToStaticMarkup(<CaseStudyBody item={item} />);
-      const email = html.indexOf(`href="mailto:${site.contact.email}"`);
-      const linkedin = html.indexOf(`href="${site.contact.linkedin}"`);
-      expect(html, item.slug).toContain(site.contact.caseStudyPrompt);
-      expect(email, item.slug).toBeGreaterThan(html.indexOf("My role"));
-      expect(linkedin, item.slug).toBeGreaterThan(email);
-      expect(html.indexOf("Next: "), item.slug).toBeGreaterThan(linkedin);
+      const headings = [...html.matchAll(/<h2>(.*?)<\/h2>/g)].map(
+        ([, text]) => text,
+      );
+      expect(headings, item.slug).toEqual([
+        "What was going on",
+        "What shaped it",
+        "What we decided",
+        "What happened",
+        "What I did",
+        "Ask me about it",
+      ]);
+      expect(html.indexOf("Next case study"), item.slug).toBeGreaterThan(
+        html.indexOf("Ask me about it"),
+      );
     }
   });
 
-  it("marks Constraints, Decisions, and My role as disc lists", () => {
+  it("offers four questions per case study, each with an answer in the chat", () => {
+    const ids = new Set(buildAnswers(chatData()).answers.map(({ id }) => id));
+    expect(Object.keys(caseQuestions)).toEqual(selectedWorkSlugs());
+    for (const questions of Object.values(caseQuestions)) {
+      expect(questions).toHaveLength(4);
+      for (const id of questions) expect(ids.has(id), id).toBe(true);
+    }
+  });
+
+  it("marks constraints, decisions and the role as lists", () => {
     const html = renderToStaticMarkup(
       <CaseStudyBody item={site.selectedWork[0]} />,
     );
-    expect(html).toContain("list-disc");
-    expect(html).toContain("pl-5");
-    expect(html).toContain("marker:text-muted-foreground");
-    expect(html.match(/role="list"/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(html.match(/<ul role="list"/g)).toHaveLength(3);
   });
 });

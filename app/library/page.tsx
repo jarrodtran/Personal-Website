@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { Fragment } from "react";
-import { IBM_Plex_Mono, Newsreader } from "next/font/google";
-import { siteContainer } from "@/components/section";
+import { BackToChat } from "@/components/back-to-chat";
 import { LibraryBrowser } from "@/components/library/library-browser";
 import {
   booksByRecency,
@@ -10,50 +8,18 @@ import {
   libraryCategories,
   spineCoverPath,
 } from "@/content/library";
-import { site, siteUrl } from "@/content/site";
+import { site } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
-import { cn } from "@/lib/cn";
+import { pageMetadata } from "@/lib/metadata";
 import { sortBooks, type ShelfBook } from "@/lib/library";
 
-// Library-only faces: an italic display cut for the welcome line and a mono
-// for the card-catalog labels. Scoped to this route, so other pages skip them.
-const welcomeItalic = Newsreader({
-  subsets: ["latin"],
-  weight: "300",
-  style: "italic",
-  variable: "--font-library-italic",
-  display: "swap",
-});
+const { title } = site.sections.library;
 
-const catalogMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-library-mono",
-  display: "swap",
-});
-
-const path = "/library/";
-const title = site.sections.library.title;
-const description = `The books on ${site.positioning.name}'s shelf, by category.`;
-
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title,
-  description,
-  alternates: { canonical: path },
-  openGraph: {
-    type: "website",
-    url: `${siteUrl}${path}`,
-    title: `${title} · ${site.positioning.name}`,
-    description,
-    siteName: site.positioning.name,
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${title} · ${site.positioning.name}`,
-    description,
-  },
-};
+  description: `The books on ${site.positioning.name}'s shelf, by category.`,
+  path: "/library/",
+});
 
 export default function LibraryPage() {
   const reading = currentlyReading();
@@ -79,45 +45,57 @@ export default function LibraryPage() {
   });
 
   return (
-    <section
-      id="library"
-      className={cn(
-        welcomeItalic.variable,
-        catalogMono.variable,
-        "bg-muted pt-6 pb-14 sm:pt-8 sm:pb-20",
-      )}
-    >
-      <div className={cn(siteContainer, "text-center")}>
-        <p className="font-library-mono text-muted-foreground text-[0.6875rem] tracking-[0.3em] uppercase">
-          From my shelves at home
-        </p>
-        <h1 className="font-library-italic mt-2 text-[clamp(2.75rem,5vw,4rem)] leading-[0.95] tracking-[-0.01em] text-balance sm:text-[clamp(3.5rem,5vw,4rem)]">
-          Welcome to my library
-        </h1>
-        {reading.length > 0 ? (
-          <p className="text-small mt-2">
-            Currently reading{" "}
-            {reading.map((book, index) => (
-              <Fragment key={book.slug}>
-                {index > 0 ? " and " : null}
-                <a
-                  href={`#book-${book.slug}`}
-                  className="-my-3 inline-block py-3 underline underline-offset-4"
-                >
-                  {book.title}
-                </a>
-              </Fragment>
-            ))}
-          </p>
-        ) : null}
+    <div id="library">
+      <div className="ask page">
+        <div className="sky">
+          <div className="glow" aria-hidden="true" />
+          <div className="wrap lead libh">
+            <div>
+              <BackToChat />
+              <h1>My library</h1>
+              <p className="intro">
+                {books.length} books from my shelves at home.
+              </p>
+              <div className="lk">
+                <a href={withBasePath("/#q-shelf")}>Pull a few for me</a>
+              </div>
+            </div>
+            {reading.length > 0 ? (
+              <div className="now">
+                <h2>Currently reading</h2>
+                <ul role="list" className="shelfg">
+                  {reading.map((book) => {
+                    const cover = coverPath(book);
+                    return (
+                      <li key={book.slug}>
+                        <a href={`#book-${book.slug}`}>
+                          <span className="cv2">
+                            {cover ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={withBasePath(cover)} alt="" />
+                            ) : (
+                              <span>{book.title}</span>
+                            )}
+                          </span>
+                          <b>{book.title}</b>
+                          <span>{book.author}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </div>
       </div>
-      <div className="mt-4">
+      <div className="border-border border-t pt-8 pb-14 sm:pb-20">
         {/* Server HTML is the default: sections, then author surname. */}
         <LibraryBrowser
           books={sortBooks(books, "category", libraryCategories)}
           categories={libraryCategories}
         />
       </div>
-    </section>
+    </div>
   );
 }

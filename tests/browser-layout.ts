@@ -17,6 +17,24 @@ export type LayoutViolation = {
   detail: string;
 };
 
+/**
+ * Black is the default whatever the device prefers, and light is a choice kept
+ * in the browser. Call before `goto` to load a page as someone who chose
+ * `theme` in the header.
+ */
+export async function chooseTheme(
+  page: Page,
+  theme: ColorScheme,
+): Promise<void> {
+  await page.addInitScript((value) => {
+    try {
+      localStorage.setItem("theme", value);
+    } catch {
+      // about:blank has no storage.
+    }
+  }, theme);
+}
+
 const types: Record<string, string> = {
   ".css": "text/css",
   ".html": "text/html; charset=utf-8",
@@ -189,6 +207,9 @@ export function collectLayoutViolations(): LayoutViolation[] {
   const overflowing: Element[] = [];
   for (const el of document.querySelectorAll("body *")) {
     if (isVisuallyHidden(el) || isSkipLink(el)) continue;
+    // Empty backdrops are clipped by their section. If one ever made the page
+    // scroll, the check above would catch it.
+    if (el.matches("[aria-hidden=true]:empty")) continue;
     if (el.getBoundingClientRect().right > viewport + 1) {
       overflowing.push(el);
     }
@@ -246,11 +267,10 @@ export async function settleLayoutPage(
   colorScheme: ColorScheme,
   textScale: TextScale,
 ): Promise<void> {
-  if (colorScheme === "dark") {
-    await page.waitForFunction(() =>
-      document.documentElement.classList.contains("dark"),
-    );
-  }
+  await page.waitForFunction(
+    (theme) => document.documentElement.classList.contains(theme),
+    colorScheme,
+  );
   if (textScale === 200) {
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "200%";

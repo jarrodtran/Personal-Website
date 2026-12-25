@@ -94,6 +94,7 @@ describe("route tab titles", () => {
   it("publishes only self-canonicals and excludes fallback routes from indexing", () => {
     const routes = [
       "/",
+      "/work/",
       ...selectedWorkSlugs().map((slug) => `/work/${slug}/`),
     ];
     for (const route of routes) {
@@ -108,6 +109,7 @@ describe("route tab titles", () => {
         expect(html).toContain(
           '<meta property="og:site_name" content="Jarrod Tran"/>',
         );
+        if (route === "/work/") continue;
         const breadcrumbs = [
           ...html.matchAll(
             /<script type="application\/ld\+json">(.*?)<\/script>/g,
@@ -116,7 +118,7 @@ describe("route tab titles", () => {
           .map(([, payload]) => JSON.parse(payload))
           .filter((data) => data["@type"] === "BreadcrumbList");
         expect(breadcrumbs).toHaveLength(1);
-        expect(breadcrumbs[0].itemListElement[0].item).toBe(`${siteUrl}/#work`);
+        expect(breadcrumbs[0].itemListElement[0].item).toBe(`${siteUrl}/work/`);
       }
     }
 
@@ -145,7 +147,6 @@ describe("route tab titles", () => {
     for (const [file, robots] of [
       ["404.html", "noindex"],
       ["_not-found/index.html", "noindex"],
-      ["work/index.html", "noindex, follow"],
       ...(writingListed ? [] : [["writing/index.html", "noindex, follow"]]),
     ]) {
       const html = readSiteFile(`out/${file}`);

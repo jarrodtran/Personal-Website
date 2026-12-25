@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { chooseTheme } from "./browser-layout";
 import { selectedWorkSlugs } from "@/content/site";
 
 const types: Record<string, string> = {
@@ -19,7 +20,9 @@ const types: Record<string, string> = {
 const builtPages = [
   "/",
   ...selectedWorkSlugs().map((slug) => `/work/${slug}/`),
+  "/work/",
   "/resume/",
+  "/library/",
   "/404.html",
 ];
 
@@ -75,6 +78,7 @@ describe("print stylesheet", () => {
       viewport: { width: 1280, height: 900 },
       colorScheme,
     });
+    await chooseTheme(page, colorScheme);
     await page.goto(`${origin}${path}`, { waitUntil: "domcontentloaded" });
     if (colorScheme === "dark") {
       await page.waitForFunction(() =>
@@ -90,14 +94,14 @@ describe("print stylesheet", () => {
       const body = getComputedStyle(document.body);
       const header = style("header");
       const footer = style("footer");
-      const button = style("main button");
+      const button = style(".chat button");
       const section = getComputedStyle(
         document.getElementById("experience") ??
           document.querySelector("main section") ??
           document.body,
       );
       const external = document.querySelector<HTMLAnchorElement>(
-        'main a[href^="http"]',
+        ':is(main, #contact) a[href^="http"]',
       );
       const contact = document.getElementById("contact");
       const breaks = (
@@ -107,7 +111,18 @@ describe("print stylesheet", () => {
         [...document.querySelectorAll(selector)].map(
           (element) => getComputedStyle(element)[property],
         );
+      const shown = Object.fromEntries(
+        [".facts button", ".path li button", ".chat", ".who", "#every"].map(
+          (selector) => [
+            selector,
+            [...document.querySelectorAll(selector)].filter(
+              (element) => element.getBoundingClientRect().height > 0,
+            ).length,
+          ],
+        ),
+      );
       return {
+        shown,
         bodyBackground: body.backgroundColor,
         bodyColor: body.color,
         headerDisplay: header?.display ?? "missing",
@@ -121,7 +136,7 @@ describe("print stylesheet", () => {
           (document.querySelector("main")?.getBoundingClientRect().height ??
             0) > 0,
         h2BreakAfter: breaks("h2", "breakAfter"),
-        workBreakInside: breaks("#work li", "breakInside"),
+        workBreakInside: breaks(".facts button, .path li", "breakInside"),
         contactBreakBefore: contact
           ? getComputedStyle(contact).breakBefore
           : "missing",
@@ -142,7 +157,7 @@ describe("print stylesheet", () => {
   it("prints the home page light with no header, footer, or buttons", async () => {
     const { print } = await readPrint("/", "dark");
     expect(print.bodyBackground).toBe("rgb(255, 255, 255)");
-    expect(print.bodyColor).toBe("rgb(17, 17, 17)");
+    expect(print.bodyColor).toBe("rgb(10, 10, 10)");
     expect(print.headerDisplay).toBe("none");
     expect(print.footerDisplay).toBe("none");
     expect(print.buttonDisplay).toBe("none");
@@ -151,11 +166,22 @@ describe("print stylesheet", () => {
     expect(print.externalUrlInPrint).toContain("https://");
   });
 
+  it("prints the four numbers and the career line, and leaves out the chat", async () => {
+    const { print } = await readPrint("/", "dark");
+    expect(print.shown).toEqual({
+      ".facts button": 4,
+      ".path li button": 5,
+      ".chat": 0,
+      ".who": 0,
+      "#every": 0,
+    });
+  });
+
   it("prints a case study light in system dark mode", async () => {
     const { print } = await readPrint("/work/tesla-energy-ai-product/", "dark");
     expect(print.bodyBackground).toBe("rgb(255, 255, 255)");
     expect(print.headerDisplay).toBe("none");
-    expect(print.bodyColor).toBe("rgb(17, 17, 17)");
+    expect(print.bodyColor).toBe("rgb(10, 10, 10)");
   });
 
   it("leaves the screen layout untouched", async () => {

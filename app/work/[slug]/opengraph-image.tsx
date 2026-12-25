@@ -21,7 +21,7 @@ export default async function OpenGraphImage({
   const fonts = loadOgFonts();
   const title = item?.title ?? site.positioning.name;
   const value = item?.panel.value ?? "";
-  const label = item?.panel.label ?? site.positioning.headline;
+  const label = item?.panel.label ?? site.positioning.valueProp;
   const kicker = item?.panel.kicker ?? "Case study";
 
   return new ImageResponse(
@@ -48,11 +48,9 @@ export default async function OpenGraphImage({
         <div
           style={{
             display: "flex",
-            fontFamily: "IBM Plex Sans",
+            fontFamily: "Geist",
             fontSize: 18,
             fontWeight: 600,
-            letterSpacing: 3,
-            textTransform: "uppercase",
             color: ogColors.accent,
           }}
         >
@@ -61,7 +59,7 @@ export default async function OpenGraphImage({
         <div
           style={{
             display: "flex",
-            fontFamily: "IBM Plex Sans",
+            fontFamily: "Geist",
             fontSize: 18,
             color: ogColors.muted,
           }}
@@ -80,9 +78,10 @@ export default async function OpenGraphImage({
         <div
           style={{
             display: "flex",
-            fontFamily: "Newsreader, ArrowFallback",
+            fontFamily: "Geist, ArrowFallback",
+            fontWeight: 700,
             fontSize: 44,
-            letterSpacing: -1,
+            letterSpacing: -2.5,
             lineHeight: 1.1,
             maxWidth: 960,
           }}
@@ -99,7 +98,8 @@ export default async function OpenGraphImage({
           <div
             style={{
               display: "flex",
-              fontFamily: "Newsreader, ArrowFallback",
+              fontFamily: "Geist, ArrowFallback",
+              fontWeight: 700,
               fontSize: 64,
               color: ogColors.accent,
               lineHeight: 1,
@@ -110,7 +110,7 @@ export default async function OpenGraphImage({
           <div
             style={{
               display: "flex",
-              fontFamily: "IBM Plex Sans, ArrowFallback",
+              fontFamily: "Geist, ArrowFallback",
               fontSize: 24,
               color: ogColors.muted,
               maxWidth: 560,
@@ -124,7 +124,7 @@ export default async function OpenGraphImage({
       <div
         style={{
           display: "flex",
-          fontFamily: "IBM Plex Sans",
+          fontFamily: "Geist",
           fontSize: 20,
           color: ogColors.muted,
         }}

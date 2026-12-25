@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, Newsreader } from "next/font/google";
+import { Geist } from "next/font/google";
 import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
 import { Providers } from "@/components/providers";
@@ -7,19 +7,12 @@ import { site, siteUrl } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
 import { jsonLdHtml, personId } from "@/lib/json-ld";
 import { palette } from "@/lib/palette";
+import "./ask.css";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
+const geist = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-sans",
-  display: "swap",
-});
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-newsreader",
+  variable: "--font-geist",
   display: "swap",
 });
 
@@ -45,12 +38,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: palette.light.bg },
-    { media: "(prefers-color-scheme: dark)", color: palette.dark.bg },
-  ],
-};
+export const viewport: Viewport = { themeColor: palette.dark.bg };
 
 const personJsonLd = {
   "@context": "https://schema.org",
@@ -79,11 +67,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${plexSans.variable} ${newsreader.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={geist.variable} suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"

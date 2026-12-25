@@ -3,7 +3,7 @@ import { hexRgb, palette, type PaletteMode } from "./palette";
 /** Hex tokens used by CSS and the contrast contract. */
 function toTheme(mode: PaletteMode) {
   const { bg, fg, ...colors } = palette[mode];
-  return { background: bg, foreground: fg, ...colors, ring: colors.accent };
+  return { background: bg, foreground: fg, ...colors, ring: colors.hot };
 }
 
 export const themes = { light: toTheme("light"), dark: toTheme("dark") };

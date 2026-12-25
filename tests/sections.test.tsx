@@ -1,17 +1,21 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { SectionHeading } from "@/components/section";
-import { About } from "@/components/sections/about";
-import { Approach } from "@/components/sections/approach";
+import WorkPage from "@/app/work/page";
+import { Ask } from "@/components/chat/ask";
+import { Footer } from "@/components/footer";
+import { Career } from "@/components/sections/career";
+import { Facts } from "@/components/sections/facts";
+import { Questions } from "@/components/sections/questions";
 import { CaseStudyBody } from "@/components/sections/case-study";
-import { Hero } from "@/components/sections/hero";
-import { Library } from "@/components/sections/library";
-import { SelectedWork } from "@/components/sections/selected-work";
 import { Writing } from "@/components/sections/writing";
 import { SubscribeBlock } from "@/components/subscribe";
+import { buildAnswers } from "@/content/answers";
+import { resume } from "@/content/resume";
 import { site } from "@/content/site";
+import { chatData } from "@/lib/chat/data";
+import { FIRST_ANSWER } from "@/lib/chat/html";
 import { btnGhost, btnPrimary } from "@/lib/ui";
 import {
   formatPostDate,
@@ -62,26 +66,6 @@ function headings(html: string, tag: string): string[] {
   ].map(([, inner]) => textOf(inner));
 }
 
-const { email } = site.contact;
-
-const SECTION_EYEBROWS = [
-  "01 / Essays",
-  "02 / Profile",
-  "03 / Career",
-  "04 / Case studies",
-  "05 / Approach",
-  "06 / Toolkit",
-  "07 / Contact",
-] as const;
-
-const SECTION_DESCRIPTIONS = [
-  "Posts from my Substack.",
-  "Tesla, Apple, Waymo. Result first, then how we got it.",
-  "Four projects from three companies. Each one starts with the problem and ends with the numbers.",
-  "I start from the facts, then build a system the team can run.",
-  "The skills I use most, grouped by area.",
-] as const;
-
 const threeXml = readFileSync(
   path.join(__dirname, "fixtures/writing/three-posts.xml"),
   "utf8",
@@ -100,9 +84,11 @@ describe("case-study supporting figures", () => {
         1,
       );
       const html = renderToStaticMarkup(<CaseStudyBody item={item} />);
-      for (const figure of item.panel.supporting ?? []) {
-        expect(textOf(html)).toContain(figure.value);
-        expect(textOf(html)).toContain(figure.label);
+      const figures = item.panel.supporting ?? [];
+      for (const { value, label } of figures) {
+        expect(textOf(html)).toContain(value);
+        // A single figure is already labelled in the picture.
+        if (figures.length > 1) expect(textOf(html)).toContain(label);
       }
     }
   });
@@ -134,87 +120,6 @@ describe("subscribe form", () => {
     } finally {
       site.substack.url = previous;
     }
-  });
-});
-
-describe("hero", () => {
-  const html = renderToStaticMarkup(<Hero />);
-
-  it("shows one name heading and the introduction", () => {
-    expect(textOf(html)).toContain(site.positioning.intro);
-    expect(textOf(html)).toContain(site.positioning.lede);
-    expect(headings(html, "h1")).toEqual([site.positioning.name]);
-  });
-
-  it("offers selected work first and subscribe second while there are no posts", () => {
-    expect(links(html)).toMatchObject([
-      { href: "#work", text: site.positioning.workAction },
-      {
-        href: `${site.substack.url}/subscribe`,
-        text: `${site.writing.subscribe.action} (opens Substack)`,
-      },
-    ]);
-    expect(html.match(/<a\b[^>]*href="#work"[^>]*>/)?.[0]).toContain(
-      btnPrimary,
-    );
-    expect(html).not.toMatch(/coming soon/i);
-    expect(html).not.toContain(site.writing.readLatest);
-  });
-
-  it("links the latest essay on this site when the feed has its body", () => {
-    const [latest] = parseFeed(threeXml, WRITING_FIXTURE_BASE);
-    const filled = renderToStaticMarkup(<Hero latest={latest} />);
-    expect(links(filled)).toMatchObject([
-      { href: "/writing/zxq-aurora/", text: site.writing.readLatest },
-      { href: "#work", text: site.positioning.workAction },
-    ]);
-  });
-
-  it("falls back to Substack for a latest essay without a body", () => {
-    const [, beacon] = parseFeed(threeXml, WRITING_FIXTURE_BASE);
-    const filled = renderToStaticMarkup(<Hero latest={beacon} />);
-    expect(links(filled)).toMatchObject([
-      {
-        href: beacon.href,
-        text: `${site.writing.readLatest} (opens Substack)`,
-        target: "_blank",
-      },
-      { href: "#work", text: site.positioning.workAction },
-    ]);
-  });
-
-  it("sizes the headline with the shared display classes", () => {
-    expect(html).toContain(
-      "measure font-display text-[length:var(--text-h1)] leading-[var(--leading-hero)] tracking-tight text-balance",
-    );
-    expect(html).not.toContain("text-lg");
-    expect(html).not.toContain("text-[1.0625rem]");
-  });
-});
-
-describe("approach", () => {
-  const html = renderToStaticMarkup(<Approach />);
-
-  it("renders the heading and three principles in order", () => {
-    expect(headings(html, "h2")).toEqual([site.approach.title]);
-    expect(site.approach.principles).toHaveLength(3);
-    expect(headings(html, "h3")).toEqual(
-      site.approach.principles.map(({ title }) => title),
-    );
-    const items = [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(
-      ([, inner]) => textOf(inner),
-    );
-    expect(items).toEqual(
-      site.approach.principles.map(
-        ({ title, body }, index) => `0${index + 1} ${title} ${body}`,
-      ),
-    );
-    expect(html).toContain("<ol");
-    expect(html).toContain('id="approach"');
-  });
-
-  it("leaves the legacy approach anchor out of About", () => {
-    expect(renderToStaticMarkup(<About />)).not.toContain('id="approach"');
   });
 });
 
@@ -421,219 +326,87 @@ describe("body text size", () => {
   });
 });
 
-describe("section headings", () => {
-  it("renders each section heading as one h2 with no eyebrow or description text", () => {
-    const html = [
-      renderToStaticMarkup(<Writing posts={[]} />),
-      renderToStaticMarkup(<About />),
-      renderToStaticMarkup(<SelectedWork />),
-    ].join("\n");
-    const text = textOf(html);
+describe("home page", () => {
+  const data = chatData();
+  const { answers } = buildAnswers(data);
 
-    for (const eyebrow of SECTION_EYEBROWS) {
-      expect(text).not.toContain(eyebrow);
-    }
-    for (const description of SECTION_DESCRIPTIONS) {
-      expect(text).not.toContain(description);
-    }
-
-    const heading = renderToStaticMarkup(<SectionHeading title="Experience" />);
-    expect(heading).toMatch(/<h2\b[^>]*>Experience<\/h2>/);
-    expect(heading).not.toContain("<p");
-    expect(heading.match(/<h2\b/g) ?? []).toHaveLength(1);
+  it("opens on a greeting, an invitation and one answered question", () => {
+    const html = renderToStaticMarkup(<Ask data={data} />);
+    const { headline, invitation, lede, intro } = site.positioning;
+    expect(headings(html, "h1")).toEqual([`${headline} ${invitation}`]);
+    expect(textOf(html)).toContain(lede);
+    expect(textOf(html)).toContain(intro);
+    const first = answers.find(({ id }) => id === FIRST_ANSWER)!;
+    expect(textOf(html)).toContain(first.q);
+    expect(textOf(html)).toContain(textOf(first.a));
   });
 
-  it("keeps the homepage focused on Writing, Work, and About", () => {
-    const page = readFileSync(
-      path.resolve(__dirname, "../app/page.tsx"),
-      "utf8",
-    );
-    expect(page).not.toMatch(/\bCapabilities\b/);
-    expect(page).not.toMatch(/sections\/capabilities/);
-    expect(page).not.toMatch(/<HowIWork|<Experience/);
-    expect(
-      existsSync(
-        path.resolve(__dirname, "../components/sections/capabilities.tsx"),
-      ),
-    ).toBe(false);
-    expect(
-      existsSync(
-        path.resolve(__dirname, "../components/sections/experience.tsx"),
-      ),
-    ).toBe(false);
-    expect(
-      existsSync(
-        path.resolve(__dirname, "../components/sections/how-i-work.tsx"),
-      ),
-    ).toBe(false);
+  it("points to the pages that work without the chat when scripts are off", () => {
+    const html = renderToStaticMarkup(<Ask data={data} />);
+    const fallback = html.match(/<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? "";
+    expect(links(fallback).map(({ href }) => href)).toEqual([
+      "/work/",
+      "/resume/",
+    ]);
   });
 
-  it("gives every section heading the shared spacing from one place", () => {
-    const root = path.resolve(__dirname, "..");
-    const leftover: string[] = [];
-    const sectionDir = path.join(root, "components/sections");
-
-    for (const file of readdirSync(sectionDir)) {
-      if (!file.endsWith(".tsx")) continue;
-      const source = readFileSync(path.join(sectionDir, file), "utf8");
-      if (source.includes("mb-5 max-w-2xl lg:mb-0 lg:max-w-none")) {
-        leftover.push(`components/sections/${file}`);
-      }
+  it("gives each of the four numbers a chat answer that contains it", () => {
+    const html = renderToStaticMarkup(<Facts data={data} />);
+    const { facts } = site.sections.facts;
+    expect(facts).toHaveLength(4);
+    for (const { value, label, answer } of facts) {
+      expect(textOf(html)).toContain(`${value} ${label}`);
+      const item = answers.find(({ id }) => id === answer);
+      expect(textOf(item?.a ?? ""), answer).toContain(value);
+      expect(textOf(html)).toContain(item!.q);
     }
+  });
 
-    expect(leftover).toEqual([]);
-
-    const shared = readFileSync(
-      path.join(root, "components/section.tsx"),
-      "utf8",
+  it("draws the career from the résumé, newest first, and links each stop to an answer", () => {
+    const html = renderToStaticMarkup(<Career />);
+    const stops = [...html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)];
+    expect(stops.map(([, , inner]) => textOf(inner))).toEqual(
+      resume.roles.map(
+        ({ heading, company, title, dates }) =>
+          `${heading ?? company} ${title} ${dates.replace("Present", "now")}`,
+      ),
     );
-    expect(
-      shared.match(/mb-5 max-w-2xl lg:mb-0 lg:max-w-none/g) ?? [],
-    ).toHaveLength(1);
+    for (const [, attrs] of stops) {
+      const id = attribute(attrs, "data-id");
+      expect(
+        answers.some((item) => item.id === id),
+        id,
+      ).toBe(true);
+    }
+  });
 
-    const heading = renderToStaticMarkup(<SectionHeading title="Experience" />);
-    expect(heading).toContain("mb-5");
-    expect(heading).toContain("max-w-2xl");
-    expect(heading).toContain("rail-label");
-
-    const about = renderToStaticMarkup(<About />);
-    expect(about).toContain("mb-5");
-    expect(about).toContain("max-w-2xl");
-    expect(about).toContain("rail-label");
+  it("lists every question the chat can answer", () => {
+    const text = textOf(renderToStaticMarkup(<Questions data={data} />));
+    for (const { q } of answers) expect(text).toContain(q);
   });
 });
 
-describe("selected work", () => {
-  it("renders a compact list of all four case studies", () => {
-    const html = renderToStaticMarkup(<SelectedWork />);
-    expect(html).toContain('role="list"');
-    expect(html).not.toContain("<article");
-    expect(links(html)).toEqual(
+describe("case study list", () => {
+  it("shows all four with their headline figure, title and preview", () => {
+    const html = renderToStaticMarkup(<WorkPage />);
+    expect(headings(html, "h1")).toEqual([site.sections.work.title]);
+    expect(
+      links(html).filter(({ href }) => href?.startsWith("/work/")),
+    ).toMatchObject(
       site.selectedWork.map(({ slug, title, preview, panel }) => ({
-        href: expect.stringMatching(new RegExp(`^/work/${slug}/?$`)),
-        text: `${panel.value} ${title} ${preview} ${panel.label}`,
+        href: `/work/${slug}/`,
+        text: `${panel.value} ${title} ${preview}`,
       })),
     );
   });
 });
 
-describe("library teaser", () => {
-  const html = renderToStaticMarkup(<Library reading={[]} />);
-
-  it("renders a short shelf of named spines and a link to the full library", () => {
-    expect(html).toContain('id="library"');
-    expect(headings(html, "h2")).toEqual([site.sections.library.title]);
-    // Spine art is decorative; each link carries the book's name.
-    const images = [...html.matchAll(/<img\b([^>]*)>/g)].map(([, attrs]) => ({
-      src: attribute(attrs, "src") ?? "",
-      alt: attribute(attrs, "alt"),
-    }));
-    expect(images.length).toBeGreaterThan(0);
-    for (const image of images) {
-      expect(image.src).toMatch(/\/library\/covers\/spine\/[\w-]+\.webp$/);
-      expect(image.alt).toBe("");
-    }
-    const spines = [...html.matchAll(/<a\b([^>]*)>/g)]
-      .map(([, attrs]) => attrs)
-      .filter((attrs) => /#book-/.test(attribute(attrs, "href") ?? ""));
-    expect(spines.length).toBeGreaterThan(0);
-    expect(spines.length).toBeLessThanOrEqual(15);
-    for (const attrs of spines) {
-      expect(attribute(attrs, "href")).toMatch(/\/library\/#book-[a-z0-9-]+$/);
-      expect(attribute(attrs, "aria-label")).toMatch(/ by /);
-    }
-    const all = links(html);
-    expect(all).toHaveLength(spines.length + 1);
-    expect(all.at(-1)).toEqual(
-      expect.objectContaining({
-        href: expect.stringMatching(/\/library\/$/),
-        text: "Browse the library",
-      }),
-    );
-  });
-
-  it("prints HBR and Dorje on spine feet instead of REVIEW or (translator)", () => {
-    const foots = [
-      ...html.matchAll(
-        /text-\[7px\] tracking-\[0\.16em\] uppercase">([^<]*)</g,
-      ),
-    ].map(([, label]) => label);
-    expect(foots).toContain("HBR");
-    expect(foots).toContain("Dorje");
-    expect(foots).toContain("Dalai Lama");
-    expect(foots).not.toContain("Review");
-    expect(foots).not.toContain("(translator)");
-    expect(foots).not.toContain("Lama");
-  });
-
-  it("defers home shelf cover images until they are near the viewport", () => {
-    const images = [...html.matchAll(/<img\b([^>]*)>/g)].map(
-      ([, attrs]) => attrs,
-    );
-    expect(images.length).toBeGreaterThan(0);
-    for (const attrs of images) {
-      expect(attribute(attrs, "loading")).toBe("lazy");
-      expect(attrs).toMatch(/fetchpriority="low"/i);
-    }
-  });
-});
-
-describe("about and contact", () => {
-  const html = renderToStaticMarkup(<About />);
-
-  it("draws a container hairline on home sections after the hero", () => {
-    expect(html).toContain("border-border");
-    expect(html).toContain("border-t");
-    expect(renderToStaticMarkup(<Hero />)).not.toMatch(/id="top"[^>]*border-t/);
-  });
-
-  it("keeps the #about and #contact anchors and renders the bio and invitation once", () => {
-    expect(html).toContain('id="about"');
+describe("contact", () => {
+  it("closes every page with the invitation and the email address, and no form", () => {
+    const html = renderToStaticMarkup(<Footer />);
     expect(html).toContain('id="contact"');
-    expect(html).not.toContain("Invite me to speak");
-    for (const paragraph of [...site.about.bio, site.contact.intro]) {
-      expect(textOf(html).split(paragraph).length - 1).toBe(1);
-    }
-  });
-
-  it("renders the career path from site.experience, newest start first", () => {
-    const path = textOf(
-      html.match(/data-testid="career-path"[^>]*>([\s\S]*?)<\/p>/)![1],
-    );
-    expect(path.replace(/\s+/g, " ")).toMatch(
-      /^Tesla 2023 to now · Waymo 2022 to 2023 · /,
-    );
-    expect(path).toContain("Apple 2021 to 2022");
-  });
-
-  it("offers email first with a copy button, then LinkedIn, with no résumé row or form", () => {
-    expect(links(html)).toMatchObject([
-      { href: `mailto:${email}`, text: email },
-      {
-        href: site.contact.linkedin,
-        text: "LinkedIn (opens in a new tab)",
-      },
-    ]);
-    expect(links(html)).toHaveLength(2);
-    expect(html).toMatch(/<button\b[^>]*>Copy email<\/button>/);
+    expect(html).toContain(`href="mailto:${site.contact.email}"`);
+    expect(textOf(html).split(site.contact.intro).length - 1).toBe(1);
     expect(html).not.toMatch(/<(form|input|textarea)\b/);
-  });
-
-  it("keeps Section on a single contained path", () => {
-    const source = readFileSync(
-      path.resolve(__dirname, "../components/section.tsx"),
-      "utf8",
-    );
-    expect(source).not.toContain("contained");
-  });
-});
-
-describe("selected work figures", () => {
-  it("shows each panel value and label in its row", () => {
-    const html = renderToStaticMarkup(<SelectedWork />);
-    for (const { panel } of site.selectedWork) {
-      expect(textOf(html)).toContain(panel.value);
-      expect(textOf(html)).toContain(panel.label);
-    }
   });
 });

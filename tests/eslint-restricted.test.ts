@@ -20,7 +20,9 @@ function lint(code: string): string[] {
 
 describe("no reading .github or scripts as text in tests", () => {
   it("rejects a literal path", () => {
-    const messages = lint('import { readFileSync } from "node:fs";\nreadFileSync(".github/workflows/ci.yml", "utf8");');
+    const messages = lint(
+      'import { readFileSync } from "node:fs";\nreadFileSync(".github/workflows/ci.yml", "utf8");',
+    );
     expect(messages).toHaveLength(1);
     expect(messages[0]).toMatch(/Do not read \.github\/ or scripts\/ as text/);
   });
@@ -41,7 +43,9 @@ describe("no reading .github or scripts as text in tests", () => {
   });
 
   it("rejects an absolute literal under the repo root", () => {
-    const messages = lint('readFileSync(resolve(root, "/scripts/check-pr-body.mjs"), "utf8");');
+    const messages = lint(
+      'readFileSync(resolve(root, "/scripts/check-pr-body.mjs"), "utf8");',
+    );
     expect(messages).toHaveLength(1);
   });
 

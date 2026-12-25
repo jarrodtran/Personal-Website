@@ -18,8 +18,7 @@ import {
 const VIEW_KEY = "library-view";
 const HASH_PREFIX = "#book-";
 
-/** Small spaced capitals, like the labels on a library card. */
-const label = "font-library-mono text-[0.6875rem] tracking-[0.2em] uppercase";
+const label = "text-small";
 
 const pill = cn(
   label,
@@ -249,9 +248,9 @@ export function LibraryBrowser({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="What are you looking for?"
+            placeholder="Find a title or author"
             autoComplete="off"
-            className="border-border-control focus:border-foreground font-display placeholder:text-muted-foreground min-h-11 w-full border-0 border-b bg-transparent px-2 pb-2 text-center text-[1.25rem] italic outline-none focus-visible:outline-none"
+            className="border-border-control bg-background placeholder:text-muted-foreground min-h-12 w-full rounded-full border px-5 text-[1rem]"
           />
         </div>
 
@@ -353,9 +352,7 @@ export function LibraryBrowser({
             "mt-12 flex flex-col items-center pb-8 text-center",
           )}
         >
-          <p className="font-display text-[1.375rem] italic">
-            Nothing on the shelf matches.
-          </p>
+          <p className="text-h3 font-semibold">Nothing on the shelf matches.</p>
           <button
             type="button"
             onClick={() => {

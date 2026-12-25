@@ -24,7 +24,7 @@ describe("footer and site content restraint", () => {
     expect(html).toContain(`href="${site.contact.resumePage}"`);
     expect(html).toContain('href="/library/"');
     expect(html).toContain("Substack");
-    expect(html).toMatch(/>X<svg/);
+    expect(html).toMatch(/>X<\/a>/);
     expect(html).not.toContain("github.com/jarrodtran");
   });
 

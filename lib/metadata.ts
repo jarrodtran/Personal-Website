@@ -18,3 +18,32 @@ export const homeMetadata: Metadata = {
     locale: "en_US",
   },
 };
+
+/** Title, description, canonical and share tags for one page. */
+export function pageMetadata({
+  title,
+  description,
+  path,
+  type = "website",
+}: {
+  title: string;
+  description: string;
+  path: string;
+  type?: "website" | "article" | "profile";
+}): Metadata {
+  const shared = `${title} · ${site.positioning.name}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type,
+      url: `${siteUrl}${path}`,
+      title: shared,
+      description,
+      siteName: site.positioning.name,
+      locale: "en_US",
+    },
+    twitter: { card: "summary_large_image", title: shared, description },
+  };
+}

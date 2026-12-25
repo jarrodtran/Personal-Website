@@ -4,9 +4,12 @@ import { inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { resume } from "@/content/resume";
 import { site } from "@/content/site";
+import { buildAnswers } from "@/content/answers";
+import { chatData } from "@/lib/chat/data";
 import {
   extractFigures,
   findBannedFraming,
+  getAnswerCopy,
   getProofCopy,
   stripOfficialTitles,
 } from "@/content/visitor-copy";
@@ -66,6 +69,8 @@ function flatResume(): string {
 /** Site figures not in public/resume.pdf, with Jarrod-confirmed sources. */
 const sourcedFigures: Record<string, string> = {
   "293%": "unit growth from 4.3M to 16.9M",
+  "50": '"more than 50 initiatives", the résumé\'s 50+',
+  "1": "six Waymo plans into one, from the résumé",
   "540": "burden cost estimates times hours saved",
   // Amazon is title and dates only on the one-page résumé. Jarrod confirmed
   // these in the November 2026 résumé rewrite.
@@ -83,9 +88,22 @@ describe("number ledger", () => {
     }
   });
 
+  const libraryAnswers = new Set(
+    buildAnswers(chatData())
+      .answers.filter(({ t }) => t === "books")
+      .map(({ id }) => id),
+  );
+
   // rule:metric-ledger
   it("only shows figures that appear in the résumé or have a recorded source", () => {
-    const untraced = extractFigures(getProofCopy()).filter(
+    const shown = [
+      getProofCopy(),
+      ...getAnswerCopy()
+        // Counts of the books on the shelf come from content/library.json.
+        .filter(({ id }) => !libraryAnswers.has(id))
+        .map(({ q, text }) => `${q} ${text}`),
+    ].join("\n");
+    const untraced = extractFigures(shown).filter(
       (figure) => !resumeFigures.has(figure) && !sourcedFigures[figure],
     );
     expect(untraced).toEqual([]);

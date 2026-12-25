@@ -1,4 +1,6 @@
+import { buildAnswers } from "@/content/answers";
 import { site } from "@/content/site";
+import { chatData } from "@/lib/chat/data";
 
 /** Framing that must not appear in visitor-facing copy. */
 export const BANNED_FRAMING_TOKENS = [
@@ -27,6 +29,7 @@ const SKIP_KEYS = new Set([
   "resumeFilename",
   "calendar",
   "slug",
+  "answer",
 ]);
 
 function collectStrings(value: unknown): string[] {
@@ -56,6 +59,21 @@ export function getVisitorFacingCopy(): string {
   return getVisitorFacingStrings().join("\n");
 }
 
+/** Every question and answer in the chat, as the plain text a visitor reads. */
+export function getAnswerCopy(): { id: string; q: string; text: string }[] {
+  const { answers } = buildAnswers(chatData());
+  return answers.map(({ id, q, a }) => ({
+    id,
+    q,
+    text: a
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&")
+      .replace(/\s+/g, " ")
+      .trim(),
+  }));
+}
+
 /** Official job titles are facts and may contain “Factory”; narrative copy may not. */
 export function officialTitles(): string[] {
   return [
@@ -75,11 +93,11 @@ export function stripOfficialTitles(text: string): string {
 
 /** Every claim-bearing surface: numbers here must trace to the résumé. */
 export function getProofCopy(): string {
-  const { experience, selectedWork, about, positioning } = site;
+  const { experience, selectedWork, sections, positioning } = site;
   return collectStrings({
     experience,
     selectedWork,
-    about,
+    sections,
     positioning,
   }).join("\n");
 }

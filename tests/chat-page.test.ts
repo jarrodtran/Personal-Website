@@ -1,0 +1,125 @@
+import { chromium, type Browser, type Page } from "playwright-core";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { buildAnswers } from "@/content/answers";
+import { chatData } from "@/lib/chat/data";
+import { requireOutBuild, startOutServer } from "./browser-layout";
+
+requireOutBuild("chat page test needs a production build in out/");
+
+const { answers } = buildAnswers(chatData());
+const question = (id: string) => answers.find((item) => item.id === id)!.q;
+
+/** What unit tests cannot see: the chat across pages, links and reloads. */
+describe("chat on the built site", { timeout: 60_000 }, () => {
+  let origin = "";
+  let close = async () => {};
+  let browser: Browser;
+
+  beforeAll(async () => {
+    ({ origin, close } = await startOutServer());
+    browser = await chromium.launch();
+  });
+
+  afterAll(async () => {
+    await browser.close();
+    await close();
+  });
+
+  async function open(path: string): Promise<Page> {
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 800 },
+      reducedMotion: "reduce",
+    });
+    await page.goto(`${origin}${path}`, { waitUntil: "load" });
+    return page;
+  }
+
+  const ready = (page: Page) =>
+    page.waitForFunction(
+      () =>
+        document.querySelector<HTMLElement>(".chat")?.dataset.ready !==
+        undefined,
+    );
+  const lastQuestion = (page: Page) =>
+    expect.poll(() => page.locator("#log .m.q").last().textContent(), {
+      timeout: 10_000,
+    });
+
+  it("answers a typed question and keeps the conversation across pages", async () => {
+    const page = await open("/");
+    await ready(page);
+    await page.fill("#qin", "how big is your team");
+    await page.press("#qin", "Enter");
+    await lastQuestion(page).toContain("how big is your team");
+    await expect
+      .poll(() => page.locator("#log .m.a").last().textContent(), {
+        timeout: 20_000,
+      })
+      .toContain("15");
+
+    await page.getByRole("link", { name: "Case studies" }).first().click();
+    await page.waitForURL(/\/work\/$/);
+    await page.getByRole("link", { name: "Back to the chat" }).click();
+    await ready(page);
+    await expect
+      .poll(() => page.locator("#log").textContent())
+      .toContain("how big is your team");
+    await page.close();
+  });
+
+  it("opens the answer a case study question links to", async () => {
+    const page = await open("/work/apple-iphone-india/");
+    const link = page.locator(".askb a").first();
+    const text = (await link.textContent())!.trim();
+    await link.click();
+    await lastQuestion(page).toContain(text);
+    await page.close();
+  });
+
+  it("opens a shared answer link", async () => {
+    const page = await open("/#q-proud");
+    await lastQuestion(page).toContain(question("proud"));
+    await page.close();
+  });
+
+  it("says so when it has no answer, and offers an email with the question in it", async () => {
+    const page = await open("/");
+    await ready(page);
+    await page.fill("#qin", "why did you leave waymo");
+    await page.press("#qin", "Enter");
+    const email = page
+      .locator("#log a[href^='mailto:']", { hasText: "Email me this" })
+      .last();
+    await email.waitFor({ timeout: 20_000 });
+    expect(await email.getAttribute("href")).toContain("leave%20waymo");
+    await page.close();
+  });
+
+  it("shows typed markup as text", async () => {
+    const page = await open("/");
+    await ready(page);
+    await page.fill("#qin", "<img src=x onerror=alert(1)> team size");
+    await page.press("#qin", "Enter");
+    await lastQuestion(page).toContain("<img src=x");
+    expect(await page.locator("#log img[src=x]").count()).toBe(0);
+    await page.close();
+  });
+
+  // rule:legacy-redirects
+  it("sends old home anchors to the page that replaced them", async () => {
+    for (const [anchor, target] of [
+      ["work", "/work/"],
+      ["writing", "/writing/"],
+      ["library", "/library/"],
+    ]) {
+      const page = await open(`/#${anchor}`);
+      await expect
+        .poll(() => new URL(page.url()).pathname, { timeout: 10_000 })
+        .toMatch(new RegExp(`${target}$`));
+      await page.close();
+    }
+    const page = await open("/#approach");
+    await lastQuestion(page).toContain(question("principles"));
+    await page.close();
+  });
+});

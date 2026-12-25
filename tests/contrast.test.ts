@@ -51,7 +51,7 @@ const LEDGER = [
   ["accent", "accent"],
   ["accent-hover", "accentHover"],
   ["accent-foreground", "accentForeground"],
-  ["ring", "foreground"],
+  ["ring", "ring"],
 ] as const;
 
 describe("theme contrast", () => {
@@ -121,12 +121,13 @@ describe("theme contrast", () => {
     expect(css).toMatch(/text-underline-offset:\s*3px/);
   });
 
-  it("draws the theme toggle border in the muted color", () => {
-    const toggle = readFileSync(
-      path.resolve(__dirname, "../components/theme-toggle.tsx"),
-      "utf8",
-    );
-    expect(toggle).toContain("border-muted-foreground");
-    expect(toggle).not.toContain("border-border");
+  it("keeps the one color readable as text in both themes", () => {
+    const hot = tokenPair(css, "hot");
+    for (const mode of ["light", "dark"] as const) {
+      expect(
+        contrastRatio(hot?.[mode] ?? "", themes[mode].background),
+        mode,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
