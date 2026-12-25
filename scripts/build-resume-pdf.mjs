@@ -35,14 +35,13 @@ export function normalizeText(text) {
     .replace(/\u00d7/g, "x");
 }
 
-/** Shape the shared data for the PDF: flat strings, Amazon-style roles title only. */
+/** Shape the shared data for the PDF: flat strings. */
 export function toPdfResume(data) {
   const n = normalizeText;
   return {
     name: n(data.name),
     title: n(data.headline),
     contact: data.contact.map((part) => ({ ...part, text: n(part.text) })),
-    summary: data.summary.map(n),
     skills: (data.skills ?? []).map((skill) => ({
       label: n(skill.label),
       items: skill.items.map(n),
@@ -53,12 +52,10 @@ export function toPdfResume(data) {
       dates: n(role.dates),
       location: n(role.location),
       note: role.note ? n(role.note) : undefined,
-      bullets: role.pdfTitleOnly
-        ? []
-        : role.bullets.map((bullet) => ({
-            text: n(bullet.text),
-            group: bullet.group ? n(bullet.group) : undefined,
-          })),
+      bullets: role.bullets.map((bullet) => ({
+        text: n(bullet.text),
+        group: bullet.group ? n(bullet.group) : undefined,
+      })),
     })),
     education: data.education
       .map((e) => [e.school, e.degree, e.honors].filter(Boolean).join(" | "))
@@ -165,8 +162,6 @@ export function documentBlocks(resume = loadResume()) {
     { kind: "name", text: resume.name },
     { kind: "title", text: resume.title },
     { kind: "contact", parts: resume.contact },
-    { kind: "section", text: "Summary" },
-    ...resume.summary.map((text) => ({ kind: "prose", text })),
   ];
   if (resume.skills?.length) {
     blocks.push({ kind: "section", text: "Skills" });
@@ -256,14 +251,6 @@ const styles = {
     gapBefore: 8,
     gapAfter: 5,
   },
-  prose: {
-    font: "regular",
-    size: 9.75,
-    leading: 12.8,
-    color: INK,
-    gapBefore: 0,
-    gapAfter: 0,
-  },
   role: {
     font: "bold",
     size: 10.5,
@@ -326,13 +313,12 @@ export function render(blocks) {
       case "name":
       case "title":
       case "section":
-      case "prose":
       case "role":
       case "note": {
         const style = styles[block.kind];
         y -= style.gapBefore;
         const lines = wrap(block.text, style.font, style.size, WIDTH);
-        if (block.kind !== "prose" && lines.length !== 1) {
+        if (lines.length !== 1) {
           throw new Error(
             `${block.kind} does not fit on one line: ${block.text}`,
           );

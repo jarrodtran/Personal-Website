@@ -8,8 +8,6 @@ import data from "./resume.json";
 export interface ResumeBullet {
   text: string;
   metric?: string;
-  /** Web wording when the PDF text cannot be shown on the site (banned-phrase rule). */
-  webText?: string;
   /** Optional sub-label printed before this bullet's group. */
   group?: string;
 }
@@ -25,16 +23,13 @@ export interface ResumeRole {
   note?: string;
   summary?: string;
   bullets: ResumeBullet[];
-  /** PDF prints only the heading and dates. The web page prints everything. */
-  pdfTitleOnly?: boolean;
 }
 
 export interface ResumeData {
   name: string;
   headline: string;
   contact: { text: string; href?: string }[];
-  summary: string[];
-  /** Optional compact skills lines, rendered after Summary when present. */
+  /** Optional compact skills lines, rendered before Experience when present. */
   skills?: { label: string; items: string[] }[];
   /** Newest first, as printed on the PDF. */
   roles: ResumeRole[];
@@ -42,11 +37,6 @@ export interface ResumeData {
 }
 
 export const resume = data as ResumeData;
-
-/** The bullet as shown on the web: `webText` stands in for `text` when set. */
-export function webBullet({ webText, ...bullet }: ResumeBullet): ResumeBullet {
-  return webText ? { ...bullet, text: webText } : bullet;
-}
 
 /** Employers in order of first appearance, each holding its roles. */
 export function resumeExperience() {
@@ -74,7 +64,7 @@ export function resumeExperience() {
       dates: role.dates,
       location: role.location,
       ...(role.summary ? { summary: role.summary } : {}),
-      bullets: role.bullets.map(webBullet),
+      bullets: role.bullets,
     });
   }
   return employers;

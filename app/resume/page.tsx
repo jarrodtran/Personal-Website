@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BackToChat } from "@/components/back-to-chat";
 import { Go } from "@/components/go";
-import { resume, webBullet, type ResumeBullet } from "@/content/resume";
+import { resume, type ResumeBullet } from "@/content/resume";
 import { getSelectedWorkBySlug, site } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
 import { pageMetadata } from "@/lib/metadata";
@@ -53,11 +53,6 @@ export default function ResumePage() {
           <BackToChat />
           <h1>{resume.name}</h1>
           <p className="co">{resume.headline}</p>
-          {resume.summary.map((paragraph) => (
-            <p key={paragraph} className="intro">
-              {paragraph}
-            </p>
-          ))}
           <div className="lk no-print">
             <a
               href={withBasePath(site.contact.resumeHref)}
@@ -89,20 +84,18 @@ export default function ResumePage() {
               <div>
                 {role.note ? <p className="d">{role.note}</p> : null}
                 {role.summary ? <p className="key">{role.summary}</p> : null}
-                {bulletGroups(role.bullets.map(webBullet)).map(
-                  (group, index) => (
-                    <div key={group.label ?? index} className="group">
-                      {group.label ? <h3>{group.label}</h3> : null}
-                      <ul role="list" className="lines">
-                        {group.items.map((bullet) => (
-                          <li key={bullet.text}>
-                            <Bullet {...bullet} />
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ),
-                )}
+                {bulletGroups(role.bullets).map((group, index) => (
+                  <div key={group.label ?? index} className="group">
+                    {group.label ? <h3>{group.label}</h3> : null}
+                    <ul role="list" className="lines">
+                      {group.items.map((bullet) => (
+                        <li key={bullet.text}>
+                          <Bullet {...bullet} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
                 {(stories[name] ?? []).map((slug) => (
                   <a
                     key={slug}

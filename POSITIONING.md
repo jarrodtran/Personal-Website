@@ -12,7 +12,7 @@ Use one public narrative. Keep the prose personal and specific. Work examples sh
 
 The homepage reads the Substack feed when the static site builds. A daily scheduled deploy picks up new essays automatically. For an immediate refresh, run the GitHub Pages deployment workflow. The homepage shows the three newest posts, with an All essays link once there are more. /writing/ lists every post, stays noindex until the first one, and joins the sitemap after that. When the feed is empty or fails to load, visitors see the same coming-soon line and can subscribe. The build tries the live feed first, with one retry, then falls back to the committed snapshot at content/writing-feed.xml. After publishing, run `pnpm sync:writing` to refresh that snapshot and commit it, so the site still shows your essays if Substack blocks the GitHub Actions request. The deploy log prints a `::warning::` when the live feed failed, and the build fails if the feed has posts but the homepage lists none.
 
-The résumé is in the nav and the contact block. Each figure used in the case studies and the chat must appear in the committed résumé or have a recorded source in the metric ledger. The current PDF SHA-256 is `3d253ed85a952c223abf7254338d0867c21de866fcbcc387e7126da7476c88f2`. Update the PDF, this hash, and its test assertion together.
+The résumé is in the nav and the contact block. Each figure used in the case studies and the chat must appear in the committed résumé or have a recorded source in the metric ledger. The current PDF SHA-256 is `3cb94678e957856b41007ee7afc1e2667b0ece689503085016ca0cc9bfab1a1e`. Update the PDF, this hash, and its test assertion together.
 
 ## Design
 

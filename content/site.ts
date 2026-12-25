@@ -285,14 +285,16 @@ export const site: SiteContent = {
       contribution:
         "I led production strategy and kept demand, quality and geopolitical risk in a single plan.",
       outcome:
-        "Program revenue grew from $2B to $10B, and exports expanded from 6 to 40+ countries.",
+        "Exports grew from 6 to 40+ countries, and iPhone output in India tripled to more than $7B over the year ending March 2023.",
       panel: {
         kicker: "Apple",
-        value: "293%",
-        label: "Year-over-year growth, 4.3M → 16.9M units",
+        value: "40+",
+        label: "Countries exported to, up from 6",
         supporting: [
-          { value: "$2B → $10B", label: "Program revenue" },
-          { value: "6 → 40+", label: "Countries exported to" },
+          {
+            value: "$7.5B",
+            label: "iPhone output in India, year to March 2023",
+          },
         ],
       },
       link: { label: "Apple India", href: "https://www.apple.com/in/" },
@@ -314,7 +316,7 @@ export const site: SiteContent = {
           "We qualified additional sources so we depended less on one geography.",
         ],
         outcomeDetail: [
-          "Reported program revenue grew from $2B to $10B, and exports expanded from 6 to 40+ countries. Units grew 293%, from 4.3M to 16.9M.",
+          "Exports grew from 6 to 40+ countries. Press reports put iPhone output in India at about $2.5B for the year ending March 2022 and $7.5B for the next one. I left in June 2022, early in that second year.",
           "The yield pause cost us time against the plan. We caught up later through other initiatives.",
         ],
         role: [
