@@ -392,9 +392,9 @@ export const site: SiteContent = {
           answer: "fund",
         },
         {
-          value: "293%",
+          value: "40+",
           label:
-            "unit growth for iPhone India while I owned production strategy",
+            "countries importing iPhones from India, up from 6, while I owned production strategy",
           answer: "india",
         },
         {
