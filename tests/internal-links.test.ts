@@ -173,6 +173,28 @@ describe("internal links in the built export", () => {
     expect(missing).toEqual([]);
   });
 
+  it("writes every chat answer out on /answers/, where search engines can read it", () => {
+    const words = (html: string) =>
+      html
+        .replace(/<script[\s\S]*?<\/script>/g, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ");
+    const page = words(readFileSync(join(OUT, "answers/index.html"), "utf8"));
+    const missing = answers
+      // The random book picker only works in the chat.
+      .filter(({ a }) => !a.includes("<button"))
+      .filter(({ a }) => !page.includes(words(a).trim()))
+      .map(({ id }) => id);
+    // These two mention the newest essay once there is one.
+    expect(missing.filter((id) => !["write", "sub"].includes(id))).toEqual([]);
+    expect(readFileSync(join(OUT, "sitemap.xml"), "utf8")).toContain(
+      `${siteUrl}/answers/`,
+    );
+    expect(hrefs(readFileSync(join(OUT, "index.html"), "utf8"))).toContain(
+      `${BASE_PATH}/answers/`,
+    );
+  });
+
   it("reaches every case study in two clicks from the home page", () => {
     const paths = (file: string, from: string) =>
       hrefs(readFileSync(join(OUT, file), "utf8")).map(

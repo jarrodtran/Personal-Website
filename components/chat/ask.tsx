@@ -132,6 +132,7 @@ export function Ask({ data }: { data: ChatData }) {
               <style>{"#chat-form,.next,.who{display:none!important}"}</style>
               <p className="nojs">
                 The chat needs JavaScript. The{" "}
+                <a href={withBasePath("/answers/")}>answers</a>,{" "}
                 <a href={withBasePath("/work/")}>case studies</a> and{" "}
                 <a href={withBasePath(contact.resumePage)}>résumé</a> work
                 without it.
