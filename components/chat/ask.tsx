@@ -33,18 +33,20 @@ export function Ask({ data }: { data: ChatData }) {
           <div
             className="chat"
             role="region"
-            aria-label={`Conversation with ${positioning.name}`}
+            aria-label={`${positioning.chatName}, a conversation with ${positioning.name}`}
           >
             <div className="top">
               <div className="av" aria-hidden="true">
                 JT
               </div>
               <div>
-                <b>{positioning.name}</b>
+                <b>{positioning.chatName}</b>
                 <span className="st">
                   <span>
-                    AI at Tesla Energy
-                    <span className="city">, {positioning.location}</span>
+                    {positioning.name}
+                    <span className="more-who">
+                      , AI at Tesla Energy, {positioning.location}
+                    </span>
                   </span>
                   <span className="ty" aria-hidden="true">
                     Typing

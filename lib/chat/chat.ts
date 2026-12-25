@@ -56,7 +56,7 @@ const PACE = {
   readMin: 4000, // tour: shortest pause after an answer finishes
 };
 
-const STORE = "ask-jarrod";
+const STORE = "chatjt";
 const MAX_TURNS = 30;
 
 /** One exchange, as saved: an answer id, a shelf and its books, or typed text to match again. */
