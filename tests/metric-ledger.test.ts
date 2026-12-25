@@ -72,11 +72,17 @@ const sourcedFigures: Record<string, string> = {
   "50": '"more than 50 initiatives", the résumé\'s 50+',
   "1": "six Waymo plans into one, from the résumé",
   "540": "burden cost estimates times hours saved",
-  // Amazon is title and dates only on the one-page résumé. Jarrod confirmed
-  // these in the November 2026 résumé rewrite.
-  "100+": "Amazon associates led, confirmed by Jarrod",
-  "1M": "Amazon fulfillment center square feet, confirmed by Jarrod",
-  "350K": "Amazon SKUs handled, confirmed by Jarrod",
+  // Amazon: Jarrod confirmed the first two on 2026-12-25. Items a shift and the
+  // Warehouse on Wheels cost per vehicle are from his 2022 résumé.
+  "100+": "Amazon associates led",
+  "1.3M": "square feet at Amazon OAK3",
+  "20,000": "Amazon items a shift, low end",
+  "40,000": "Amazon items a shift, high end",
+  $117: "Warehouse on Wheels cost per vehicle, before",
+  $93: "Warehouse on Wheels cost per vehicle, after",
+  "10,000":
+    "Tesla's combined Model 3 and Y output a week, ir.tesla.com Q4 2020",
+  $7B: "India iPhone output, year to March 2023, Bloomberg 2023-04-13",
   // Public facts, not claims about Jarrod.
   "46": "millimeters across, the first half of the name of the 4680 cell",
   "80": "millimeters tall, the second half of the name of the 4680 cell",

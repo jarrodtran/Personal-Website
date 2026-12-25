@@ -354,7 +354,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "Which of your numbers are estimates?",
       k: "estimate estimates estimated real accurate trust verify honest numbers modeled projected actual proof",
       f: ["hours", "tariff", "fund"],
-      a: '<p>Some of them, so here’s how to read them.</p><ul class="pts"><li><b>Counted:</b> 1,000+ active users, by unique login.</li><li><b>Modeled:</b> 540 hours a week and the $1.6M a year that comes from it.</li><li><b>Projected:</b> the $550M in tariff exposure we avoided.</li><li><b>Annualized:</b> $260M in savings from the robotics and headcount program.</li></ul>',
+      a: '<p>Some of them, so here’s how to read them.</p><ul class="pts"><li><b>Counted:</b> 1,000+ active users, by unique login.</li><li><b>Modeled:</b> 540 hours a week and the $1.6M a year that comes from it.</li><li><b>Projected:</b> the $550M in tariff exposure we avoided.</li><li><b>Annualized:</b> $260M in savings from the robotics and headcount program.</li><li><b>Reported publicly:</b> company totals, such as Tesla’s weekly output and iPhone output in India.</li></ul>',
     },
     {
       id: "data",
@@ -459,7 +459,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "What results can you point to?",
       k: "results result achievements achievement accomplishments accomplishment impact highlights wins success",
       f: ["budgets", "honest", "hard"],
-      a: '<p>One or two from each of my last four jobs:</p><ul class="pts"><li><b>Tesla Energy:</b> the portfolio my model ranked delivered $156M in incremental annual profit, and 1,000+ people use our AI tools.</li><li><b>Waymo:</b> six separate plans became one, for a 200+ person org.</li><li><b>Apple:</b> iPhone India grew from 4.3M to 16.9M units in a year.</li><li><b>Tesla:</b> Model 3 and Model Y each reached 10,000 units a week.</li></ul>',
+      a: '<p>One or two from each of my last four jobs:</p><ul class="pts"><li><b>Tesla Energy:</b> the portfolio my model ranked delivered $156M in incremental annual profit, and 1,000+ people use our AI tools.</li><li><b>Waymo:</b> six separate plans became one, for a 200+ person org.</li><li><b>Apple:</b> iPhone exports from India went from 6 to 40+ countries.</li><li><b>Tesla:</b> I led Model 3 and Model Y production planning as Tesla’s combined output of the two passed 10,000 a week.</li></ul>',
     },
     {
       id: "boss",
@@ -491,7 +491,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "What’s the biggest thing you’ve run?",
       k: "budget budgets size money dollars p&l pnl spend opex capital largest biggest program scope scale",
       f: ["india", "fund", "lead"],
-      a: '<p>It depends how you count.</p><ul class="pts"><li><b>By revenue:</b> iPhone in India. The program went from $2B to $10B while I owned production strategy.</li><li><b>By budget:</b> $23M in Tesla Energy investments, with a yes or no from me on each California project.</li><li><b>By people:</b> 100+ associates at Amazon.</li></ul>',
+      a: '<p>It depends how you count.</p><ul class="pts"><li><b>By reach:</b> iPhone in India. I owned production strategy as exports went from 6 to 40+ countries.</li><li><b>By budget:</b> $23M in Tesla Energy investments, with a yes or no from me on each California project.</li><li><b>By people:</b> 100+ associates at Amazon.</li></ul>',
     },
     {
       id: "lead",
@@ -547,12 +547,8 @@ export function buildAnswers(D: ChatData): ChatContent {
       k: "apple iphone india chennai bangalore",
       f: ["hard", "entry", "snags"],
       a:
-        "<p>I owned production strategy for iPhone in India. Sites in Chennai and Bangalore started as greenfield, with nothing built yet, and got to full scale.</p><p>Units grew 293% year over year, from 4.3M to 16.9M. Program revenue rose from $2B to $10B.</p>" +
-        figs([
-          ["293%", "unit growth"],
-          ["$2B → $10B", "program revenue"],
-          ["6 → 40+", "export countries"],
-        ]),
+        '<p>I owned production strategy for iPhone in India. Sites in Chennai and Bangalore started as greenfield, with nothing built yet, and got to full scale.</p><p>Exports went from 6 to 40+ countries. In the year to March 2023, India’s iPhone output tripled to more than $7B, according to <a href="https://www.bloomberg.com/news/articles/2023-04-13/apple-triples-india-iphone-output-to-7-billion-in-china-shift">Bloomberg</a>. I left in June 2022, a few months into that year.</p>' +
+        figs([["6 → 40+", "export countries"]]),
     },
     {
       id: "snags",
@@ -605,7 +601,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "What did you do in your first stretch at Tesla?",
       k: "first stretch special projects 2018 tesla program manager fremont warehouse on wheels platform opex operating expenses 3.5m",
       f: ["cells", "cars", "left"],
-      a: '<p>New programs, for three years in Fremont. The main ones:</p><ul class="pts"><li><b>The 4680 battery cell:</b> from pilot to launch readiness.</li><li><b>Model 3 and Model Y:</b> two years of production planning and recovery, starting at launch.</li><li><b>Warehouse on Wheels:</b> a platform I designed and launched. It managed $3.5M a month in operating expenses.</li></ul>',
+      a: '<p>New programs, for three years in Fremont. The main ones:</p><ul class="pts"><li><b>The 4680 battery cell:</b> from pilot to launch readiness.</li><li><b>Model 3 and Model Y:</b> two years of production planning and recovery.</li><li><b>Warehouse on Wheels:</b> a platform I designed and launched to move battery packs and drive units to Fremont. It managed $3.5M a month in operating expenses and cut the cost per vehicle from $117 to $93.</li></ul>',
     },
     {
       id: "cells",
@@ -622,8 +618,8 @@ export function buildAnswers(D: ChatData): ChatContent {
       k: "model 3 y ramp cars production delivery weekly goals recovery",
       f: ["cells", "ramp", "india"],
       a:
-        "<p>Two years of production planning and recovery, starting at launch. Each model got to 10,000 units a week.</p><p>We hit every quarterly production and delivery goal along the way.</p>" +
-        figs([["10,000", "units a week, each model"]]),
+        "<p>For two years I led production planning and recovery for both cars at Fremont. Recovery means getting output back on plan when it slips.</p><p>Over that time, Tesla’s combined output of the two passed 10,000 a week.</p>" +
+        figs([["10,000", "a week, both models combined"]]),
     },
     {
       id: "amazon",
@@ -632,10 +628,10 @@ export function buildAnswers(D: ChatData): ChatContent {
       k: "start started first job amazon early beginning",
       f: ["ramp", "lead", "path"],
       a:
-        "<p>At Amazon in Patterson, California. I was an Operations Area Manager, leading 100+ people in a building of a million square feet.</p>" +
+        "<p>At Amazon in Patterson, California, as an Operations Area Manager. The building was OAK3, a robotics fulfillment center for bulkier items.</p><p>I ran inbound: receiving, stowing and pallets. I led 100+ associates, and we handled 20,000 to 40,000 items a shift.</p>" +
         figs([
           ["100+", "associates"],
-          ["350K", "SKUs"],
+          ["1.3M", "square feet"],
         ]),
     },
 
