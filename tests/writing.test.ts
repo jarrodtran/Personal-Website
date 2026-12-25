@@ -5,7 +5,6 @@ import { site } from "@/content/site";
 import {
   formatPostDate,
   isOwnWritingUrl,
-  isSubstackUrl,
   ESSAY_PLACEHOLDER_SLUG,
   essaySlug,
   loadEssays,
@@ -50,14 +49,6 @@ function stubFeed(body: string, ok = true) {
     }),
   );
 }
-
-describe("isSubstackUrl", () => {
-  it("accepts only Substack hosts", () => {
-    expect(isSubstackUrl("https://example.substack.com")).toBe(true);
-    expect(isSubstackUrl("https://example.com")).toBe(false);
-    expect(isSubstackUrl("not-a-url")).toBe(false);
-  });
-});
 
 describe("isOwnWritingUrl", () => {
   it("keeps only https links on the configured base host", () => {

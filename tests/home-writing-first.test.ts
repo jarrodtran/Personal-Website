@@ -1,31 +1,7 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { site } from "@/content/site";
-
-const types: Record<string, string> = {
-  ".css": "text/css",
-  ".html": "text/html; charset=utf-8",
-  ".jpg": "image/jpeg",
-  ".js": "text/javascript",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".woff2": "font/woff2",
-};
-
-const basePath = (process.env.BASE_PATH ?? "").replace(/\/$/, "");
-
-function withoutBasePath(pathname: string): string {
-  if (!basePath) return pathname;
-  if (pathname === basePath) return "/";
-  if (pathname.startsWith(`${basePath}/`)) {
-    return pathname.slice(basePath.length);
-  }
-  return pathname;
-}
+import { requireOutBuild, startOutServer } from "./browser-layout";
 
 /**
  * Height of the home page when the chat design was built, at 100% and 200%
@@ -56,42 +32,14 @@ const VIEWPORT_HEIGHT = {
   1280: 800,
 } as const;
 
-if (!existsSync(join(process.cwd(), "out/index.html"))) {
-  throw new Error("home writing-first test needs a production build in out/");
-}
+requireOutBuild("home writing-first test needs a production build in out/");
 
 describe("home page layout", () => {
   let origin = "";
   let close = async () => {};
 
   beforeAll(async () => {
-    const server = createServer(async (request, response) => {
-      const { pathname } = new URL(request.url ?? "/", "http://localhost");
-      const stripped = withoutBasePath(pathname);
-      const path = stripped.endsWith("/") ? `${stripped}index.html` : stripped;
-      const file = join("out", normalize(decodeURIComponent(path)));
-      try {
-        const body = await readFile(file);
-        response.writeHead(200, {
-          "content-type": types[extname(file)] ?? "",
-        });
-        response.end(body);
-      } catch {
-        response.writeHead(404).end();
-      }
-    });
-    await new Promise<void>((resolve) => {
-      server.listen(0, "127.0.0.1", () => resolve());
-    });
-    const address = server.address();
-    if (!address || typeof address === "string") {
-      throw new Error("test server did not bind");
-    }
-    origin = `http://127.0.0.1:${address.port}${basePath}`;
-    close = () =>
-      new Promise<void>((resolve, reject) => {
-        server.close((error) => (error ? reject(error) : resolve()));
-      });
+    ({ origin, close } = await startOutServer());
   });
 
   afterAll(async () => {

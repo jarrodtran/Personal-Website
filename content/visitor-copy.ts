@@ -24,10 +24,8 @@ const SKIP_KEYS = new Set([
   "email",
   "linkedin",
   "x",
-  "github",
   "resumeHref",
   "resumeFilename",
-  "calendar",
   "slug",
   "answer",
 ]);

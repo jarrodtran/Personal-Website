@@ -51,9 +51,7 @@ export interface SelectedWorkItem {
   preview: string;
   problem: string;
   contribution: string;
-  outcome: string;
   panel: WorkPanel;
-  link?: { label: string; href: string };
   caseStudy: CaseStudy;
 }
 
@@ -70,7 +68,6 @@ export interface SiteContent {
     intro: string;
     documentTitle: string;
     valueProp: string;
-    status: string;
     location: string;
     currentRole: string;
   };
@@ -89,13 +86,11 @@ export interface SiteContent {
     archiveIntro: string;
     empty: string;
     allEssays: string;
-    readLatest: string;
     subscribe: {
       title: string;
       body: string;
       action: string;
       note: string;
-      short: string;
     };
     essay: {
       minutes: string;
@@ -124,12 +119,10 @@ export interface SiteContent {
     email: string;
     linkedin: string;
     x: string;
-    github?: string;
     resumeHref: string;
     /** On-site résumé page; every "Résumé" link opens it. */
     resumePage: string;
     resumeFilename: string;
-    calendar?: string;
     intro: string;
     /** Heading above `intro` in the block that closes every page. */
     prompt: string;
@@ -146,7 +139,6 @@ export const site: SiteContent = {
     documentTitle: "Jarrod Tran · Tesla Energy AI and Worth Mulling",
     valueProp:
       "Jarrod Tran leads AI enablement at Tesla Energy, after roles at Apple and Waymo. He lives in Houston and writes Worth Mulling.",
-    status: "Worth Mulling",
     location: "Houston, TX",
     currentRole: currentTitle,
   },
@@ -160,13 +152,11 @@ export const site: SiteContent = {
       "Thoughts on whatever I’ve been exploring, and the rabbit holes that came with it.",
     empty: "The first essay is coming soon.",
     allEssays: "All essays",
-    readLatest: "Read the latest essay",
     subscribe: {
       title: "Get new essays by email",
       body: "I write when I’ve gone down a rabbit hole and come back with something worth sharing.",
       action: "Subscribe",
       note: "Free. Sent through Substack. Unsubscribe anytime.",
-      short: "If this was worth mulling, get the next one by email.",
     },
     essay: {
       minutes: "min read",
@@ -183,8 +173,6 @@ export const site: SiteContent = {
         "Tesla Energy had AI pilots but no shared way to decide which ones to ship, or to tell whether they were worth it after launch.",
       contribution:
         "I built the team and our forward-deployed engineering program, ranked the use cases, and set up training and adoption reporting for everything we shipped.",
-      outcome:
-        "Our model puts it at about 540 hours saved a week, worth $1.6M a year.",
       panel: {
         kicker: "Tesla Energy",
         value: "1,000+",
@@ -195,7 +183,6 @@ export const site: SiteContent = {
           { value: "$1.6M", label: "Annualized productivity value, modeled" },
         ],
       },
-      link: { label: "Tesla Energy", href: "https://www.tesla.com/energy" },
       caseStudy: {
         context: [
           "We had pilots that looked promising. What we didn’t know was whether they’d help with the work people were already doing.",
@@ -235,8 +222,6 @@ export const site: SiteContent = {
         "50+ initiatives competed for a $23M budget. Leadership needed a way to compare their expected returns.",
       contribution:
         "I built Python and Tableau models that tied together investment, labor, cost and timing. We funded what had the best return and cut the rest. I rank AI use cases the same way today.",
-      outcome:
-        "Megapack scaled 3.2× and tariff exposure fell by a projected $550M. A separate program saved $260M on an annualized basis.",
       panel: {
         kicker: "Tesla Energy",
         value: "$156M",
@@ -247,7 +232,6 @@ export const site: SiteContent = {
           { value: "3.2×", label: "Megapack scale-up" },
         ],
       },
-      link: { label: "Tesla Megapack", href: "https://www.tesla.com/megapack" },
       caseStudy: {
         context: [
           "For every proposal we looked at what it would do for profit, what it would cost, and when it could deliver.",
@@ -284,8 +268,6 @@ export const site: SiteContent = {
         "Apple was launching iPhone in India and needed partners ready while demand and readiness kept changing.",
       contribution:
         "I led production strategy and kept demand, quality and geopolitical risk in a single plan.",
-      outcome:
-        "Exports grew from 6 to 40+ countries, and iPhone output in India tripled to more than $7B over the year ending March 2023.",
       panel: {
         kicker: "Apple",
         value: "40+",
@@ -297,7 +279,6 @@ export const site: SiteContent = {
           },
         ],
       },
-      link: { label: "Apple India", href: "https://www.apple.com/in/" },
       caseStudy: {
         context: [
           "I owned production strategy for iPhone in India. The sites started as greenfield and got to full-scale production, and we expanded across Chennai and Bangalore.",
@@ -334,8 +315,6 @@ export const site: SiteContent = {
         "Six functions planned separately. When their numbers differed, leadership had to reconcile them before making decisions.",
       contribution:
         "I set up the annual planning, OKRs, resource plans, QBRs and dashboards that every function worked from.",
-      outcome:
-        "Engineering Operations got one shared plan, tradeoffs were made where everyone could see them, and ad-hoc reporting dropped.",
       panel: {
         kicker: "Waymo",
         value: "200+",
@@ -344,7 +323,6 @@ export const site: SiteContent = {
           { value: "Six", label: "Functions planning from one calendar" },
         ],
       },
-      link: { label: "Waymo", href: "https://waymo.com/" },
       caseStudy: {
         context: [
           "Engineering Operations needed one plan that brought commercial deployment, safety, and regulatory priorities together.",
@@ -442,7 +420,6 @@ export const site: SiteContent = {
     email: "jarrodtran@outlook.com",
     linkedin: "https://www.linkedin.com/in/jarrodtran/",
     x: "https://x.com/ItsJarrodTran",
-    github: "https://github.com/jarrodtran",
     resumeHref: "/resume.pdf",
     resumePage: "/resume/",
     resumeFilename: "Jarrod-Tran-Resume.pdf",

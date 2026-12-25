@@ -220,7 +220,7 @@ export function Shelf({
                     <span className="text-muted-foreground mt-0.5 block text-[0.9375rem]">
                       {book.author}
                     </span>
-                    <span className="font-library-mono text-muted-foreground mt-1.5 block text-[0.8125rem]">
+                    <span className="text-muted-foreground mt-1.5 block text-[0.8125rem]">
                       {book.year
                         ? `${book.category} · ${book.year}`
                         : book.category}

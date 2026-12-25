@@ -42,10 +42,6 @@ export function toPdfResume(data) {
     name: n(data.name),
     title: n(data.headline),
     contact: data.contact.map((part) => ({ ...part, text: n(part.text) })),
-    skills: (data.skills ?? []).map((skill) => ({
-      label: n(skill.label),
-      items: skill.items.map(n),
-    })),
     roles: data.roles.map((role) => ({
       company: n(role.heading ?? role.company),
       title: n(role.title),
@@ -163,10 +159,6 @@ export function documentBlocks(resume = loadResume()) {
     { kind: "title", text: resume.title },
     { kind: "contact", parts: resume.contact },
   ];
-  if (resume.skills?.length) {
-    blocks.push({ kind: "section", text: "Skills" });
-    blocks.push({ kind: "skills", skills: resume.skills });
-  }
   blocks.push({ kind: "section", text: "Experience" });
   for (const role of resume.roles) {
     blocks.push({
@@ -191,11 +183,7 @@ export function documentBlocks(resume = loadResume()) {
 
 function assertCopy(blocks) {
   const text = blocks
-    .map((block) =>
-      block.skills
-        ? block.skills.map((s) => `${s.label} ${s.items.join(" ")}`).join(" ")
-        : (block.text ?? ""),
-    )
+    .map((block) => block.text ?? "")
     .filter(Boolean)
     .join(" ");
   if (text.includes("\u2014") || text.includes("\u2013")) {
@@ -275,14 +263,6 @@ const styles = {
     gapBefore: 2,
     gapAfter: 0.6,
   },
-  skills: {
-    font: "regular",
-    size: 9.5,
-    leading: 12.2,
-    color: INK,
-    gapBefore: 0,
-    gapAfter: 1,
-  },
   bullet: {
     font: "regular",
     size: 9.75,
@@ -333,49 +313,6 @@ export function render(blocks) {
         y -= style.gapBefore;
         place(wrap(block.text, style.font, style.size, WIDTH), style, LEFT);
         y -= style.gapAfter;
-        break;
-      }
-      case "skills": {
-        const style = styles.skills;
-        const labels = block.skills.map((skill) => `${skill.label}:`);
-        const hang =
-          Math.max(...labels.map((l) => measure(l, "bold", style.size))) + 6;
-        block.skills.forEach((skill, index) => {
-          const lines = wrap(
-            skill.items.join(", "),
-            style.font,
-            style.size,
-            WIDTH - hang,
-          );
-          lines.forEach((line, lineIndex) => {
-            y -= style.leading;
-            if (y < BOTTOM)
-              throw new Error(`Resume overflows the page near: ${line}`);
-            if (lineIndex === 0) {
-              ops.push(
-                drawText(
-                  "bold",
-                  style.size,
-                  LEFT,
-                  y,
-                  labels[index],
-                  style.color,
-                ),
-              );
-            }
-            ops.push(
-              drawText(
-                style.font,
-                style.size,
-                LEFT + hang,
-                y,
-                line,
-                style.color,
-              ),
-            );
-          });
-          y -= style.gapAfter;
-        });
         break;
       }
       case "job": {
