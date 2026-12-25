@@ -10,16 +10,6 @@ import {
 
 const sample = {
   ...resume,
-  skills: [
-    {
-      label: "AI enablement",
-      items: ["RAG assistants", "adoption reporting", "use-case ranking"],
-    },
-    {
-      label: "Strategy",
-      items: ["ROI modeling", "portfolio funding", "program management"],
-    },
-  ],
   // The shipped page is full, so the sample drops one role to leave room.
   roles: resume.roles
     .filter((role) => role.title !== "Program Manager, Special Projects")
@@ -58,21 +48,17 @@ describe("résumé PDF builder", () => {
     expect(bottom).toBeGreaterThanOrEqual(34);
   });
 
-  it("renders no Skills row, and prints the Tesla group labels", () => {
+  it("prints the Tesla group labels", () => {
     const kinds = kindsOf(documentBlocks(toPdfResume(resume)));
-    expect(kinds).not.toContain("skills");
     expect(kinds.filter((kind) => kind === "group")).toHaveLength(2);
   });
 
-  it("renders skills and group labels and still fits one page", () => {
+  it("renders new group labels and still fits one page", () => {
     const blocks = documentBlocks(toPdfResume(sample));
     const kinds = kindsOf(blocks);
-    expect(kinds).toContain("skills");
     expect(kinds.filter((kind) => kind === "group")).toHaveLength(2);
-    expect(kinds.indexOf("skills")).toBeLessThan(kinds.indexOf("job"));
     const { bottom, stream } = render(blocks);
     expect(bottom).toBeGreaterThanOrEqual(34);
-    expect(stream).toContain("(Skills)");
     expect(stream).toContain("(AI enablement)");
     expect(stream).toContain("(Strategy and investment)");
     const pdf = buildResumePdf(toPdfResume(sample));

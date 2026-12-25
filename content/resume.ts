@@ -29,8 +29,6 @@ export interface ResumeData {
   name: string;
   headline: string;
   contact: { text: string; href?: string }[];
-  /** Optional compact skills lines, rendered before Experience when present. */
-  skills?: { label: string; items: string[] }[];
   /** Newest first, as printed on the PDF. */
   roles: ResumeRole[];
   education: { school: string; degree: string; honors?: string }[];

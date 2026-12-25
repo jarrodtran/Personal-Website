@@ -929,7 +929,7 @@ body {
   }
 
   /* ---- Chat */
-  /* The chat window and everything inside an answer. Tokens (--ink, --rule, --hot...) live in page.css. */
+  /* The chat window and everything inside an answer. Tokens (--ink, --rule, --hot...) are at the top of this file. */
   /* Chat window */
   .chat {
     background:
@@ -1366,7 +1366,7 @@ body {
   }
   /* An answer being written. The bubble is laid out at full size but its panel (::before) starts as the
    typing pill and grows line by line, so nothing on screen moves while it is being read.
-   pre: nothing yet. think: typing dots. write: words and extras easing in. Speeds come from PACE in app.js. */
+   pre: nothing yet. think: typing dots. write: words and extras easing in. Speeds come from PACE in lib/chat/chat.ts. */
   .m.a.pre,
   .m.a.think,
   .m.a.write {
@@ -1837,7 +1837,7 @@ body {
   }
 
   /* ---- Case studies and résumé */
-  /* Case studies, résumé and library. Tokens and shared pieces (.sky, .glow, .chips, .go) are in page.css. */
+  /* Case studies, résumé and library. Tokens and shared pieces (.sky, .glow, .chips, .go) are above. */
   &.page h1 {
     font-size: clamp(2.25rem, 6vw, 4.25rem);
     line-height: 1.02;

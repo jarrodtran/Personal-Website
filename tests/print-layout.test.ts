@@ -1,21 +1,7 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { chooseTheme } from "./browser-layout";
 import { selectedWorkSlugs } from "@/content/site";
-
-const types: Record<string, string> = {
-  ".css": "text/css",
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript",
-  ".pdf": "application/pdf",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".woff2": "font/woff2",
-};
+import { chooseTheme, requireOutBuild, startOutServer } from "./browser-layout";
 
 const builtPages = [
   "/",
@@ -26,9 +12,7 @@ const builtPages = [
   "/404.html",
 ];
 
-if (!existsSync(join(process.cwd(), "out/index.html"))) {
-  throw new Error("print layout test needs a production build in out/");
-}
+requireOutBuild("print layout test needs a production build in out/");
 
 /**
  * Printing is a real path off this site: a recruiter prints the home page or
@@ -40,32 +24,7 @@ describe("print stylesheet", () => {
   let close = async () => {};
 
   beforeAll(async () => {
-    const server = createServer(async (request, response) => {
-      const { pathname } = new URL(request.url ?? "/", "http://localhost");
-      const path = pathname.endsWith("/") ? `${pathname}index.html` : pathname;
-      const file = join("out", normalize(decodeURIComponent(path)));
-      try {
-        const body = await readFile(file);
-        response.writeHead(200, {
-          "content-type": types[extname(file)] ?? "",
-        });
-        response.end(body);
-      } catch {
-        response.writeHead(404).end();
-      }
-    });
-    await new Promise<void>((resolve) => {
-      server.listen(0, "127.0.0.1", () => resolve());
-    });
-    const address = server.address();
-    if (!address || typeof address === "string") {
-      throw new Error("test server did not bind");
-    }
-    origin = `http://127.0.0.1:${address.port}`;
-    close = () =>
-      new Promise<void>((resolve, reject) => {
-        server.close((error) => (error ? reject(error) : resolve()));
-      });
+    ({ origin, close } = await startOutServer());
   });
 
   afterAll(async () => {

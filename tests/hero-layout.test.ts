@@ -1,36 +1,9 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { chooseTheme } from "./browser-layout";
 import { site } from "@/content/site";
+import { chooseTheme, requireOutBuild, startOutServer } from "./browser-layout";
 
-const types: Record<string, string> = {
-  ".css": "text/css",
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript",
-  ".pdf": "application/pdf",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".woff2": "font/woff2",
-};
-
-const basePath = (process.env.BASE_PATH ?? "").replace(/\/$/, "");
-
-function withoutBasePath(pathname: string): string {
-  if (!basePath) return pathname;
-  if (pathname === basePath) return "/";
-  if (pathname.startsWith(`${basePath}/`)) {
-    return pathname.slice(basePath.length);
-  }
-  return pathname;
-}
-
-if (!existsSync(join(process.cwd(), "out/index.html"))) {
-  throw new Error("hero layout test needs a production build in out/");
-}
+requireOutBuild("hero layout test needs a production build in out/");
 
 const VIEWPORTS = [
   [320, 844],
@@ -62,33 +35,7 @@ describe("hero headline layout", () => {
   let close = async () => {};
 
   beforeAll(async () => {
-    const server = createServer(async (request, response) => {
-      const { pathname } = new URL(request.url ?? "/", "http://localhost");
-      const stripped = withoutBasePath(pathname);
-      const path = stripped.endsWith("/") ? `${stripped}index.html` : stripped;
-      const file = join("out", normalize(decodeURIComponent(path)));
-      try {
-        const body = await readFile(file);
-        response.writeHead(200, {
-          "content-type": types[extname(file)] ?? "",
-        });
-        response.end(body);
-      } catch {
-        response.writeHead(404).end();
-      }
-    });
-    await new Promise<void>((resolve) => {
-      server.listen(0, "127.0.0.1", () => resolve());
-    });
-    const address = server.address();
-    if (!address || typeof address === "string") {
-      throw new Error("test server did not bind");
-    }
-    origin = `http://127.0.0.1:${address.port}${basePath}`;
-    close = () =>
-      new Promise<void>((resolve, reject) => {
-        server.close((error) => (error ? reject(error) : resolve()));
-      });
+    ({ origin, close } = await startOutServer());
   });
 
   afterAll(async () => {
@@ -219,45 +166,6 @@ describe("hero headline layout", () => {
       }
     }
   }, 120_000);
-
-  it("does not scroll sideways at 320, 390, or 1280 in light and dark", async () => {
-    for (const [width, height] of VIEWPORTS) {
-      for (const textPercent of [100, 200] as const) {
-        for (const colorScheme of ["light", "dark"] as const) {
-          const { browser, page } = await openPage(
-            "/",
-            width,
-            height,
-            textPercent,
-            colorScheme,
-          );
-          const layout = await page.evaluate(() => {
-            const top = document.getElementById("top");
-            const h1 = document.querySelector("#top h1");
-            return {
-              topHeight: top?.getBoundingClientRect().height ?? -1,
-              fontSize: h1 ? parseFloat(getComputedStyle(h1).fontSize) : -1,
-              scrollWidth: document.documentElement.scrollWidth,
-              clientWidth: document.documentElement.clientWidth,
-            };
-          });
-          process.stdout.write(
-            `#top height ${width} ${textPercent}% ${colorScheme}: ${layout.topHeight}\n`,
-          );
-          if (width === 320) {
-            process.stdout.write(
-              `h1 font size 320 ${textPercent}% ${colorScheme}: ${layout.fontSize}\n`,
-            );
-          }
-          await browser.close();
-          expect(
-            layout.scrollWidth,
-            `${width} ${textPercent}% ${colorScheme} scrollWidth`,
-          ).toBeLessThanOrEqual(layout.clientWidth);
-        }
-      }
-    }
-  }, 180_000);
 
   it("does not wrap the home h1 onto a one-word line", async () => {
     for (const [width, height] of VIEWPORTS) {

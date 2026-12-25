@@ -22,7 +22,6 @@ function resumeText(): string {
     resume.name,
     resume.headline,
     ...resume.contact.map((part) => part.text),
-    ...(resume.skills ?? []).flatMap((s) => [s.label, ...s.items]),
     ...resume.roles.flatMap((role) => [
       role.heading ?? role.company,
       role.title,
