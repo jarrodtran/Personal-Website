@@ -67,8 +67,8 @@ export function getAnswerCopy(): { id: string; q: string; text: string }[] {
     q,
     text: a
       .replace(/<[^>]+>/g, " ")
-      .replace(/&amp;/g, "&")
       .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&")
       .replace(/\s+/g, " ")
       .trim(),
   }));
