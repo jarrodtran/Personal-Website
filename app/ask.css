@@ -42,6 +42,10 @@ body {
 :root.swap :is(body, body *, ::before, ::after) {
   transition: none !important;
 }
+/* Safari's engine leaves earlier frames showing through without a backdrop. */
+::view-transition {
+  background: var(--background);
+}
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.7s;
@@ -1987,6 +1991,7 @@ body {
     gap: 28px;
   }
   .scale b {
+    display: inline-block;
     font: 700 clamp(3rem, 8vw, 6rem)/1 var(--font);
     letter-spacing: -0.055em;
     margin-right: 12px;
