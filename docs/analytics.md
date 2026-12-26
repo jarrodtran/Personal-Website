@@ -2,6 +2,8 @@
 
 No visitor analytics ship on the public site yet. Phase 4 only documents options. Do not create a paid Plausible account from this workstream (that was an explicit reverse word). Prefer a deliberate, privacy-light choice.
 
+Separate from analytics: the chat can save questions it could not answer. See [unanswered-questions.md](unanswered-questions.md).
+
 ## Options when ready
 
 | Option | Cost | Fit for this site |

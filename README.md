@@ -33,6 +33,10 @@ Fixing covers: books with no cover show a typeset tile. `pnpm add:book --check` 
 
 Then run `pnpm library:colors --force` and `pnpm library:thumbs --force` so the spine matches. `"noCover": true` keeps a text tile and stops `--fill` from retrying. Categories are the `categories` list in the same file; keep the issue form's dropdown in step.
 
+## Questions the chat can't answer
+
+They can be saved to a private Google Sheet. [docs/unanswered-questions.md](docs/unanswered-questions.md) has what is stored and how to set it up.
+
 ## Publishing
 
 1. Publish on Substack.

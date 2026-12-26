@@ -180,7 +180,8 @@ export function collectLayoutViolations(): LayoutViolation[] {
       continue;
     }
     const box = tapBox(control);
-    if (box.width < 44 || box.height < 44) {
+    // A 44px control reads 43.9999 while it slides in, from rounding.
+    if (box.width < 43.99 || box.height < 43.99) {
       violations.push({
         kind: "tap-target",
         name: nameOf(control),
@@ -235,6 +236,16 @@ export async function settleLayoutPage(
   );
   if (textScale === 200) {
     await page.waitForTimeout(300);
+    // The shelf hides books past the edge up to three frames after the text
+    // grows, and a busy machine may draw fewer than that in 300ms.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          let left = 6;
+          const next = () => (left-- ? requestAnimationFrame(next) : resolve());
+          next();
+        }),
+    );
   }
   // Larger text moves the shelf, which then hides the books now past the edge
   // on a later frame. A busy machine can take longer than the wait above. A

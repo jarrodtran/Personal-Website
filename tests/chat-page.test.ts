@@ -1,6 +1,7 @@
 import type { Browser, Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildAnswers } from "@/content/answers";
+import { site } from "@/content/site";
 import { chatData } from "@/lib/chat/data";
 import { homeListsEssays } from "./built-essays";
 import { engine, requireOutBuild, startOutServer } from "./browser-layout";
@@ -15,6 +16,8 @@ describe("chat on the built site", { timeout: 60_000 }, () => {
   let origin = "";
   let close = async () => {};
   let browser: Browser;
+  // What the pages tried to save. Nothing in this file reaches the real sheet.
+  const saved: string[] = [];
 
   beforeAll(async () => {
     ({ origin, close } = await startOutServer());
@@ -31,6 +34,12 @@ describe("chat on the built site", { timeout: 60_000 }, () => {
       viewport: { width: 1280, height: 800 },
       reducedMotion: "reduce",
     });
+    const { unansweredUrl } = site.chat;
+    if (unansweredUrl)
+      await page.route(unansweredUrl, async (route) => {
+        saved.push(route.request().postData() ?? "");
+        await route.fulfill({ body: "ok" });
+      });
     await page.goto(`${origin}${path}`, { waitUntil: "load" });
     return page;
   }
@@ -115,6 +124,29 @@ describe("chat on the built site", { timeout: 60_000 }, () => {
       .last();
     await email.waitFor({ timeout: 20_000 });
     expect(await email.getAttribute("href")).toContain("leave%20waymo");
+    await page.close();
+  });
+
+  it("saves a question only when it has no answer, once, and says so", async () => {
+    const on = !!site.chat.unansweredUrl;
+    const page = await open("/");
+    await ready(page);
+    expect(await page.locator("#saved").count()).toBe(on ? 1 : 0);
+    saved.length = 0;
+    const emails = page.locator("#log a", { hasText: "Email me this" });
+    await page.fill("#qin", "how big is your team");
+    await page.press("#qin", "Enter");
+    await lastQuestion(page).toContain("how big is your team");
+    await page.fill("#qin", "why did you leave waymo, a@b.co");
+    await page.press("#qin", "Enter");
+    await emails.last().waitFor({ timeout: 20_000 });
+    const expected = on ? ["why did you leave waymo, [email]"] : [];
+    await expect.poll(() => saved).toEqual(expected);
+    // Coming back to the page puts the conversation back without saving again.
+    await page.reload({ waitUntil: "load" });
+    await ready(page);
+    await emails.last().waitFor({ timeout: 20_000 });
+    expect(saved).toEqual(expected);
     await page.close();
   });
 

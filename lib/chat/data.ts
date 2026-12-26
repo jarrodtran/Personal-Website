@@ -32,6 +32,9 @@ export function chatData(latest?: WritingPost): ChatData {
         ...(cover ? { src: withBasePath(cover) } : {}),
       };
     }),
+    ...(site.chat.unansweredUrl
+      ? { unansweredUrl: site.chat.unansweredUrl }
+      : {}),
     ...(latest
       ? {
           latest: {
