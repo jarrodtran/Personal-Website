@@ -4,6 +4,7 @@ import { Go } from "@/components/go";
 import { site } from "@/content/site";
 import { withBasePath } from "@/lib/base-path";
 import { pageMetadata } from "@/lib/metadata";
+import { caseFigure } from "@/lib/ui";
 
 const { title, intro } = site.sections.work;
 
@@ -25,7 +26,7 @@ export default function WorkPage() {
           <div className="caselist">
             {site.selectedWork.map((item) => (
               <a key={item.slug} href={withBasePath(`/work/${item.slug}/`)}>
-                <b>{item.panel.value}</b>
+                <b style={caseFigure(item.slug)}>{item.panel.value}</b>
                 <span>
                   <strong>{item.title}</strong>
                   {item.preview}
