@@ -10,7 +10,7 @@
 import { withBasePath as to } from "@/lib/base-path";
 
 export type TopicKey =
-  "work" | "ai" | "energy" | "track" | "stories" | "books" | "me";
+  "work" | "ai" | "energy" | "track" | "stories" | "product" | "books" | "me";
 
 export interface Answer {
   /** Used in links to one answer (/#q-<id>), so keep it stable. Letters only. */
@@ -75,7 +75,6 @@ export const movedAnswers: Record<string, string> = {
   safety: "waymo",
   sub: "write",
   weekly: "measure",
-  wheels: "ramp",
   years: "path",
 };
 
@@ -177,6 +176,7 @@ export function buildAnswers(D: ChatData): ChatContent {
     ["energy", "Investments"],
     ["track", "Track record"],
     ["stories", "Past roles"],
+    ["product", "How products work"],
     ["books", "Books"],
     ["me", "About me"],
   ];
@@ -188,20 +188,36 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "What do you actually do?",
       k: "job role title day lead current position what do you do",
       f: ["ship", "hard", "left"],
-      a: "<p>I run the AI team at Tesla Energy. We build AI tools for work people already do, and 1,000+ people use them.</p><p>I hired the team, I own the roadmap, and I decide what gets built. Officially I’m Lead, AI Enablement &amp; Factory Strategy.</p>",
+      a: '<p>My team builds AI tools for people at Tesla Energy. We start with the tasks that take up the most time, and 1,000+ people use what we’ve shipped.</p><ul class="pts"><li><b>I choose what we build,</b> like a hiring hub and a 3D world for learning Tesla’s products.</li><li><b>I built the team.</b> Four hires at first, 15 of us now.</li><li><b>I get the tools used.</b> Each one ships with training.</li></ul><p>Officially I’m Lead, AI Enablement &amp; Factory Strategy.</p>',
     },
     {
       id: "ship",
       t: "work",
       q: "What have you built?",
       k: "built build ship shipped tools made product products agent chat assistant troubleshooting three.js 3d onboarding executives",
-      f: ["users", "accurate", "pick"],
+      f: ["world", "users", "flop"],
       a:
-        '<p>My team has shipped 20+ AI tools that people use at work today. A few of them:</p><ul class="pts"><li><b>Hiring hub:</b> includes an automated résumé reviewer. Hiring got 2 weeks faster.</li><li><b>Agent chat:</b> an internal chat that takes on agentic work, so it can carry out tasks as well as answer questions.</li><li><b>Troubleshooting assistants:</b> they look things up in source material before they answer.</li><li><b>Onboarding:</b> 3D product models, built in Three.js.</li><li><b>Executive automations:</b> tools that take care of daily tasks.</li></ul>' +
+        '<p>My team has shipped 20+ AI tools that people use at work today. A few of them:</p><ul class="pts"><li><b>Hiring hub:</b> includes an automated résumé reviewer. Hiring got 2 weeks faster.</li><li><b>Agent chat:</b> an internal chat that takes on agentic work, so it can carry out tasks as well as answer questions.</li><li><b>Troubleshooting assistants:</b> they look things up in source material before they answer.</li><li><b>Onboarding:</b> a 3D world of Tesla products that teaches new people about them.</li><li><b>Executive automations:</b> tools that take care of daily tasks.</li></ul>' +
         figs([
           ["20+", "tools in production"],
           ["1,000+", "active users"],
         ]),
+    },
+    {
+      id: "world",
+      t: "work",
+      q: "Which of your team’s tools are you proudest of?",
+      k: "proudest favorite tool best coolest 3d world simulated simulation three.js onboarding learn products",
+      f: ["hub", "ship", "flop"],
+      a: '<p>Two of them.</p><ul class="pts"><li><b>The 3D world:</b> a simulated world of Tesla products that teaches new people all about them. It’s built in Three.js, and it updates itself when a product’s specs change.</li><li><b>The hiring hub:</b> it gives the hiring manager and the other interviewers questions to ask.</li></ul>',
+    },
+    {
+      id: "flop",
+      t: "work",
+      q: "Which AI tool didn’t work out?",
+      k: "flop flopped failed fail tool executive assistant ea assistants personalized pivot dropped killed didnt work",
+      f: ["redo", "adopt", "world"],
+      a: "<p>An AI executive assistant for everyone. We tried to build one for a general launch, but an assistant has to be personal to the person using it, so no two are the same.</p><p>We pivoted. Now we train people to set up their own, with some best practices to get them going.</p>",
     },
     {
       id: "users",
@@ -221,7 +237,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "work",
       q: "How big is your team?",
       k: "team size people hire hired headcount grow staff engineers product",
-      f: ["boss", "pilots", "fde"],
+      f: ["split", "boss", "pilots"],
       a:
         "<p>We’re 15 now, across product and engineering. I built the team from scratch, hired the first four, and we’ve been ramping like crazy.</p>" +
         figs([
@@ -236,6 +252,14 @@ export function buildAnswers(D: ChatData): ChatContent {
       k: "before pilot pilots beginning problem existed prior one-off origin team start",
       f: ["team", "pick", "redo"],
       a: "<p>With pilots. Some looked promising, but we didn’t know if they’d help with the work people were already doing. We also had no shared way to decide which ones to ship, or to tell whether they were worth it afterward.</p><p>So we stopped relying on one-offs and hired a dedicated product and engineering team. Now every tool has someone responsible for it.</p>",
+    },
+    {
+      id: "into",
+      t: "work",
+      q: "How did you get into AI?",
+      k: "get into ai end up move switch from megapack planning operations experiment experimenting launch plan native funding trust",
+      f: ["pilots", "tech", "execs"],
+      a: "<p>By experimenting, and by showing I was willing to try it. My work at Tesla Energy before that was planning and investment for Megapack.</p><p>Then I built a launch plan for making the organization AI-native, and presented it to executive leadership to get funding and trust.</p>",
     },
     {
       id: "accurate",
@@ -258,9 +282,9 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "work",
       q: "What is the hiring hub?",
       k: "hiring hub recruiting recruit resume reviewer time to hire candidates",
-      f: ["data", "ship", "users"],
+      f: ["world", "data", "users"],
       a:
-        "<p>A tool we built for hiring, with an automated résumé reviewer inside it. It cut time to hire by 2 weeks.</p>" +
+        "<p>A tool we built for hiring. It has a résumé reviewer for the applications that come in. It also suggests questions for the hiring manager to ask, and others for the rest of the interviewers to focus on.</p><p>It cut time to hire by 2 weeks.</p>" +
         figs([["2 weeks", "faster time to hire"]]),
     },
     {
@@ -270,6 +294,30 @@ export function buildAnswers(D: ChatData): ChatContent {
       k: "forward deployed engineering fde program model deploy",
       f: ["review", "adopt", "zero"],
       a: "<p>In general, it means engineers work closely with the people who’ll use the software, so it fits how they really work.</p><p>At Tesla Energy it’s the program my AI team runs on, and I designed it from nothing. It covers how we deploy, AI training, and the architecture and security reviews.</p>",
+    },
+    {
+      id: "split",
+      t: "work",
+      q: "How do product and engineering split the work?",
+      k: "product engineering engineers split divide roles responsibilities scope build customer interface pm fde",
+      f: ["fde", "needs", "team"],
+      a: "<p>Product scopes it and the forward-deployed engineers build it.</p><p>Product is also the interface with the customer. For us that’s a coworker, since the tools are for employees.</p>",
+    },
+    {
+      id: "idea",
+      t: "work",
+      q: "How does an idea become a tool?",
+      k: "idea process lifecycle stages steps development request finished product concept launch",
+      f: ["needs", "review", "adopt"],
+      a: '<p>In this order:</p><ul class="pts"><li><b>Find the work.</b> A task that eats a lot of time, or a decision that could be better.</li><li><b>Rank it.</b> It goes up against every other request, and only the strongest get funded.</li><li><b>Give it an owner.</b> One person is responsible for it, before and after launch.</li><li><b>Check it.</b> An architecture review, a security review, and testing with user feedback.</li><li><b>Ship it with training.</b></li><li><b>Count logins.</b> We report them every week.</li></ul>',
+    },
+    {
+      id: "needs",
+      t: "work",
+      q: "How do you find out what people need?",
+      k: "user users research discovery needs feedback interview customer listen problem",
+      f: ["idea", "fde", "measure"],
+      a: "<p>We start with the work itself: which tasks take up the most time, and which decisions could be better.</p><p>Then we stay close to the people doing it. Our program is forward-deployed, so engineers work closely with the people who’ll use the software. People test each tool and tell us what they think before release. After that, the logins show whether they’re using it.</p>",
     },
     {
       id: "mine",
@@ -310,7 +358,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "ai",
       q: "What would you do differently?",
       k: "differently wrong lesson lessons learn learned mistake regret fail failed failure",
-      f: ["plain", "start", "hard"],
+      f: ["flop", "plain", "hard"],
       a: "<p>Drop the technical language sooner. Early on we talked about how the tools worked.</p><p>People wanted to know what a tool would do for their work, so now we explain it in plain language.</p>",
     },
     {
@@ -372,7 +420,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "What models and tools do you use?",
       k: "models model claude grok llm stack python tableau coding terminal technology rag build buy",
       f: ["accurate", "tech", "ship"],
-      a: '<ul class="pts"><li><b>Models:</b> Claude and Grok. We build our own tools on top of them.</li><li><b>Coding:</b> the team works with terminal-based coding tools.</li><li><b>Retrieval (RAG):</b> the troubleshooting assistants search source material before they answer.</li><li><b>3D:</b> Three.js, for the onboarding models.</li><li><b>Investment models:</b> Python and Tableau.</li></ul>',
+      a: '<p>We build our own tools on top of two models, and use each for different things.</p><ul class="pts"><li><b>Claude:</b> for heavy coding and thinking.</li><li><b>Grok:</b> for live news and input, and for tasks that repeat.</li><li><b>Coding:</b> the team works with terminal-based coding tools.</li><li><b>Retrieval (RAG):</b> the troubleshooting assistants search source material before they answer.</li><li><b>3D:</b> Three.js, for the onboarding models.</li><li><b>Investment models:</b> Python and Tableau.</li></ul>',
     },
     {
       id: "plain",
@@ -445,14 +493,6 @@ export function buildAnswers(D: ChatData): ChatContent {
       f: ["honest", "fund", "capacity"],
       a: "<p>A robotic automation and headcount program that saved $260M on an annualized basis. I was its Program Champion.</p><p>It was separate from the $23M budget.</p>",
     },
-    {
-      id: "megapack",
-      t: "energy",
-      q: "What is a Megapack?",
-      k: "megapack tesla energy battery storage grid product",
-      f: ["capacity", "tariff", "fund"],
-      a: '<p>Tesla’s big battery for storing energy for the power grid. It’s a Tesla Energy product.</p><p>It scaled 3.2× over the same stretch I was reworking the investment plan around tariffs.</p><div class="lk"><a href="https://www.tesla.com/megapack">Megapack on tesla.com</a></div>',
-    },
 
     // Track record: what someone hiring or partnering would ask
     {
@@ -514,7 +554,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "How do you work with executives?",
       k: "executives executive leadership senior leaders c suite board present report bad news",
       f: ["hard", "inputs", "measure"],
-      a: '<ul class="pts"><li><b>Help them choose:</b> they used my models to rank 50+ initiatives at Tesla Energy.</li><li><b>Bring them the bad news:</b> at Apple, I took the yield problem to leadership, along with other timing and quality risks.</li><li><b>Show them the usage:</b> I report AI adoption to leadership.</li></ul>',
+      a: '<ul class="pts"><li><b>Help them choose:</b> they used my models to rank 50+ initiatives at Tesla Energy.</li><li><b>Bring them the bad news:</b> at Apple, I took the yield problem to leadership, along with other timing and quality risks.</li><li><b>Ask for backing:</b> I presented the plan for becoming AI-native, to get funding and trust.</li><li><b>Show them the usage:</b> I report AI adoption to leadership.</li></ul>',
     },
     {
       id: "zero",
@@ -531,6 +571,38 @@ export function buildAnswers(D: ChatData): ChatContent {
       k: "risk risks uncertainty uncertain mitigate contingency backup plan b",
       f: ["hard", "tariff", "snags"],
       a: '<p>Four examples:</p><ul class="pts"><li><b>Timing:</b> in India, one schedule held market entry, partner checks and launch readiness, so the timing risks sat in one place.</li><li><b>Geography:</b> we qualified additional sources, so we depended less on one place.</li><li><b>Quality:</b> I took the yield problem to leadership, and we paused the launch.</li><li><b>Tariffs:</b> we timed battery imports to the rates as they changed.</li></ul>',
+    },
+    {
+      id: "slip",
+      t: "track",
+      q: "What do you do when a plan slips?",
+      k: "slip slips behind schedule late delay recover recovery catch up track missed milestone",
+      f: ["hard", "cars", "risk"],
+      a: '<p>Say so, then find the time somewhere else. Two examples:</p><ul class="pts"><li><b>iPhone in India:</b> I took a yield problem to leadership and we paused, which put us behind the launch date. We made up the time through other initiatives.</li><li><b>Model 3 and Model Y:</b> recovery was part of my job for two years. When output slipped, I worked on getting it back on plan.</li></ul>',
+    },
+    {
+      id: "numbers",
+      t: "track",
+      q: "How do you use data to make decisions?",
+      k: "data driven analytics analytical analysis analyze evidence gut numbers decision root cause",
+      f: ["inputs", "measure", "dash"],
+      a: '<p>A different way in each job:</p><ul class="pts"><li><b>Amazon:</b> I used shift data to find what was causing performance problems, then put in fixes that lasted.</li><li><b>Tesla, the first time:</b> I built dashboards in Tableau and SQL, and inventory accuracy reached 99%.</li><li><b>Waymo:</b> leaders tracked progress on dashboards we built, in place of emailed reports.</li><li><b>Tesla Energy:</b> my models compared 50+ initiatives on profit, cost and timing.</li><li><b>AI tools:</b> we count who logs in every week, and keep that apart from the time we estimate they save.</li></ul>',
+    },
+    {
+      id: "plan",
+      t: "track",
+      q: "How do you run planning?",
+      k: "plan planning okr okrs goals quarter quarterly annual qbr review cadence rhythm calendar resource",
+      f: ["agree", "waymo", "measure"],
+      a: '<p>On one calendar, with set times to decide things. What that looked like:</p><ul class="pts"><li><b>Yearly and quarterly, at Waymo:</b> the annual plan, OKRs (goals with results you can measure), resource plans and quarterly reviews all sat on one schedule. Priorities were decided in the reviews.</li><li><b>Weekly, at Apple:</b> we went over demand forecasts and turned them into funding and readiness plans.</li><li><b>At Tesla Energy:</b> scheduled funding reviews for investments, and a weekly report on who uses the AI tools.</li></ul>',
+    },
+    {
+      id: "pm",
+      t: "track",
+      q: "Are you a product manager?",
+      k: "product manager pm management title program experience owner leader roadmap",
+      f: ["split", "idea", "path"],
+      a: "<p>Not by title, but I lead a product team. I own the roadmap for Tesla Energy’s AI tools: I rank the use cases, give each one an owner, set the rules, and report the results to leadership.</p><p>Officially I’m Lead, AI Enablement &amp; Factory Strategy. Before that I was a Program Manager at Tesla, a Strategic Operations Program Manager at Apple, and a Strategy &amp; Operations Manager at Waymo.</p>",
     },
 
     // Apple, Waymo and before
@@ -549,7 +621,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       k: "apple iphone india chennai bangalore",
       f: ["hard", "entry", "snags"],
       a:
-        '<p>I owned production strategy for iPhone in India. Sites in Chennai and Bangalore started as greenfield, with nothing built yet, and got to full scale.</p><p>Exports went from 6 to 40+ countries. In the year to March 2023, India’s iPhone output tripled to more than $7B, according to <a href="https://www.bloomberg.com/news/articles/2023-04-13/apple-triples-india-iphone-output-to-7-billion-in-china-shift">Bloomberg</a>. I left in June 2022, a few months into that year.</p>' +
+        '<p>I owned production strategy for iPhone in India. Sites in Chennai and Bangalore started as greenfield, with nothing built yet, and got to full scale.</p><p>That covered choosing the sites, qualifying the lines (proving each one was ready to build to Apple’s standard) and the engineering builds that come before a launch.</p><p>Exports went from 6 to 40+ countries. In the year to March 2023, India’s iPhone output tripled to more than $7B, according to <a href="https://www.bloomberg.com/news/articles/2023-04-13/apple-triples-india-iphone-output-to-7-billion-in-china-shift">Bloomberg</a>. I left in June 2022, a few months into that year.</p>' +
         figs([["6 → 40+", "export countries"]]),
     },
     {
@@ -602,16 +674,21 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "stories",
       q: "What did you do in your first stretch at Tesla?",
       k: "first stretch special projects 2018 tesla program manager fremont warehouse on wheels platform opex operating expenses 3.5m",
-      f: ["cells", "cars", "left"],
-      a: '<p>New programs, for three years in Fremont. The main ones:</p><ul class="pts"><li><b>The 4680 battery cell:</b> from pilot to launch readiness.</li><li><b>Model 3 and Model Y:</b> two years of production planning and recovery.</li><li><b>Warehouse on Wheels:</b> a platform I designed and launched to move battery packs and drive units to Fremont. It managed $3.5M a month in operating expenses and cut the cost per vehicle from $117 to $93.</li></ul>',
+      f: ["cells", "cars", "wheels"],
+      a: '<p>New programs, for three years in Fremont. The main ones:</p><ul class="pts"><li><b>The 4680 battery cell:</b> from pilot to launch readiness.</li><li><b>Model 3 and Model Y:</b> two years of production planning and recovery.</li><li><b>Warehouse on Wheels:</b> a platform I designed and launched to move battery packs and drive units to Fremont.</li></ul>',
     },
     {
-      id: "cells",
+      id: "wheels",
       t: "stories",
-      q: "What was Project Roadrunner?",
-      k: "roadrunner 4680 battery cell day unveiling pilot",
-      f: ["cars", "ramp", "megapack"],
-      a: "<p>Tesla’s 4680 battery cell program. The name is the cell’s size: 46 millimeters wide and 80 tall.</p><p>I took it from pilot to launch readiness, through the public unveiling at Battery Day in 2020.</p>",
+      q: "What was Warehouse on Wheels?",
+      k: "warehouse on wheels platform battery packs drive units fremont truck cost per vehicle 117 93 3.5m opex operating expenses",
+      f: ["ramp", "cars", "zero"],
+      a:
+        "<p>A platform that moved battery packs and drive units to Fremont, day and night. Those are the parts that power an electric car, so the cars being built there depended on them.</p><p>I designed and launched it, and I owned the vendor strategy and contracts. It cost $3.5M a month to run, and I cut the cost per vehicle from $117 to $93, about a fifth.</p>" +
+        figs([
+          ["$3.5M", "a month"],
+          ["$117 → $93", "cost per vehicle"],
+        ]),
     },
     {
       id: "cars",
@@ -628,13 +705,85 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "stories",
       q: "Where did you start?",
       k: "start started first job amazon early beginning",
-      f: ["ramp", "lead", "path"],
+      f: ["numbers", "ramp", "path"],
       a:
-        "<p>At Amazon in Patterson, California, as an Operations Area Manager. The building was OAK3, a robotics fulfillment center for bulkier items.</p><p>I ran inbound: receiving, stowing and pallets. I led 100+ associates, and we handled 20,000 to 40,000 items a shift.</p>" +
+        "<p>At Amazon in Patterson, California, as an Operations Area Manager. The building was OAK3, a robotics fulfillment center for bulkier items.</p><p>I ran inbound: receiving, stowing and pallets. I led 100+ associates, and we handled 20,000 to 40,000 items a shift.</p><p>I used the data from each shift to find what was behind performance problems, and I developed associates for leadership roles.</p>" +
         figs([
           ["100+", "associates"],
           ["1.3M", "square feet"],
         ]),
+    },
+
+    // How the products and ideas behind the work do what they do. General
+    // facts come from the sources noted; the last lines say what Jarrod did.
+    {
+      id: "lineup",
+      t: "product",
+      q: "What does Tesla Energy make?",
+      k: "tesla energy products product lineup powerwall megapack solar panels sell business",
+      f: ["megapack", "grid", "users"],
+      a: '<p>Batteries and solar.</p><ul class="pts"><li><b>Megapack:</b> a very large battery for the power grid.</li><li><b>Powerwall:</b> a battery for a home.</li><li><b>Solar:</b> panels for a home.</li></ul><p>My investment and tariff work was on Megapack. The AI tools my team builds are for employees.</p><div class="lk"><a href="https://www.tesla.com/energy">Tesla Energy</a></div>',
+    },
+    // Size, contents and the 5 MWh: energy-storage.news, 2026-09-04.
+    {
+      id: "megapack",
+      t: "product",
+      q: "What is a Megapack?",
+      k: "megapack battery container size inside energy hold megawatt newest",
+      f: ["grid", "capacity", "tariff"],
+      a: '<p>A battery about the size of a shipping container, built for the power grid. The batteries, the cooling and the electronics that connect it to the grid all come in one unit. The newest one, Megapack 3, holds about 5 megawatt-hours.</p><p>I ran the investment in the California Megapack site and planned around tariffs on its battery modules, while Megapack scaled 3.2×.</p><div class="lk"><a href="https://www.tesla.com/megapack">Megapack on tesla.com</a></div>',
+    },
+    // Uses: eia.gov/todayinenergy id=51798, and Tesla's Q3 2026 update.
+    {
+      id: "grid",
+      t: "product",
+      q: "Why does the power grid need batteries?",
+      k: "grid power storage store energy utility utilities solar wind night peak demand blackout data center customers",
+      f: ["megapack", "lineup", "tariff"],
+      a: "<p>Because supply and demand rarely line up. Solar is strongest around midday, for example, and people use a lot of power in the evening. A battery fills up when there’s power to spare and gives it back when demand is high.</p><p>It also helps keep the grid steady, and it can support big users such as data centers.</p>",
+    },
+    // Tesla's own claims at Battery Day: techcrunch.com and electrek.co, 2020-09-22.
+    {
+      id: "cells",
+      t: "product",
+      q: "What’s special about the 4680 battery?",
+      k: "roadrunner 4680 battery cell day unveiling pilot tabless special different energy range",
+      f: ["cars", "ramp", "megapack"],
+      a: "<p>Its size, and what’s missing inside. The name is the size: 46 millimeters wide and 80 tall, bigger than the cells Tesla used before.</p><p>What’s missing is the small metal tabs most cells use to send their power out. Without them the current has a shorter path, which helps with heat. Tesla said the new design held five times the energy and added 16% to a car’s range.</p><p>Inside Tesla it was Project Roadrunner. I took it from pilot to launch readiness, through the public unveiling at Battery Day in 2020. I set up its stage gates, the checks a program has to pass before it moves on, and its readiness reviews.</p>",
+    },
+    // How it drives: waymo.com/waymo-driver.
+    {
+      id: "driver",
+      t: "product",
+      q: "How does a Waymo drive itself?",
+      k: "waymo driver self driving car lidar radar camera sensors map autonomous technology robotaxi see",
+      f: ["waymo", "agree", "dash"],
+      a: '<p>With what Waymo calls the Waymo Driver. It sees with lidar, radar and cameras, and matches that against a detailed map to know exactly where it is. Then it predicts what everyone else on the road might do, and picks its speed, lane and path.</p><p>I didn’t build that part. I ran planning for Engineering Operations, and every plan had to account for safety and regulatory work.</p><div class="lk"><a href="https://waymo.com/waymo-driver/">The Waymo Driver</a></div>',
+    },
+    {
+      id: "agent",
+      t: "product",
+      q: "What’s the difference between a chatbot and an AI agent?",
+      k: "agent agents agentic chatbot difference tasks steps tools",
+      f: ["ship", "rag", "models"],
+      a: "<p>A chatbot answers you. An agent can also do the task.</p><p>Say you need a report. A chatbot can tell you how to write it. An agent can look up the numbers, fill in the report and hand it to you to check.</p><p>My team built an internal agent chat for this, so it can carry out tasks as well as answer questions.</p>",
+    },
+    {
+      id: "rag",
+      t: "product",
+      q: "What is RAG?",
+      k: "rag retrieval augmented generation search documents look up source grounded",
+      f: ["accurate", "agent", "models"],
+      a: "<p>Retrieval-augmented generation. The AI looks something up first, then answers from what it found.</p><p>Without it, a model only has what it learned in training, which can be out of date and won’t include a company’s own documents. Our troubleshooting assistants use RAG. It makes a wrong answer less likely, but not impossible, so people still test each tool before release.</p>",
+    },
+    // cbp.gov and trade.gov, on foreign-trade zones.
+    {
+      id: "zone",
+      t: "product",
+      q: "What is a foreign-trade zone?",
+      k: "foreign trade zone ftz duty customs import deferred define",
+      f: ["tariff", "megapack", "risk"],
+      a: "<p>A place in the US where a company can bring in goods and wait to pay the duty. It’s generally due when the goods leave the zone for the US market. If they’re exported instead, there’s usually none to pay.</p><p>That wait is what made it useful to us. With tariff rates changing, we could choose when battery modules from China went in and came out.</p>",
     },
 
     // Books
@@ -741,8 +890,8 @@ export function buildAnswers(D: ChatData): ChatContent {
       t: "me",
       q: "Are you technical?",
       k: "technical engineer code coding programmer developer background program finance",
-      f: ["models", "inputs", "school"],
-      a: "<p>My degree is in business administration, with a focus on finance, so I didn’t come up as an engineer.</p><p>I did build the investment models at Tesla Energy, in Python and Tableau. And I lead a team that builds software: I decide what gets built, and I set up how it’s reviewed.</p>",
+      f: ["into", "models", "inputs"],
+      a: "<p>My degree is in business administration, with a focus on finance, so I didn’t come up as an engineer.</p><p>I did build the investment models at Tesla Energy, in Python and Tableau, and dashboards in Tableau and SQL before that. And I lead a team that builds software: I decide what gets built, and I set up how it’s reviewed.</p>",
     },
     {
       id: "school",
@@ -828,9 +977,9 @@ export function buildAnswers(D: ChatData): ChatContent {
   ];
   // Good places to start, as buttons.
   A.find((x) => x.id === "ask")!.a =
-    "<p>My work, mostly: the AI team at Tesla Energy, how I choose what to fund, iPhone in India and Waymo. Books, sports and writing too.</p><p>Pay, politics and other people aren’t covered. A few good places to start:</p>" +
+    "<p>My work, mostly: the AI team at Tesla Energy, how I choose what to fund, iPhone in India and Waymo. I can also explain the products, from Megapack to AI agents. Books, sports and writing too.</p><p>Pay, politics and other people aren’t covered. A few good places to start:</p>" +
     '<div class="cats">' +
-    ["ship", "hard", "cut", "boss", "left", "shelf"]
+    ["ship", "hard", "megapack", "boss", "left", "shelf"]
       .map((id) => A.find((x) => x.id === id)!)
       .map(
         ({ id, q }) =>
@@ -866,6 +1015,11 @@ export function buildAnswers(D: ChatData): ChatContent {
       "accurate",
       "measure",
       "no",
+      "idea",
+      "needs",
+      "flop",
+      "split",
+      "into",
     ],
     "tesla-energy-portfolio": [
       "fund",
@@ -874,9 +1028,10 @@ export function buildAnswers(D: ChatData): ChatContent {
       "capacity",
       "tariff",
       "megapack",
+      "zone",
     ],
     "apple-iphone-india": ["hard", "india", "entry", "snags", "risk"],
-    "waymo-engineering-ops": ["waymo", "agree", "dash"],
+    "waymo-engineering-ops": ["waymo", "agree", "dash", "plan"],
   };
   for (const [slug, ids] of Object.entries(CS))
     for (const id of ids) {
@@ -904,7 +1059,7 @@ export function buildAnswers(D: ChatData): ChatContent {
   const uncovered: Record<string, Uncovered> = {
     motive: {
       text: "I’ve explained why I left Tesla and came back. The reasons for my other moves aren’t here.",
-      ids: ["left", "path"],
+      ids: ["left", "into", "path"],
     },
     pay: { text: "I don’t talk about pay or my own money here.", ids: [] },
     jobs: {

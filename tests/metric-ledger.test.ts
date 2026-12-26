@@ -79,12 +79,16 @@ const sourcedFigures: Record<string, string> = {
   "40,000": "Amazon items a shift, high end",
   $117: "Warehouse on Wheels cost per vehicle, before",
   $93: "Warehouse on Wheels cost per vehicle, after",
+  // From his older résumés; he approved using it here on 2026-12-26.
+  "99%": "inventory accuracy, first stretch at Tesla",
   "10,000":
     "Tesla's combined Model 3 and Y output a week, ir.tesla.com Q4 2020",
   $7B: "India iPhone output, year to March 2023, Bloomberg 2023-04-13",
   // Public facts, not claims about Jarrod.
   "46": "millimeters across, the first half of the name of the 4680 cell",
   "80": "millimeters tall, the second half of the name of the 4680 cell",
+  "16%": "range Tesla said the 4680 shape adds, Battery Day 2020",
+  "5": "megawatt-hours in a Megapack 3, energy-storage.news 2026-09-04",
 };
 
 describe("number ledger", () => {
