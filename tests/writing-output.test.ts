@@ -2,7 +2,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { missingEssays } from "../scripts/postbuild.mjs";
-import { site } from "@/content/site";
 import { WRITING_FIXTURE_ALL_TITLES } from "./fixtures/writing/titles";
 
 const root = path.resolve(__dirname, "..");
@@ -52,15 +51,6 @@ describe("writing fixtures stay out of the shipped site", () => {
       }
     }
     expect(hits).toEqual([]);
-  });
-});
-
-describe("empty and failed feeds look the same to visitors", () => {
-  it("shows the coming-soon copy, not a Substack link, when the build has no essays", () => {
-    const html = readFileSync(path.join(outDir, "index.html"), "utf8");
-    if (html.includes("/writing/") && /<ol\b/.test(html)) return;
-    expect(html).toContain(site.writing.empty);
-    expect(html).not.toContain(`Read ${site.substack.name} on Substack`);
   });
 });
 

@@ -1,6 +1,6 @@
-import { ImageResponse } from "next/og";
 import { getSelectedWorkBySlug, selectedWorkSlugs, site } from "@/content/site";
-import { loadOgFonts, ogColors, ogSize } from "@/lib/og";
+import { ogCard } from "@/lib/og-card";
+import { ogColors, ogSize } from "@/lib/og";
 
 export const alt = `${site.positioning.name}'s work case studies`;
 export const size = ogSize;
@@ -18,61 +18,22 @@ export default async function OpenGraphImage({
 }) {
   const { slug } = await params;
   const item = getSelectedWorkBySlug(slug);
-  const fonts = loadOgFonts();
   const title = item?.title ?? site.positioning.name;
   const value = item?.panel.value ?? "";
   const label = item?.panel.label ?? site.positioning.valueProp;
   const kicker = item?.panel.kicker ?? "Case study";
 
-  return new ImageResponse(
-    <div
-      style={{
-        height: "100%",
-        width: "100%",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        background: ogColors.bg,
-        color: ogColors.fg,
-        padding: 64,
-      }}
-    >
+  return ogCard({
+    kicker,
+    title,
+    titleSize: 44,
+    footer: `${site.positioning.name} · Case study`,
+    line: (
       <div
         style={{
           display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          width: "100%",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            fontFamily: "Geist",
-            fontSize: 18,
-            fontWeight: 600,
-            color: ogColors.accent,
-          }}
-        >
-          {kicker}
-        </div>
-        <div
-          style={{
-            display: "flex",
-            fontFamily: "Geist",
-            fontSize: 18,
-            color: ogColors.muted,
-          }}
-        >
-          jarrodtran.com
-        </div>
-      </div>
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
+          alignItems: "baseline",
           gap: 20,
-          width: "100%",
         }}
       >
         <div
@@ -80,58 +41,26 @@ export default async function OpenGraphImage({
             display: "flex",
             fontFamily: "Geist, ArrowFallback",
             fontWeight: 700,
-            fontSize: 44,
-            letterSpacing: -2.5,
-            lineHeight: 1.1,
-            maxWidth: 960,
+            fontSize: 64,
+            color: ogColors.accent,
+            lineHeight: 1,
           }}
         >
-          {title}
+          {value}
         </div>
         <div
           style={{
             display: "flex",
-            alignItems: "baseline",
-            gap: 20,
+            fontFamily: "Geist, ArrowFallback",
+            fontSize: 24,
+            color: ogColors.muted,
+            maxWidth: 560,
+            lineHeight: 1.3,
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              fontFamily: "Geist, ArrowFallback",
-              fontWeight: 700,
-              fontSize: 64,
-              color: ogColors.accent,
-              lineHeight: 1,
-            }}
-          >
-            {value}
-          </div>
-          <div
-            style={{
-              display: "flex",
-              fontFamily: "Geist, ArrowFallback",
-              fontSize: 24,
-              color: ogColors.muted,
-              maxWidth: 560,
-              lineHeight: 1.3,
-            }}
-          >
-            {label}
-          </div>
+          {label}
         </div>
       </div>
-      <div
-        style={{
-          display: "flex",
-          fontFamily: "Geist",
-          fontSize: 20,
-          color: ogColors.muted,
-        }}
-      >
-        {site.positioning.name} · Case study
-      </div>
-    </div>,
-    { ...ogSize, fonts },
-  );
+    ),
+  });
 }

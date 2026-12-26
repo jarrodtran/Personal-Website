@@ -26,6 +26,3 @@ export const WRITING_FIXTURE_ALL_TITLES = [
 ] as const;
 
 export const WRITING_FIXTURE_SECRET_BODY = "ZXQ_WRITING_FIXTURE_SECRET_BODY";
-
-export const WRITING_FIXTURE_LONG_BLURB =
-  "ZXQ aurora blurb start. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word. Alpha word.";

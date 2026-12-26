@@ -15,20 +15,18 @@
  * here, binary types (images, fonts) are counted raw. Raw totals are in
  * the JSON output.
  *
- * Meta-refresh pages (such as /work/) are measured as their own document
+ * Meta-refresh pages are measured as their own document
  * only: the redirect target is blocked so its weight is not double counted.
  *
  * This is a report, not a gate. The JS budget on / lives in js-size.mjs.
  */
 import { readdirSync, statSync, writeFileSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { extname, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { chromium } from "playwright-core";
+import { startOutServer } from "./static-server.mjs";
 
 const outDir = "out";
-const basePath = (process.env.BASE_PATH ?? "").replace(/\/$/, "");
 
 const VIEWPORTS = {
   phone: { width: 390, height: 844 },
@@ -45,34 +43,9 @@ const LABELS = {
   other: "Other",
 };
 
-const contentTypes = {
-  ".css": "text/css",
-  ".html": "text/html; charset=utf-8",
-  ".ico": "image/x-icon",
-  ".jpg": "image/jpeg",
-  ".js": "text/javascript",
-  ".json": "application/json",
-  ".pdf": "application/pdf",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-  ".txt": "text/plain",
-  ".webp": "image/webp",
-  ".woff2": "font/woff2",
-  ".xml": "application/xml",
-};
-
 const args = process.argv.slice(2);
 const jsonAt = args.indexOf("--json");
 const jsonPath = jsonAt === -1 ? null : args[jsonAt + 1];
-
-function withoutBasePath(pathname) {
-  if (!basePath) return pathname;
-  if (pathname === basePath) return "/";
-  if (pathname.startsWith(`${basePath}/`)) {
-    return pathname.slice(basePath.length);
-  }
-  return pathname;
-}
 
 /** Every built page: each index.html route, plus the 404 page. */
 function listRoutes() {
@@ -114,23 +87,7 @@ function isCompressible(contentType) {
   );
 }
 
-const server = createServer(async (request, response) => {
-  const { pathname } = new URL(request.url, "http://localhost");
-  const stripped = withoutBasePath(pathname);
-  const path = stripped.endsWith("/") ? `${stripped}index.html` : stripped;
-  const file = join(outDir, normalize(decodeURIComponent(path)));
-  try {
-    const body = await readFile(file);
-    response.writeHead(200, {
-      "content-type": contentTypes[extname(file)] ?? "",
-    });
-    response.end(body);
-  } catch {
-    response.writeHead(404).end();
-  }
-});
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const origin = `http://127.0.0.1:${server.address().port}${basePath}`;
+const { origin, close } = await startOutServer(outDir);
 
 async function measure(browser, route, viewport) {
   const context = await browser.newContext({ viewport });
@@ -230,7 +187,7 @@ try {
   }
 } finally {
   await browser.close();
-  server.close();
+  await close();
 }
 
 console.log(

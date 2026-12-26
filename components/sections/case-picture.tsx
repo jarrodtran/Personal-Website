@@ -1,19 +1,34 @@
+import type { CSSProperties } from "react";
+import { caseFigure } from "@/lib/ui";
+
 /** One picture per case study, drawn to scale from the figures in its text. */
 
 function Bars({
   rows,
   caption,
+  moves,
 }: {
   rows: { value: string; label: string; amount: number }[];
   caption: string;
+  /** The case study whose number on the list is the last one here. */
+  moves?: string;
 }) {
   const most = Math.max(...rows.map(({ amount }) => amount));
   return (
     <figure className="pic">
       <div className="scale">
-        {rows.map(({ value, label, amount }) => (
+        {rows.map(({ value, label, amount }, index) => (
           <div key={value}>
-            <b>{value}</b> <span>{label}</span>
+            <b
+              style={
+                moves && index === rows.length - 1
+                  ? caseFigure(moves)
+                  : undefined
+              }
+            >
+              {value}
+            </b>{" "}
+            <span>{label}</span>
             <i
               style={{ width: `${((amount / most) * 100).toFixed(1)}%` }}
               aria-hidden="true"
@@ -26,13 +41,18 @@ function Bars({
   );
 }
 
-const ActiveUsers = () => (
+const ActiveUsers = ({ slug }: { slug: string }) => (
   <figure className="pic">
-    <b className="big">1,000+</b>
+    <b className="big" style={caseFigure(slug)}>
+      1,000+
+    </b>
     <span className="bigl">active users, out of 10,000 eligible employees</span>
     <div className="dots100" aria-hidden="true">
       {Array.from({ length: 100 }, (_, index) => (
-        <i key={index} />
+        <i
+          key={index}
+          style={index < 10 ? ({ "--n": index } as CSSProperties) : undefined}
+        />
       ))}
     </div>
     <figcaption>
@@ -73,10 +93,11 @@ const OnePlan = () => (
 export function CasePicture({ slug }: { slug: string }) {
   switch (slug) {
     case "tesla-energy-ai-product":
-      return <ActiveUsers />;
+      return <ActiveUsers slug={slug} />;
     case "tesla-energy-portfolio":
       return (
         <Bars
+          moves={slug}
           rows={[
             { value: "$23M", label: "budget", amount: 23 },
             {

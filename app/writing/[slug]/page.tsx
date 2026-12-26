@@ -41,15 +41,17 @@ export async function generateMetadata({
   const essay = await findEssay(slug);
   if (!essay) return { title: "Essay" };
   const { title, summary, date, path } = essay.post;
+  // An essay with no subtitle still needs a line for search and share cards.
+  const description = summary || site.writing.archiveIntro;
   return {
     title,
-    description: summary || undefined,
+    description,
     alternates: { canonical: path },
     openGraph: {
       type: "article",
       url: `${siteUrl}${path}`,
       title: `${title} · ${site.substack.name}`,
-      description: summary || undefined,
+      description,
       siteName: site.positioning.name,
       locale: "en_US",
       ...(date ? { publishedTime: date } : {}),
@@ -57,7 +59,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title: `${title} · ${site.substack.name}`,
-      description: summary || undefined,
+      description,
     },
   };
 }

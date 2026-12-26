@@ -14,6 +14,7 @@ const paths = [
 /** The first screen: who Jarrod is, the chat, and three guided tours. */
 export function Ask({ data }: { data: ChatData }) {
   const { positioning, contact } = site;
+  const saves = !!data.unansweredUrl;
   return (
     <div className="sky" id="top">
       <div className="glow" aria-hidden="true" />
@@ -33,18 +34,20 @@ export function Ask({ data }: { data: ChatData }) {
           <div
             className="chat"
             role="region"
-            aria-label={`Conversation with ${positioning.name}`}
+            aria-label={`${positioning.chatName}, a conversation with ${positioning.name}`}
           >
             <div className="top">
               <div className="av" aria-hidden="true">
                 JT
               </div>
               <div>
-                <b>{positioning.name}</b>
+                <b>{positioning.chatName}</b>
                 <span className="st">
                   <span>
-                    AI at Tesla Energy
-                    <span className="city">, {positioning.location}</span>
+                    {positioning.name}
+                    <span className="more-who">
+                      , AI at Tesla Energy, {positioning.location}
+                    </span>
                   </span>
                   <span className="ty" aria-hidden="true">
                     Typing
@@ -122,14 +125,22 @@ export function Ask({ data }: { data: ChatData }) {
                 autoComplete="off"
                 enterKeyHint="send"
                 maxLength={300}
+                aria-describedby={saves ? "saved" : undefined}
                 placeholder="Ask about AI, my career, books…"
               />
               <button type="submit" id="go" className="empty">
                 Ask
               </button>
             </form>
+            {saves && (
+              <p className="saved" id="saved">
+                {site.chat.unansweredNotice}
+              </p>
+            )}
             <noscript>
-              <style>{"#chat-form,.next,.who{display:none!important}"}</style>
+              <style>
+                {"#chat-form,.saved,.next,.who{display:none!important}"}
+              </style>
               <p className="nojs">
                 The chat needs JavaScript. The{" "}
                 <a href={withBasePath("/answers/")}>answers</a>,{" "}

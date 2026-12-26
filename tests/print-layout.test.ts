@@ -1,21 +1,7 @@
-import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
 import { chromium } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { chooseTheme } from "./browser-layout";
 import { selectedWorkSlugs } from "@/content/site";
-
-const types: Record<string, string> = {
-  ".css": "text/css",
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript",
-  ".pdf": "application/pdf",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".woff2": "font/woff2",
-};
+import { chooseTheme, requireOutBuild, startOutServer } from "./browser-layout";
 
 const builtPages = [
   "/",
@@ -26,9 +12,7 @@ const builtPages = [
   "/404.html",
 ];
 
-if (!existsSync(join(process.cwd(), "out/index.html"))) {
-  throw new Error("print layout test needs a production build in out/");
-}
+requireOutBuild("print layout test needs a production build in out/");
 
 /**
  * Printing is a real path off this site: a recruiter prints the home page or
@@ -40,32 +24,7 @@ describe("print stylesheet", () => {
   let close = async () => {};
 
   beforeAll(async () => {
-    const server = createServer(async (request, response) => {
-      const { pathname } = new URL(request.url ?? "/", "http://localhost");
-      const path = pathname.endsWith("/") ? `${pathname}index.html` : pathname;
-      const file = join("out", normalize(decodeURIComponent(path)));
-      try {
-        const body = await readFile(file);
-        response.writeHead(200, {
-          "content-type": types[extname(file)] ?? "",
-        });
-        response.end(body);
-      } catch {
-        response.writeHead(404).end();
-      }
-    });
-    await new Promise<void>((resolve) => {
-      server.listen(0, "127.0.0.1", () => resolve());
-    });
-    const address = server.address();
-    if (!address || typeof address === "string") {
-      throw new Error("test server did not bind");
-    }
-    origin = `http://127.0.0.1:${address.port}`;
-    close = () =>
-      new Promise<void>((resolve, reject) => {
-        server.close((error) => (error ? reject(error) : resolve()));
-      });
+    ({ origin, close } = await startOutServer());
   });
 
   afterAll(async () => {
@@ -183,6 +142,51 @@ describe("print stylesheet", () => {
     expect(print.headerDisplay).toBe("none");
     expect(print.bodyColor).toBe("rgb(10, 10, 10)");
   });
+
+  it("prints case-study figures with their fills and without the back link", async () => {
+    for (const slug of selectedWorkSlugs()) {
+      for (const colorScheme of ["light", "dark"] as const) {
+        const where = `/work/${slug}/ ${colorScheme}`;
+        const browser = await chromium.launch();
+        try {
+          const page = await browser.newPage({ colorScheme });
+          await chooseTheme(page, colorScheme);
+          await page.goto(`${origin}/work/${slug}/`, {
+            waitUntil: "domcontentloaded",
+          });
+          await page.emulateMedia({ media: "print" });
+          const view = await page.evaluate(() => {
+            const back = document.querySelector(".backl");
+            // Bars and dots are drawn with background colors, which the
+            // browser drops on paper unless print-color-adjust is exact.
+            const filled = [...document.querySelectorAll(".pic, .pic *")]
+              .map((el) => getComputedStyle(el))
+              .filter(
+                (cs) =>
+                  cs.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+                  cs.backgroundImage !== "none",
+              );
+            return {
+              hasBack: Boolean(back),
+              backShown: back
+                ? getComputedStyle(back).display !== "none"
+                : false,
+              filled: filled.length,
+              dropped: filled.filter((cs) => cs.printColorAdjust !== "exact")
+                .length,
+              shadows: filled.filter((cs) => cs.boxShadow !== "none").length,
+            };
+          });
+          expect(view.hasBack, where).toBe(true);
+          expect(view.backShown, where).toBe(false);
+          expect(view.dropped, where).toBe(0);
+          expect(view.shadows, where).toBe(0);
+        } finally {
+          await browser.close();
+        }
+      }
+    }
+  }, 120_000);
 
   it("leaves the screen layout untouched", async () => {
     const { screen } = await readPrint("/", "dark");

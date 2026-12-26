@@ -5,7 +5,6 @@ import { site } from "@/content/site";
 import {
   formatPostDate,
   isOwnWritingUrl,
-  isSubstackUrl,
   ESSAY_PLACEHOLDER_SLUG,
   essaySlug,
   loadEssays,
@@ -50,14 +49,6 @@ function stubFeed(body: string, ok = true) {
     }),
   );
 }
-
-describe("isSubstackUrl", () => {
-  it("accepts only Substack hosts", () => {
-    expect(isSubstackUrl("https://example.substack.com")).toBe(true);
-    expect(isSubstackUrl("https://example.com")).toBe(false);
-    expect(isSubstackUrl("not-a-url")).toBe(false);
-  });
-});
 
 describe("isOwnWritingUrl", () => {
   it("keeps only https links on the configured base host", () => {
@@ -323,10 +314,12 @@ describe("loadWritingResult", () => {
     ]);
   });
 
-  it("ships a committed snapshot that is a valid empty feed", () => {
+  it("ships a committed snapshot whose every post can be shown", () => {
     const xml = readFileSync(path.join(root, WRITING_SNAPSHOT_FILE), "utf8");
     expect(xml).toMatch(/<rss\b/);
-    expect(parseFeed(xml, site.substack.url)).toEqual([]);
+    const posts = parseFeed(xml, site.substack.url);
+    expect(posts).toHaveLength(xml.match(/<item\b/g)?.length ?? 0);
+    for (const { title, date } of posts) expect(date, title).not.toBe("");
   });
 
   it("loads a live fixture newest first without inventing posts", async () => {

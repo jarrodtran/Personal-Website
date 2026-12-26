@@ -33,6 +33,10 @@ Fixing covers: books with no cover show a typeset tile. `pnpm add:book --check` 
 
 Then run `pnpm library:colors --force` and `pnpm library:thumbs --force` so the spine matches. `"noCover": true` keeps a text tile and stops `--fill` from retrying. Categories are the `categories` list in the same file; keep the issue form's dropdown in step.
 
+## Questions the chat can't answer
+
+They can be saved to a private Google Sheet. [docs/unanswered-questions.md](docs/unanswered-questions.md) has what is stored and how to set it up.
+
 ## Publishing
 
 1. Publish on Substack.
@@ -52,7 +56,7 @@ pnpm install
 pnpm dev
 ```
 
-Useful scripts: `pnpm check` (TypeScript), `pnpm lint`, `pnpm test`, `pnpm test:tap` (390px tap targets against `out/`), `pnpm build` (writes static files to `out/`), `pnpm format`, `pnpm lhci` (Lighthouse CI against `out/` - see below).
+Useful scripts: `pnpm check` (TypeScript), `pnpm lint`, `pnpm test`, `pnpm test:tap` (tap targets, sideways scroll and the phone header, against `out/`), `pnpm build` (writes static files to `out/`), `pnpm format`, `pnpm lhci` (Lighthouse CI against `out/` - see below).
 
 After a build:
 
@@ -60,11 +64,7 @@ After a build:
   - an icon is squeezed or text overflows its control at 320px
   - the header clips its controls at 200% text
   - the page title is over 60 characters
-  - a reveal animation hides content, or runs under reduced motion
-  - a phone menu button comes back, or a primary link is hidden at phone width
-  - the phone header sticks, or its last link is unreachable on a short viewport
-  - at 320x256 with 200% text the header grows past 184px, or Contact sits outside the panel
-  - the copy-email button does not announce success or failure
+  - a typed question goes unannounced, or the chat moves under reduced motion
 - `pnpm size` prints the JS and HTML bytes the home page loads, raw and gzip, and fails when the JS is over 150 kB gzip. Raise the budget in `scripts/js-size.mjs` only on purpose.
 - `pnpm weight` loads every built page in Chromium at phone and desktop widths, without scrolling, and prints a table of the kB each page downloads by type (HTML, CSS, JS, fonts, images, other). Text is gzipped, images and fonts are raw. Pass `--json <file>` for per-request detail. It reports and does not fail.
 

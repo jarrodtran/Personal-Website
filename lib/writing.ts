@@ -42,15 +42,6 @@ export function writingFeedUrl(config: Pick<SubstackConfig, "url">): string {
   return base ? `${base}/feed` : "";
 }
 
-export function isSubstackUrl(url: string): boolean {
-  try {
-    const host = new URL(url).hostname;
-    return host === "substack.com" || host.endsWith(".substack.com");
-  } catch {
-    return false;
-  }
-}
-
 export function isOwnWritingUrl(url: string, baseUrl: string): boolean {
   try {
     const parsed = new URL(url);

@@ -1,6 +1,6 @@
 # jarrodtran.com
 
-Jarrod Tran’s personal site serves two readers: people who read Worth Mulling, his Substack, and people deciding whether to hire him. The home page is a chat: visitors ask Jarrod a question and get an answer written ahead of time. It opens with what Jarrod does and Worth Mulling, one answered question, and three guided tours for different readers. Below it come four numbers, the career line, and every question by topic. Once an essay is published, the Writing section joins the home page right under the chat.
+Jarrod Tran’s personal site serves two readers: people who read Worth Mulling, his Substack, and people deciding whether to hire him. The home page is a chat called ChatJT, after his initials and nickname: visitors ask Jarrod a question and get an answer written ahead of time. It opens with what Jarrod does and Worth Mulling, one answered question, and three guided tours for different readers. Below it come four numbers, the career line, and every question by topic. Once an essay is published, the Writing section joins the home page right under the chat.
 
 Case studies, the résumé, the library and the essays each have their own page. Every page closes with the same invitation and email address. /writing/ is the full essay archive.
 

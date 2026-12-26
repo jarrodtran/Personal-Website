@@ -157,6 +157,16 @@ describe("library interactions", { timeout: 30_000 }, () => {
     }
   });
 
+  it("shows the shelf, with no book open, for a mangled book link", async () => {
+    const page = await open(390, "light", 100, "#book-%");
+    try {
+      expect(await page.locator("ul[data-shelf] a").count()).toBeGreaterThan(0);
+      expect(await page.locator("dialog[open]").count()).toBe(0);
+    } finally {
+      await page.close();
+    }
+  });
+
   it("walks the shelf by keyboard, names each step, and returns focus to the last book shown", async () => {
     for (const width of [390, 1280]) {
       for (const close of ["Escape", "Close"] as const) {

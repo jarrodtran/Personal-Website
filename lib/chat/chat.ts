@@ -17,6 +17,7 @@ import {
   tabsHtml,
 } from "@/lib/chat/html";
 import type { createMatcher } from "@/lib/chat/match.mjs";
+import { saveUnanswered } from "@/lib/chat/unanswered";
 
 /**
  * Runs the chat on the home page. The markup comes from components/chat/ask.tsx
@@ -56,7 +57,7 @@ const PACE = {
   readMin: 4000, // tour: shortest pause after an answer finishes
 };
 
-const STORE = "ask-jarrod";
+const STORE = "chatjt";
 const MAX_TURNS = 30;
 
 /** One exchange, as saved: an answer id, a shelf and its books, or typed text to match again. */
@@ -307,8 +308,14 @@ export function startChat(data: ChatData): () => void {
     const below = shownEnd() - (log.scrollTop + log.clientHeight);
     logw.classList.toggle("up", log.scrollTop > 6);
     logw.classList.toggle("dn", below > 6);
-    const on = below > 48 && !gl,
-      writing = cur && !cur.over;
+    const writing = cur && !cur.over,
+      // The next questions already show under the answer, so the button would
+      // only cover them.
+      peeking =
+        !writing &&
+        nextw.offsetHeight > 0 &&
+        nextw.offsetTop + 48 < log.scrollTop + log.clientHeight,
+      on = below > 48 && !gl && !peeking;
     if (on)
       jump.firstElementChild!.textContent =
         log.scrollTop < goal() - 4
@@ -1313,13 +1320,15 @@ export function startChat(data: ChatData): () => void {
   async function answer(v: string, o: AskOptions = {}) {
     let r: Match = {},
       near: Answer[] = [],
-      topic: Uncovered | undefined;
+      topic: Uncovered | undefined,
+      searched = false;
     try {
       const match = await loadMatcher();
       r = match(v);
       topic = r.topic ? content.uncovered[r.topic] : undefined;
       if (topic) near = topic.ids.flatMap((id) => byId(id) ?? []);
       else if (!r.item && !r.html && r.cat === undefined) near = match.near(v);
+      searched = true;
     } catch {}
     if (signal.aborted) return;
     const bare = (s: string) =>
@@ -1331,7 +1340,9 @@ export function startChat(data: ChatData): () => void {
     // Say which question is being answered, so a loose match is never a mystery.
     else if (r.item) ask(r.item, v, { ...o, html: closest(r.item, v) });
     else if (r.html) ask(null, v, { ...o, html: r.html, near: r.near });
-    else
+    else {
+      // Not when the matcher failed to load, or when an old conversation is put back.
+      if (searched && !o.instant) saveUnanswered(data.unansweredUrl, v);
       ask(null, v, {
         ...o,
         none: true,
@@ -1342,6 +1353,7 @@ export function startChat(data: ChatData): () => void {
             ? `<p class="as">Or try one of these:</p><div class="cats">${near.map((x) => `<button type="button" data-id="${x.id}">${esc(x.q)}</button>`).join("")}</div>`
             : ""),
       });
+    }
     function closest(item: Answer, text: string) {
       return (
         (bare(item.q) === bare(text)

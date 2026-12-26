@@ -2,11 +2,8 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  formatLayoutFailure,
-  listTopLevelPageRoutes,
-  withoutBasePath,
-} from "./browser-layout";
+import { withoutBasePath } from "../scripts/static-server.mjs";
+import { formatLayoutFailure, listTopLevelPageRoutes } from "./browser-layout";
 
 const dirs: string[] = [];
 

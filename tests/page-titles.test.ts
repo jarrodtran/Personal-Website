@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { selectedWorkSlugs, site, siteUrl } from "@/content/site";
+import { builtEssaySlugs } from "./built-essays";
 
 const root = path.resolve(__dirname, "..");
 
@@ -156,10 +157,18 @@ describe("route tab titles", () => {
       ]);
     }
 
+    const essays = builtEssaySlugs(root).map(
+      (slug) => `${siteUrl}/writing/${slug}/`,
+    );
     const sitemap = readSiteFile("out/sitemap.xml");
-    expect(
-      [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url),
-    ).toEqual([
+    const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      ([, url]) => url,
+    );
+    // Essays are listed newest first, which the folder order cannot say.
+    expect(listed.filter((url) => essays.includes(url)).sort()).toEqual(
+      essays.sort(),
+    );
+    expect(listed.filter((url) => !essays.includes(url))).toEqual([
       `${siteUrl}/`,
       ...(writingListed ? [`${siteUrl}/writing/`] : []),
       `${siteUrl}/answers/`,
@@ -168,6 +177,10 @@ describe("route tab titles", () => {
       `${siteUrl}/library/`,
       `${siteUrl}${site.contact.resumeHref}`,
     ]);
-    expect(sitemap).not.toMatch(/<lastmod>|<changefreq>|<priority>/);
+    // Only an essay has a date worth giving.
+    expect(sitemap.match(/<lastmod>/g)?.length ?? 0).toBeLessThanOrEqual(
+      essays.length,
+    );
+    expect(sitemap).not.toMatch(/<changefreq>|<priority>/);
   });
 });
