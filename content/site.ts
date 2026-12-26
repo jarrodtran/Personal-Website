@@ -416,7 +416,8 @@ export const site: SiteContent = {
     },
   },
   chat: {
-    unansweredUrl: "",
+    unansweredUrl:
+      "https://script.google.com/macros/s/AKfycbwkbGCXZ2expzrEVP-BqzHbR8oNJpgiwDV_E-cJ93AnkSTWpIwS9tvs09D4gv_AIhzvaw/exec",
     unansweredNotice:
       "If I can’t answer a question, I save it without your name so I can add it later. Please leave out personal details.",
   },
