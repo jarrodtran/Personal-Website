@@ -257,7 +257,8 @@ describe("empty states give a next step", () => {
         await expect(home.count()).resolves.toBe(1);
         await expect(home.isVisible()).resolves.toBe(true);
         const href = await home.evaluate((el: HTMLAnchorElement) => el.href);
-        expect(new URL(href).href).toBe(new URL("/", origin).href);
+        // `origin` already carries BASE_PATH when the build is prefixed.
+        expect(href).toBe(`${origin}/`);
         const box = await home.boundingBox();
         expect(box && box.y + box.height).toBeLessThanOrEqual(900);
       } finally {
