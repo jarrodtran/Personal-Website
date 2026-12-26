@@ -293,8 +293,21 @@ main dd a {
   .chat,
   .who,
   .every,
+  /* "Back to the chat" leads nowhere on paper. */
+  .backl,
   [role="status"] {
     display: none !important;
+  }
+
+  /* Case-study figures draw their bars and dots with background colors,
+     which browsers drop when printing unless told to keep them. Without
+     this the revenue bar prints white with only its blue end, and the
+     100 dots print blank. The glow around them prints as a gray smudge. */
+  .pic,
+  .pic * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    box-shadow: none !important;
   }
 
   body {
