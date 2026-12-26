@@ -25,7 +25,7 @@ jobs:
       - run: pnpm verify
       # Safari's engine, on the same build.
       - run: pnpm exec playwright install --with-deps webkit
-      - run: pnpm exec vitest run --fileParallelism=false tests/chat-page.test.ts tests/library-interactions.test.ts
+      - run: pnpm exec vitest run --fileParallelism=false tests/chat-page.test.ts tests/library-interactions.test.ts tests/case-motion.test.ts
         env:
           BROWSER: webkit
       - run: pnpm build
