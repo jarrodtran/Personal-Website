@@ -308,8 +308,14 @@ export function startChat(data: ChatData): () => void {
     const below = shownEnd() - (log.scrollTop + log.clientHeight);
     logw.classList.toggle("up", log.scrollTop > 6);
     logw.classList.toggle("dn", below > 6);
-    const on = below > 48 && !gl,
-      writing = cur && !cur.over;
+    const writing = cur && !cur.over,
+      // The next questions already show under the answer, so the button would
+      // only cover them.
+      peeking =
+        !writing &&
+        nextw.offsetHeight > 0 &&
+        nextw.offsetTop + 48 < log.scrollTop + log.clientHeight,
+      on = below > 48 && !gl && !peeking;
     if (on)
       jump.firstElementChild!.textContent =
         log.scrollTop < goal() - 4

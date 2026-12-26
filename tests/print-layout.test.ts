@@ -143,6 +143,51 @@ describe("print stylesheet", () => {
     expect(print.bodyColor).toBe("rgb(10, 10, 10)");
   });
 
+  it("prints case-study figures with their fills and without the back link", async () => {
+    for (const slug of selectedWorkSlugs()) {
+      for (const colorScheme of ["light", "dark"] as const) {
+        const where = `/work/${slug}/ ${colorScheme}`;
+        const browser = await chromium.launch();
+        try {
+          const page = await browser.newPage({ colorScheme });
+          await chooseTheme(page, colorScheme);
+          await page.goto(`${origin}/work/${slug}/`, {
+            waitUntil: "domcontentloaded",
+          });
+          await page.emulateMedia({ media: "print" });
+          const view = await page.evaluate(() => {
+            const back = document.querySelector(".backl");
+            // Bars and dots are drawn with background colors, which the
+            // browser drops on paper unless print-color-adjust is exact.
+            const filled = [...document.querySelectorAll(".pic, .pic *")]
+              .map((el) => getComputedStyle(el))
+              .filter(
+                (cs) =>
+                  cs.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+                  cs.backgroundImage !== "none",
+              );
+            return {
+              hasBack: Boolean(back),
+              backShown: back
+                ? getComputedStyle(back).display !== "none"
+                : false,
+              filled: filled.length,
+              dropped: filled.filter((cs) => cs.printColorAdjust !== "exact")
+                .length,
+              shadows: filled.filter((cs) => cs.boxShadow !== "none").length,
+            };
+          });
+          expect(view.hasBack, where).toBe(true);
+          expect(view.backShown, where).toBe(false);
+          expect(view.dropped, where).toBe(0);
+          expect(view.shadows, where).toBe(0);
+        } finally {
+          await browser.close();
+        }
+      }
+    }
+  }, 120_000);
+
   it("leaves the screen layout untouched", async () => {
     const { screen } = await readPrint("/", "dark");
     expect(screen.headerDisplay).not.toBe("none");
