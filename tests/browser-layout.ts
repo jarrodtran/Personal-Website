@@ -180,7 +180,8 @@ export function collectLayoutViolations(): LayoutViolation[] {
       continue;
     }
     const box = tapBox(control);
-    if (box.width < 44 || box.height < 44) {
+    // A 44px control reads 43.9999 while it slides in, from rounding.
+    if (box.width < 43.99 || box.height < 43.99) {
       violations.push({
         kind: "tap-target",
         name: nameOf(control),
