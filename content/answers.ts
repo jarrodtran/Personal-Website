@@ -209,7 +209,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       q: "Which of your team’s tools are you proudest of?",
       k: "proudest favorite tool best coolest 3d world simulated simulation three.js onboarding learn products",
       f: ["hub", "ship", "flop"],
-      a: '<p>Two of them.</p><ul class="pts"><li><b>The 3D world:</b> a simulated world of Tesla products that teaches new people all about them. It’s built in Three.js, and it updates itself when a product’s specs change.</li><li><b>The hiring hub:</b> it scores applications, then gives the hiring manager and the other interviewers questions to ask.</li></ul>',
+      a: '<p>Two of them.</p><ul class="pts"><li><b>The 3D world:</b> a simulated world of Tesla products that teaches new people all about them. It’s built in Three.js, and it updates itself when a product’s specs change.</li><li><b>The hiring hub:</b> it gives the hiring manager and the other interviewers questions to ask.</li></ul>',
     },
     {
       id: "flop",
@@ -284,7 +284,7 @@ export function buildAnswers(D: ChatData): ChatContent {
       k: "hiring hub recruiting recruit resume reviewer time to hire candidates",
       f: ["world", "data", "users"],
       a:
-        "<p>A tool we built for hiring. Applications come in, and its résumé reviewer scores them. Then it suggests questions for the hiring manager to ask, and others for the rest of the interviewers to focus on.</p><p>It cut time to hire by 2 weeks.</p>" +
+        "<p>A tool we built for hiring. It has a résumé reviewer for the applications that come in. It also suggests questions for the hiring manager to ask, and others for the rest of the interviewers to focus on.</p><p>It cut time to hire by 2 weeks.</p>" +
         figs([["2 weeks", "faster time to hire"]]),
     },
     {
