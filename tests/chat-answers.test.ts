@@ -6,7 +6,6 @@ import {
   getAnswerCopy,
   stripOfficialTitles,
 } from "@/content/visitor-copy";
-import { site } from "@/content/site";
 import { chatData } from "@/lib/chat/data";
 import { findPhraseHits, loadBannedPhrases } from "./banned-copy";
 
@@ -85,9 +84,7 @@ describe("chat answers", () => {
   it("makes no claim about being available, and never links GitHub", () => {
     const all = [...copy, ...replies].map(({ text }) => text).join("\n");
     expect(all).not.toMatch(/open to work|open to new|available for|relocat/i);
-    expect(JSON.stringify(content.answers)).not.toContain(
-      site.contact.github ?? "github.com/",
-    );
+    expect(JSON.stringify(content.answers)).not.toContain("github.com/");
   });
 
   it("points to the newest essay once there is one, with its title escaped", () => {

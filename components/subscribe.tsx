@@ -91,32 +91,34 @@ export function SubscribeBlock({
   const { title, body, note } = site.writing.subscribe;
 
   return (
-    <div
-      data-testid="subscribe"
-      className={cn(
-        form
-          ? "@container flex flex-col gap-4 @[44rem]:flex-row @[44rem]:items-center @[44rem]:justify-between @[44rem]:gap-8"
-          : "@container flex flex-col gap-4 @[34rem]:flex-row @[34rem]:items-center @[34rem]:justify-between @[34rem]:gap-8",
-        className,
-      )}
-    >
-      <div className="min-w-0">
-        <Heading className="text-body leading-[var(--leading-title)] font-medium">
-          {title}
-        </Heading>
-        <p className="text-foreground measure mt-1 text-[length:var(--text-body)] leading-[var(--leading-copy)] text-pretty">
-          {body}
-        </p>
-        <p className="text-muted-foreground text-small mt-2">{note}</p>
+    // The container is its own element: an element cannot query its own width.
+    <div data-testid="subscribe" className={cn("@container", className)}>
+      <div
+        className={cn(
+          "flex flex-col gap-4",
+          form
+            ? "@[44rem]:flex-row @[44rem]:items-center @[44rem]:justify-between @[44rem]:gap-8"
+            : "@[34rem]:flex-row @[34rem]:items-center @[34rem]:justify-between @[34rem]:gap-8",
+        )}
+      >
+        <div className="min-w-0">
+          <Heading className="text-body leading-[var(--leading-title)] font-medium">
+            {title}
+          </Heading>
+          <p className="text-foreground measure mt-1 text-[length:var(--text-body)] leading-[var(--leading-copy)] text-pretty">
+            {body}
+          </p>
+          <p className="text-muted-foreground text-small mt-2">{note}</p>
+        </div>
+        {form ? (
+          <SubscribeForm
+            href={href}
+            className="@[44rem]:w-[24rem] @[44rem]:shrink-0"
+          />
+        ) : (
+          <SubscribeButton href={href} className="@[34rem]:shrink-0" />
+        )}
       </div>
-      {form ? (
-        <SubscribeForm
-          href={href}
-          className="@[44rem]:w-[24rem] @[44rem]:shrink-0"
-        />
-      ) : (
-        <SubscribeButton href={href} className="@[34rem]:shrink-0" />
-      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import type { ReactNode } from "react";
 import { site } from "@/content/site";
 import { loadOgFonts, ogColors, ogSize } from "@/lib/og";
 
@@ -8,11 +9,14 @@ export function ogCard({
   title,
   line,
   footer = site.positioning.name,
+  titleSize = 64,
 }: {
   kicker: string;
   title: string;
-  line: string;
+  /** Text, or a row of its own in place of it. */
+  line: ReactNode;
   footer?: string;
+  titleSize?: number;
 }) {
   return new ImageResponse(
     <div
@@ -70,7 +74,7 @@ export function ogCard({
             display: "flex",
             fontFamily: "Geist, ArrowFallback",
             fontWeight: 700,
-            fontSize: 64,
+            fontSize: titleSize,
             letterSpacing: -2.5,
             lineHeight: 1.1,
             maxWidth: 960,
@@ -78,18 +82,22 @@ export function ogCard({
         >
           {title}
         </div>
-        <div
-          style={{
-            display: "flex",
-            fontFamily: "Geist, ArrowFallback",
-            fontSize: 26,
-            color: ogColors.muted,
-            maxWidth: 900,
-            lineHeight: 1.3,
-          }}
-        >
-          {line}
-        </div>
+        {typeof line === "string" ? (
+          <div
+            style={{
+              display: "flex",
+              fontFamily: "Geist, ArrowFallback",
+              fontSize: 26,
+              color: ogColors.muted,
+              maxWidth: 900,
+              lineHeight: 1.3,
+            }}
+          >
+            {line}
+          </div>
+        ) : (
+          line
+        )}
       </div>
       <div
         style={{

@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, statSync } from "node:fs";
-import { readFile } from "node:fs/promises";
-import { createServer, type Server } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { join } from "node:path";
 import { chromium, webkit, type Page } from "playwright-core";
+
+export { startOutServer } from "../scripts/static-server.mjs";
 
 export const LAYOUT_WIDTHS = [320, 390, 640, 767, 768, 1280] as const;
 export const TEXT_SCALES = [100, 200] as const;
@@ -38,34 +38,7 @@ export async function chooseTheme(
   }, theme);
 }
 
-const types: Record<string, string> = {
-  ".css": "text/css",
-  ".html": "text/html; charset=utf-8",
-  ".jpg": "image/jpeg",
-  ".js": "text/javascript",
-  ".pdf": "application/pdf",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".woff2": "font/woff2",
-};
-
 const SKIP_ENTRY = /^[._]/;
-
-export function siteBasePath(): string {
-  return (process.env.BASE_PATH ?? "").replace(/\/$/, "");
-}
-
-export function withoutBasePath(
-  pathname: string,
-  basePath = siteBasePath(),
-): string {
-  if (!basePath) return pathname;
-  if (pathname === basePath) return "/";
-  if (pathname.startsWith(`${basePath}/`)) {
-    return pathname.slice(basePath.length);
-  }
-  return pathname;
-}
 
 export function requireOutBuild(message: string): string {
   const outDir = join(process.cwd(), "out");
@@ -96,42 +69,6 @@ export function listTopLevelPageRoutes(outDir: string): string[] {
 
   visit(outDir, "");
   return routes.sort();
-}
-
-export async function startOutServer(outDir = "out"): Promise<{
-  origin: string;
-  close: () => Promise<void>;
-}> {
-  const basePath = siteBasePath();
-  const server: Server = createServer(async (request, response) => {
-    const { pathname } = new URL(request.url ?? "/", "http://localhost");
-    const stripped = withoutBasePath(pathname, basePath);
-    const path = stripped.endsWith("/") ? `${stripped}index.html` : stripped;
-    const file = join(outDir, normalize(decodeURIComponent(path)));
-    try {
-      const body = await readFile(file);
-      response.writeHead(200, {
-        "content-type": types[extname(file)] ?? "",
-      });
-      response.end(body);
-    } catch {
-      response.writeHead(404).end();
-    }
-  });
-  await new Promise<void>((resolve) => {
-    server.listen(0, "127.0.0.1", () => resolve());
-  });
-  const address = server.address();
-  if (!address || typeof address === "string") {
-    throw new Error("test server did not bind");
-  }
-  return {
-    origin: `http://127.0.0.1:${address.port}${basePath}`,
-    close: () =>
-      new Promise<void>((resolve, reject) => {
-        server.close((error) => (error ? reject(error) : resolve()));
-      }),
-  };
 }
 
 export function collectLayoutViolations(): LayoutViolation[] {

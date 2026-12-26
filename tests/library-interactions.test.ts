@@ -79,6 +79,17 @@ describe("library interactions", { timeout: 30_000 }, () => {
             }
             await page.locator("ul[data-shelf] a").first().click();
             await page.waitForSelector("dialog[open]");
+            // The click leaves the mouse on the book, and WebKit can keep its
+            // hover card up for a moment after the panel covers the shelf.
+            await page.mouse.move(0, 0);
+            await expect
+              .poll(() =>
+                page
+                  .locator("ul[data-shelf] a ~ span:last-child")
+                  .filter({ visible: true })
+                  .count(),
+              )
+              .toBe(0);
             for (const violation of await page.evaluate(
               collectLayoutViolations,
             )) {
@@ -141,6 +152,16 @@ describe("library interactions", { timeout: 30_000 }, () => {
       await page.keyboard.press("Escape");
       await expect.poll(() => page.locator("dialog[open]").count()).toBe(0);
       await expect.poll(() => page.evaluate(() => location.hash)).toBe("");
+    } finally {
+      await page.close();
+    }
+  });
+
+  it("shows the shelf, with no book open, for a mangled book link", async () => {
+    const page = await open(390, "light", 100, "#book-%");
+    try {
+      expect(await page.locator("ul[data-shelf] a").count()).toBeGreaterThan(0);
+      expect(await page.locator("dialog[open]").count()).toBe(0);
     } finally {
       await page.close();
     }

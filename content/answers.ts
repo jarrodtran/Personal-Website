@@ -793,10 +793,10 @@ export function buildAnswers(D: ChatData): ChatContent {
       id: "bot",
       t: "me",
       q: "Is this an AI chatbot?",
-      k: "bot chatbot ai real person automated generated actually human site answers",
+      k: "bot chatbot nickname initials ai real person automated generated actually human site answers",
       f: ["ask", "models", "reach"],
       a:
-        "<p>No. The answers are all written ahead of time, and the page matches your question to the closest one. Nothing is generated while you wait. If nothing fits, it says so.</p><p>If you want the real me, send an email.</p>" +
+        "<p>No. This is ChatJT, named after my initials, which are also my nickname. The answers are all written ahead of time, and the page matches your question to the closest one. Nothing is generated while you wait. If nothing fits, it says so.</p><p>If you want the real me, send an email.</p>" +
         mail,
     },
     {

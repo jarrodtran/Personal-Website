@@ -10,16 +10,6 @@ import {
 
 const sample = {
   ...resume,
-  skills: [
-    {
-      label: "AI enablement",
-      items: ["RAG assistants", "adoption reporting", "use-case ranking"],
-    },
-    {
-      label: "Strategy",
-      items: ["ROI modeling", "portfolio funding", "program management"],
-    },
-  ],
   // The shipped page is full, so the sample drops one role to leave room.
   roles: resume.roles
     .filter((role) => role.title !== "Program Manager, Special Projects")
@@ -43,13 +33,14 @@ describe("résumé PDF builder", () => {
     expect(normalizeText("Tesla’s 3.2× “scale”")).toBe('Tesla\'s 3.2x "scale"');
   });
 
-  it("prints no Amazon bullets but keeps them in the data", () => {
-    const amazon = resume.roles.find((role) => role.company === "Amazon");
-    expect(amazon?.bullets.length).toBeGreaterThan(0);
-    const printed = toPdfResume(resume).roles.find(
-      (role: { company: string }) => role.company === "Amazon",
-    );
-    expect(printed?.bullets).toEqual([]);
+  it("prints every role's bullets", () => {
+    const printed = toPdfResume(resume).roles;
+    resume.roles.forEach((role, index) => {
+      expect(role.bullets.length).toBeGreaterThan(0);
+      expect(
+        printed[index].bullets.map(({ text }: { text: string }) => text),
+      ).toEqual(role.bullets.map(({ text }) => normalizeText(text)));
+    });
   });
 
   it("renders the shared data on one page", () => {
@@ -57,21 +48,17 @@ describe("résumé PDF builder", () => {
     expect(bottom).toBeGreaterThanOrEqual(34);
   });
 
-  it("renders no Skills row, and prints the Tesla group labels", () => {
+  it("prints the Tesla group labels", () => {
     const kinds = kindsOf(documentBlocks(toPdfResume(resume)));
-    expect(kinds).not.toContain("skills");
     expect(kinds.filter((kind) => kind === "group")).toHaveLength(2);
   });
 
-  it("renders skills and group labels and still fits one page", () => {
+  it("renders new group labels and still fits one page", () => {
     const blocks = documentBlocks(toPdfResume(sample));
     const kinds = kindsOf(blocks);
-    expect(kinds).toContain("skills");
     expect(kinds.filter((kind) => kind === "group")).toHaveLength(2);
-    expect(kinds.indexOf("skills")).toBeLessThan(kinds.indexOf("job"));
     const { bottom, stream } = render(blocks);
     expect(bottom).toBeGreaterThanOrEqual(34);
-    expect(stream).toContain("(Skills)");
     expect(stream).toContain("(AI enablement)");
     expect(stream).toContain("(Strategy and investment)");
     const pdf = buildResumePdf(toPdfResume(sample));
@@ -81,7 +68,7 @@ describe("résumé PDF builder", () => {
   it("throws when content overflows the sheet", () => {
     const long = {
       ...resume,
-      summary: Array.from({ length: 12 }, () => resume.summary[0]),
+      roles: [...resume.roles, ...resume.roles],
     };
     expect(() => render(documentBlocks(toPdfResume(long)))).toThrow(
       /overflows/,

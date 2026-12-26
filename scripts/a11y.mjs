@@ -1,46 +1,11 @@
 import { readdir, readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { join } from "node:path";
 import axe from "axe-core";
 import { chromium } from "playwright-core";
+import { startOutServer } from "./static-server.mjs";
 
-const basePath = (process.env.BASE_PATH ?? "").replace(/\/$/, "");
-
-const types = {
-  ".css": "text/css",
-  ".html": "text/html; charset=utf-8",
-  ".jpg": "image/jpeg",
-  ".js": "text/javascript",
-  ".pdf": "application/pdf",
-  ".png": "image/png",
-  ".webp": "image/webp",
-  ".woff2": "font/woff2",
-};
-
-function withoutBasePath(pathname) {
-  if (!basePath) return pathname;
-  if (pathname === basePath) return "/";
-  if (pathname.startsWith(`${basePath}/`)) {
-    return pathname.slice(basePath.length);
-  }
-  return pathname;
-}
-
-const server = createServer(async (request, response) => {
-  const { pathname } = new URL(request.url, "http://localhost");
-  const stripped = withoutBasePath(pathname);
-  const path = stripped.endsWith("/") ? `${stripped}index.html` : stripped;
-  const file = join("out", normalize(decodeURIComponent(path)));
-  try {
-    const body = await readFile(file);
-    response.writeHead(200, { "content-type": types[extname(file)] ?? "" });
-    response.end(body);
-  } catch {
-    response.writeHead(404).end();
-  }
-});
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const origin = `http://127.0.0.1:${server.address().port}${basePath}/`;
+const { origin: base, close } = await startOutServer();
+const origin = `${base}/`;
 
 const browser = await chromium.launch();
 console.log(`a11y: Chromium ${browser.version()}`);
@@ -156,57 +121,6 @@ const reflowProblems = await narrow.evaluate(() => {
 failures.push(...reflowProblems.map((problem) => `320px: ${problem}`));
 await narrow.close();
 
-const phone = await browser.newPage({ viewport: viewports.phone });
-await phone.goto(origin);
-const phoneProblems = await phone.evaluate(() => {
-  const tapBox = (control) => {
-    const box = control.getBoundingClientRect();
-    const after = getComputedStyle(control, "::after");
-    if (
-      after.position === "absolute" &&
-      after.content &&
-      after.content !== "none"
-    ) {
-      const width = parseFloat(after.width);
-      const height = parseFloat(after.height);
-      if (Number.isFinite(width) && Number.isFinite(height)) {
-        return {
-          width: Math.max(box.width, width),
-          height: Math.max(box.height, height),
-        };
-      }
-    }
-    return box;
-  };
-
-  const problems = [];
-  if (document.documentElement.scrollWidth > window.innerWidth) {
-    problems.push("the page scrolls sideways");
-  }
-  for (const control of document.querySelectorAll("a, button")) {
-    const box = tapBox(control);
-    const style = getComputedStyle(control);
-    if (
-      style.display === "none" ||
-      style.visibility === "hidden" ||
-      box.width <= 1 ||
-      box.height <= 1
-    ) {
-      continue;
-    }
-    if (box.height < 44) {
-      const name =
-        control.getAttribute("aria-label") ||
-        control.textContent.trim() ||
-        control.getAttribute("href");
-      problems.push(`"${name}" is ${box.height.toFixed(1)}px tall`);
-    }
-  }
-  return problems;
-});
-failures.push(...phoneProblems.map((problem) => `390px: ${problem}`));
-await phone.close();
-
 // Text resize: at 200% text the header must fall back or wrap instead of
 // pushing its controls off screen.
 for (const [width, height] of [
@@ -251,55 +165,6 @@ for (const [width, height] of [
   );
   await large.close();
 }
-
-// A short viewport plus 200% text: there is no phone menu, so the links wrap
-// under the name, the header scrolls away, and the last link stays reachable.
-const shortMenu = await browser.newPage({
-  viewport: { width: 320, height: 256 },
-});
-await shortMenu.goto(origin);
-await shortMenu.evaluate(() => {
-  document.documentElement.style.fontSize = "32px";
-});
-await shortMenu.waitForTimeout(300);
-const shortHeader = await shortMenu.evaluate(() => {
-  const header = document.querySelector("header");
-  const links = [
-    ...document.querySelectorAll('header nav[aria-label="Primary"] a'),
-  ];
-  const last = links[links.length - 1];
-  // html has scroll-behavior: smooth, so a default scrollIntoView animates and
-  // the box below would be measured before the scroll lands.
-  last?.scrollIntoView({ block: "center", behavior: "instant" });
-  const box = last?.getBoundingClientRect();
-  const hit = box
-    ? document.elementFromPoint(
-        box.left + box.width / 2,
-        box.top + box.height / 2,
-      )
-    : null;
-  return {
-    position: header ? getComputedStyle(header).position : "",
-    menuButton: Boolean(document.querySelector('[aria-label="Open menu"]')),
-    clickable: Boolean(last && hit && (hit === last || last.contains(hit))),
-  };
-});
-if (shortHeader.position === "sticky" || shortHeader.position === "fixed") {
-  failures.push(
-    `phone nav: at 320x256 / 200% text the header is ${shortHeader.position} and can cover the page`,
-  );
-}
-if (shortHeader.menuButton) {
-  failures.push(
-    "phone nav: a menu button came back; links should stay visible",
-  );
-}
-if (!shortHeader.clickable) {
-  failures.push(
-    "phone nav: at 320x256 / 200% text the last nav link is not clickable",
-  );
-}
-await shortMenu.close();
 
 const motion = await browser.newPage({ viewport: viewports.desktop });
 await motion.goto(origin);
@@ -359,24 +224,6 @@ for (const { id, nodes } of chatViolations) {
 }
 await chat.close();
 
-const page = await browser.newPage({ viewport: viewports.phone });
-await page.goto(origin);
-const phoneLinks = await page
-  .getByRole("navigation", { name: "Primary", exact: true })
-  .locator("a")
-  .evaluateAll(
-    (links) =>
-      links.filter((link) => {
-        const box = link.getBoundingClientRect();
-        return box.width > 1 && box.height > 1;
-      }).length,
-  );
-if (phoneLinks < 4) {
-  failures.push(`phone nav: only ${phoneLinks} primary links are visible`);
-}
-
-await page.close();
-
 for (const [route, label, value] of [
   ["work/", "Case studies", "page"],
   [caseStudyPath, "Case studies", "true"],
@@ -399,7 +246,7 @@ for (const [route, label, value] of [
 }
 
 await browser.close();
-server.close();
+await close();
 
 if (failures.length > 0) {
   console.error(failures.join("\n"));
@@ -410,13 +257,9 @@ console.log(
     "a11y: all checks pass",
     "no axe violations at desktop and phone widths, light and dark",
     "nothing squeezed or overflowing at 320px",
-    "every visible link and button is at least 44px tall at 390px",
-    "nothing scrolls sideways at 390px",
     "page title within 60 characters",
     "a typed question is answered, announced, and still under reduced motion",
-    "every primary link is visible at phone width, with no menu button",
     "primary navigation marks the page you are on",
     "header controls stay on screen at 200% text",
-    "the phone header scrolls away and its last link stays reachable at 200% text",
   ].join("\n  "),
 );

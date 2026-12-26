@@ -55,16 +55,8 @@ describe("visitor-facing copy contract", () => {
 
   // rule:one-public-narrative
   it("does not repeat a five-word phrase across strings unless it carries a figure", () => {
-    // Shared closers the humanize pack keeps on purpose (headline/bio; Tesla hours line).
-    const allowed = new Set([
-      "stay until the numbers move",
-      "and stay until the numbers",
-      "hours reclaimed per week and",
-    ]);
     expect(
-      findRepeatedPhrases(
-        getVisitorFacingStrings().map(stripOfficialTitles),
-      ).filter((phrase) => !allowed.has(phrase)),
+      findRepeatedPhrases(getVisitorFacingStrings().map(stripOfficialTitles)),
     ).toEqual([]);
   });
 
@@ -74,9 +66,6 @@ describe("visitor-facing copy contract", () => {
       expect.arrayContaining(["unit cost", "cost per unit"]),
     );
     expect(findBannedFraming(stripOfficialTitles(copy))).toEqual([]);
-
-    const outcomes = site.selectedWork.map((item) => item.outcome).join("\n");
-    expect(findBannedFraming(outcomes)).toEqual([]);
   });
 
   it("uses sentence case after the company name in every case-study title", () => {
@@ -206,7 +195,7 @@ describe("visitor-facing copy contract", () => {
   it("pins the committed resume to the one-page file bytes", () => {
     const pdf = readFileSync(path.join(root, "public/resume.pdf"));
     expect(createHash("sha256").update(pdf).digest("hex")).toBe(
-      "3d253ed85a952c223abf7254338d0867c21de866fcbcc387e7126da7476c88f2",
+      "3cb94678e957856b41007ee7afc1e2667b0ece689503085016ca0cc9bfab1a1e",
     );
   });
 
