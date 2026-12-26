@@ -236,4 +236,17 @@ export async function settleLayoutPage(
   if (textScale === 200) {
     await page.waitForTimeout(300);
   }
+  // Larger text moves the shelf, which then hides the books now past the edge
+  // on a later frame. A busy machine can take longer than the wait above. A
+  // shelf that never hides them still fails, by running out this wait.
+  await page.waitForFunction(() => {
+    const view = document.documentElement.clientWidth;
+    return [
+      ...document.querySelectorAll<HTMLElement>("[data-shelf] > li"),
+    ].every((book) => {
+      if (getComputedStyle(book).visibility === "hidden") return true;
+      const { left, right } = book.getBoundingClientRect();
+      return left >= 0 && right <= view;
+    });
+  });
 }
