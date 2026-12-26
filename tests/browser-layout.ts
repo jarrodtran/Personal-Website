@@ -236,5 +236,15 @@ export async function settleLayoutPage(
   );
   if (textScale === 200) {
     await page.waitForTimeout(300);
+    // The shelf hides books past the edge up to three frames after the text
+    // grows, and a busy machine may draw fewer than that in 300ms.
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          let left = 6;
+          const next = () => (left-- ? requestAnimationFrame(next) : resolve());
+          next();
+        }),
+    );
   }
 }
