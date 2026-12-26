@@ -1,8 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { chromium, type Browser, type Page } from "playwright-core";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { selectedWorkSlugs, site, siteUrl } from "@/content/site";
 import { builtEssaySlugs } from "./built-essays";
+import { startOutServer } from "./browser-layout";
 
 const root = path.resolve(__dirname, "..");
 
@@ -183,4 +185,84 @@ describe("route tab titles", () => {
     );
     expect(sitemap).not.toMatch(/<changefreq>|<priority>/);
   });
+});
+
+/**
+ * A page with nothing to show still has to say where to go next: the essay
+ * archive before the first essay, and the 404 page. Each check looks at what
+ * a visitor sees in a browser, not only at the markup.
+ */
+describe("empty states give a next step", () => {
+  let browser: Browser;
+  let origin = "";
+  let close = async () => {};
+
+  beforeAll(async () => {
+    ({ origin, close } = await startOutServer());
+    browser = await chromium.launch();
+  });
+
+  afterAll(async () => {
+    await browser?.close();
+    await close();
+  });
+
+  async function open(path: string, width = 1280): Promise<Page> {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+    return page;
+  }
+
+  for (const width of [390, 1280]) {
+    it(`/writing/ with no essays says one is coming and offers a working subscribe form at ${width}px`, async () => {
+      const page = await open("/writing/", width);
+      try {
+        const main = page.locator("main");
+        const essays = main.locator("ol a[href]");
+        if ((await essays.count()) > 0) {
+          // Once essays are listed, they are the next step.
+          await expect(essays.first().isVisible()).resolves.toBe(true);
+          return;
+        }
+
+        await expect(
+          main.getByText(site.writing.empty, { exact: true }).isVisible(),
+        ).resolves.toBe(true);
+
+        const form = main.locator("[data-testid=subscribe] form");
+        await expect(form.count()).resolves.toBe(1);
+        const email = form.locator('input[type="email"][name="email"]');
+        const submit = form.locator('button[type="submit"]');
+        await expect(email.isVisible()).resolves.toBe(true);
+        await expect(submit.isVisible()).resolves.toBe(true);
+        await expect(email.isEditable()).resolves.toBe(true);
+        await expect(submit.isEnabled()).resolves.toBe(true);
+
+        // It posts to the publication's own subscribe page.
+        const action = await form.evaluate((el: HTMLFormElement) => el.action);
+        expect(new URL(action).origin).toBe(new URL(site.substack.url).origin);
+        expect(new URL(action).pathname).toMatch(/subscribe/);
+      } finally {
+        await page.close();
+      }
+    });
+
+    it(`404 shows a visible Go home link to the home page at ${width}px`, async () => {
+      // The host serves this file for any unknown path.
+      const page = await open("/404.html", width);
+      try {
+        const home = page
+          .locator("main")
+          .getByRole("link", { name: "Go home" });
+        await expect(home.count()).resolves.toBe(1);
+        await expect(home.isVisible()).resolves.toBe(true);
+        const href = await home.evaluate((el: HTMLAnchorElement) => el.href);
+        expect(new URL(href).href).toBe(new URL("/", origin).href);
+        const box = await home.boundingBox();
+        expect(box && box.y + box.height).toBeLessThanOrEqual(900);
+      } finally {
+        await page.close();
+      }
+    });
+  }
 });
