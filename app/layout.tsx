@@ -69,6 +69,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={geist.variable} suppressHydrationWarning>
       <head>
+        {/* Inline, because the browser looks for it before ask.css is sure to
+            have loaded and drops the page transition when it is missing. */}
+        <style>
+          {
+            "@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}"
+          }
+        </style>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdHtml(personJsonLd) }}
