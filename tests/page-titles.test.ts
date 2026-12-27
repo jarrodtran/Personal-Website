@@ -80,6 +80,16 @@ describe("route tab titles", () => {
     expect(graph("out/resume/index.html")).toBeUndefined();
   });
 
+  it("keeps the proof of ownership Google Search Console checks", () => {
+    expect(readSiteFile("out/index.html")).toContain(
+      '<meta name="google-site-verification" content="hInIgIWtxJrM1BSz4cFsLwkaBo3WhOlHligHXUxS_d4"/>',
+    );
+    const file = "googleea6ebfa1fd36c5e7.html";
+    expect(readSiteFile(`out/${file}`)).toBe(
+      `google-site-verification: ${file}`,
+    );
+  });
+
   it("does not publish the GitHub profile on any built page", () => {
     const pages = readdirSync(path.join(root, "out"), {
       recursive: true,

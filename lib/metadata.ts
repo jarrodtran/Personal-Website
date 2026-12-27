@@ -5,6 +5,9 @@ import { writingFeedUrl } from "@/lib/writing";
 const feed = writingFeedUrl(site.substack);
 
 export const homeMetadata: Metadata = {
+  // Proves to Google Search Console that Jarrod owns the site. It is checked
+  // again from time to time, so it stays, as does public/google*.html.
+  verification: { google: "hInIgIWtxJrM1BSz4cFsLwkaBo3WhOlHligHXUxS_d4" },
   alternates: {
     canonical: "/",
     ...(feed ? { types: { "application/rss+xml": feed } } : {}),
