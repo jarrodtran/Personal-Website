@@ -2,3 +2,5 @@ node_modules
 .next
 out
 pnpm-lock.yaml
+# Google compares this file byte for byte.
+public/google*.html
