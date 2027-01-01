@@ -11,7 +11,10 @@
     "Productivity & Self-Help",
     "Fiction"
   ],
-  "reading": ["protocols", "the-next-renaissance"],
+  "reading": [
+    "protocols",
+    "the-next-renaissance"
+  ],
   "books": [
     {
       "slug": "capitalism-in-america",
